@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "NEXT_PUBLIC_ALLOW_IMPERSONATE=true next dev --turbopack",
     "build": "next build",
     "postbuild": "next-image-export-optimizer",
     "start": "next start",
