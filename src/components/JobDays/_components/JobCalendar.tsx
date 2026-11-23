@@ -28,8 +28,8 @@ import TileAxis, { AXIS_WIDTH, QUEUE_OVERHANG } from "./TileAxis";
 import { describeActivity, type ActivityState } from "./palette";
 import TileActivityBars, { GLYPH_HEADROOM } from "./TileActivityBars";
 import TileBaseline from "./TileBaseline";
-import TileOutcomeBar from "./TileOutcomeBar";
-import TileRatioBar from "./TileRatioBar";
+import TileHeader, { TILE_HEADER_HEIGHT } from "./TileHeader";
+import TileOutcomeBar, { isCleanSweep } from "./TileOutcomeBar";
 import TileLevelLine from "./TileLevelLine";
 
 /** A run of days, inclusive, as "YYYY-MM-DD" keys with start <= end. */
@@ -73,9 +73,8 @@ interface JobCalendarProps {
    */
   levels: Map<string, DayLevel> | null;
   /**
-   * What became of the jobs each day had in hand: the end-of-day ratio,
-   * drawn as the cell's ground or as a column astride midnight depending on
-   * `ratioMark`.
+   * What became of the jobs each day had in hand: the end-of-day ratio, drawn
+   * as a column astride midnight when `ratioMark` is "bar".
    */
   fills: Map<string, DayOutcome> | null;
   /** Which scale the magnitude bars and the level trace use. */
@@ -88,13 +87,12 @@ interface JobCalendarProps {
    */
   perDayScale: boolean;
   /**
-   * How the end-of-day ratio is drawn. "ground" is a green field rising from
-   * the cell's floor behind everything else (v1, see TileRatioBar); "bar" is a
-   * 100%-stacked column astride midnight, with its own hover readout (v2, see
-   * TileOutcomeBar). The same quantity either way; the colours differ, since
-   * only the column paints the remainder.
+   * How the end-of-day ratio is drawn. "bar" is a 100%-stacked column astride
+   * midnight, with its own hover readout (v2, see TileOutcomeBar). "none" draws
+   * nothing on the tile (v1): a coloured ground behind the bars made the cell
+   * too busy, and the day dialog has the numbers.
    */
-  ratioMark: "ground" | "bar";
+  ratioMark: "none" | "bar";
   /**
    * Calendar v2: the bars take the whole tile under the date rather than a
    * fixed slot with a caption under it.
@@ -361,7 +359,8 @@ export default function JobCalendar({
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "flex-start",
-          gap: `${TILE_GAP}px`,
+          // v2's header sits flush on the bars, which run up to meet it.
+          gap: barsFillTile ? 0 : `${TILE_GAP}px`,
           // Tall enough for the date, the bars slot, and its caption.
           minHeight: 136,
           // No horizontal padding: the level trace and the completion fill run
@@ -370,9 +369,15 @@ export default function JobCalendar({
           //
           // v2 gives up the bottom inset as well, so the bars stand on the
           // tile's own bottom border rather than on a hairline 6px above it.
-          padding: `${TILE_PAD_Y}px 0 ${barsFillTile ? 0 : TILE_PAD_Y}px`,
+          //
+          // v2 gives up the top inset too: its header (see TileHeader) is the
+          // tile's top edge, and carries the date in place of react-calendar's.
+          padding: barsFillTile ? 0 : `${TILE_PAD_Y}px 0 ${TILE_PAD_Y}px`,
           border: "1px solid",
           borderColor: "divider",
+          // v2: the black header already marks where one week's row ends and the
+          // next begins, so only the side borders between days stay.
+          ...(barsFillTile ? { borderTop: "none", borderBottom: "none" } : null),
           background: "none",
           fontSize: "0.75rem",
           color: "text.primary",
@@ -392,6 +397,8 @@ export default function JobCalendar({
           // TileBody.
           overflow: "visible !important",
         },
+        // v2's date is in its header.
+        ...(barsFillTile ? { "& .react-calendar__tile > abbr": { display: "none" } } : null),
         // One axis per row at each end: activity on the row's first tile, the queue
         // scale on its last.
         "& .react-calendar__month-view__days__day:not(:nth-of-type(7n + 1)) .day-axis": {
@@ -410,7 +417,7 @@ export default function JobCalendar({
         // Dim the day, not the tile: the row axis is a sibling of the body and
         // belongs to the whole row, so it must stay legible even when the row
         // happens to start in the previous month.
-        "& .react-calendar__month-view__days__day--neighboringMonth > abbr, & .react-calendar__month-view__days__day--neighboringMonth .day-body, & .react-calendar__month-view__days__day--neighboringMonth .day-level, & .react-calendar__month-view__days__day--neighboringMonth .day-fill, & .react-calendar__month-view__days__day--neighboringMonth .day-baseline":
+        "& .react-calendar__month-view__days__day--neighboringMonth > abbr, & .react-calendar__month-view__days__day--neighboringMonth .day-body, & .react-calendar__month-view__days__day--neighboringMonth .day-level, & .react-calendar__month-view__days__day--neighboringMonth .day-baseline, & .react-calendar__month-view__days__day--neighboringMonth .day-header":
           { opacity: 0.35 },
         // The as-of day is marked instead of the browser's own current date; the
         // baked window ends whenever the data was built.
@@ -428,8 +435,11 @@ export default function JobCalendar({
         "& .react-calendar__tile.day-outside, & .react-calendar__tile.day-outside:enabled:hover, & .react-calendar__tile.day-outside:enabled:focus":
           { backgroundColor: "grey.200" },
         "& .react-calendar__tile.day-outside > abbr": { opacity: 0.4 },
-        "& .react-calendar__tile.day-outside > *:not(abbr):not(.day-axis):not(.day-axis-right)":
+        "& .react-calendar__tile.day-outside > *:not(abbr):not(.day-axis):not(.day-axis-right):not(.day-header)":
           { visibility: "hidden" },
+        // v2's header keeps its date, faint, like v1's; its count and star go.
+        "& .react-calendar__tile.day-outside .day-header": { opacity: 0.4 },
+        "& .react-calendar__tile.day-outside .day-header-side": { visibility: "hidden" },
       }}
     >
       <Calendar
@@ -493,6 +503,22 @@ export default function JobCalendar({
               {/* Which day this tile is, for the drag gesture, which sees only
                   DOM targets. Hidden: it is a marker, not content. */}
               <span data-day={key} hidden />
+              {/* v2: the black strip across the top -- changed count, date,
+                  clean-sweep star. The star only where the ratio column is
+                  drawn, so the two never disagree. */}
+              {barsFillTile && (
+                <TileHeader
+                  date={date.getDate()}
+                  slice={slice}
+                  cleanSweep={
+                    activity?.hasData &&
+                    fills?.get(key)?.hasData &&
+                    isCleanSweep(fills.get(key) as DayOutcome)
+                      ? (fills.get(key) as DayOutcome)
+                      : null
+                  }
+                />
+              )}
               {/* Rendered on every tile, revealed by CSS on the first of each
                   row. See TileAxis. Absent under per-day scaling, which has no
                   shared peak to label. */}
@@ -522,15 +548,6 @@ export default function JobCalendar({
                   highlighted={hoveredScale === "queue"}
                   glyph={rightAxis.glyph}
                 />
-              )}
-              {/*
-                The end-of-day ratio as the cell's ground, on v1. First
-                of the positioned siblings so the baseline and the level trace,
-                at the same z-index, paint over it; the day body sits above
-                them all.
-              */}
-              {fills && fills.get(key)?.hasData && ratioMark === "ground" && (
-                <TileRatioBar outcome={fills.get(key) as DayOutcome} day={key} />
               )}
               {/*
                 The zero of the bar slot, on every tile. After the ground so it
@@ -579,6 +596,7 @@ export default function JobCalendar({
                   day={key}
                   nextDay={slices.has(nextKey) ? nextKey : null}
                   onHoverScale={setHoveredScale}
+                  top={barsFillTile ? TILE_HEADER_HEIGHT : 0}
                 />
               )}
               <TileBody

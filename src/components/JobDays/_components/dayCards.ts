@@ -146,6 +146,7 @@ export interface DaySlice {
   /** Jobs placed on this day. */
   queued: number;
   /** Transitions on this day (all jobs, whenever they were placed). */
+  started: number;
   completed: number;
   removed: number;
   /** Distinct jobs that moved this day. Not the sum of the lines above. */
@@ -234,6 +235,7 @@ export function buildSliceMap(data: DayData, filter: ClusterFilter): Map<string,
     slices.set(day, {
       day,
       queued: 0,
+      started: 0,
       completed: 0,
       removed: 0,
       changed: 0,
@@ -254,6 +256,7 @@ export function buildSliceMap(data: DayData, filter: ClusterFilter): Map<string,
     if (!inFilter(filter, row.cluster)) continue;
     const slice = slices.get(row.day);
     if (!slice) continue;
+    slice.started += row.started;
     slice.completed += row.completed;
     slice.removed += row.removed;
     // Summing distinct-job counts across clusters stays a distinct-job count: a
@@ -588,4 +591,28 @@ export function compactNumber(n: number): string {
   if (n >= 10_000) return `${Math.round(n / 1000)}k`;
   if (n >= 1_000) return `${(n / 1000).toFixed(1)}k`;
   return String(n);
+}
+
+/**
+ * A count in at most four characters, for the v2 tile header: 1-999, then
+ * 1k-999k, then 1m-999m. Truncated rather than rounded, so 999,999 is "999k"
+ * and never the five-character "1000k".
+ */
+export function shortCount(n: number): string {
+  if (n < 1_000) return String(n);
+  if (n < 1_000_000) return `${Math.floor(n / 1_000)}k`;
+  if (n < 1_000_000_000) return `${Math.floor(n / 1_000_000)}m`;
+  return `${Math.floor(n / 1_000_000_000)}b`;
+}
+
+/**
+ * Share of the jobs the day had in hand that it finished, 0-1: completed or
+ * removed alike. A removed job is one the user is done with, so it counts the
+ * same as a completed one -- a day that completed 7,012 of 7,018 jobs and
+ * removed the other 6 left nothing open and is a cleared day. v2's column and
+ * star are drawn from this (see TileOutcomeBar).
+ */
+export function finishedShare(outcome: DayOutcome): number {
+  if (outcome.inPlay <= 0) return 0;
+  return Math.min(1, Math.max(0, (outcome.completed + outcome.removed) / outcome.inPlay));
 }

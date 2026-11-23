@@ -509,7 +509,7 @@ function CalendarLinkCell({ owner, access }: { owner: string; access: Set<string
         // other three weeks were blank. Its own default (the last five weeks)
         // fills the month it opens on, which is the question the calendar is
         // actually for.
-        href={`/users/jobs/calendar/?user=${encodeURIComponent(owner)}`}
+        href={`/users/jobs/calendar/v2/?user=${encodeURIComponent(owner)}`}
         size="small"
         aria-label={`Open ${owner}'s job calendar`}
       >
