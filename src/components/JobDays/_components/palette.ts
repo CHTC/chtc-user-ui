@@ -281,65 +281,15 @@ export const ACTIVITY_STYLES: Record<ActivityState, { label: string; color: stri
 
 /**
  * The end-of-day ratio: the share of the jobs the day had in hand -- open when
- * it began, plus placed during it -- that completed before it ended.
+ * it began, plus placed during it -- that completed or were removed before it
+ * ended.
  *
- * Drawn two ways, and -- unlike the rest of this file -- not in one colour
- * vocabulary, because the two marks are read differently. On v1 it is the
- * cell's ground (TileRatioBar): a translucent field rising from the tile's
- * floor to the completed share and coloured by that share on the queue line's
- * ramp, with the remainder left as bare paper.
- * On v2 it is a 100%-stacked column astride midnight (TileOutcomeBar), where
- * both sides are painted -- completed in bright red, the rest in highlighter
- * yellow -- because an 11px column has no "bare tile" to leave: an unpainted
- * remainder there would simply look like a short bar.
+ * Drawn on v2 only, as a 100%-stacked column astride midnight (TileOutcomeBar),
+ * where both sides are painted -- finished in bright red, still open in
+ * highlighter yellow -- because an 11px column has no "bare tile" to leave: an
+ * unpainted remainder there would simply look like a short bar. v1 used to
+ * draw it as a coloured ground behind the bars; that made the cell too busy.
  */
-
-/**
- * How opaque the v1 ground is: translucent, because the whole tile -- the
- * date, the six bars, the level trace, the caption -- is read on top of it,
- * and none of them may lose contrast to it.
- */
-const COMPLETION_FILL_ALPHA = 0.38;
-
-/**
- * The completion ground on v1: the tile's background rises to the share of the
- * jobs open at the day's start that completed during it, coloured by that same
- * share on the queue line's own ramp (LEVEL_SLOPE_STOPS) read linearly rather
- * than on the line's log scale. A day that barely touched its backlog is the
- * light blue at the ramp's foot, and one that cleared essentially all of it is
- * the brilliant purple at its head.
- *
- * Height and colour therefore say the same thing, which is the point: a month
- * can be scanned for purple tiles without reading any one waterline. It costs
- * the tile its one fixed meaning for teal -- the ground was the completed teal
- * the bars and the Sankey use -- and it puts the ground on the same ramp as
- * the trace drawn over it, which is why the trace carries a paper halo (see
- * TileLevelLine).
- */
-export function ratioCompletedColor(share: number): string {
-  const [r, g, b] = rampChannels(LEVEL_SLOPE_STOPS, share);
-  return `rgba(${r}, ${g}, ${b}, ${COMPLETION_FILL_ALPHA})`;
-}
-
-/**
- * The hatch a cleared day wears: fine diagonal stripes over the v1 ground,
- * drawn only at 100%.
- *
- * Clearing the whole backlog is the one reading on this scale worth finding
- * without comparing anything, and colour alone does not give it a hard edge --
- * the ramp's last stretch is a gradient, so 96% and 100% are neighbouring
- * purples. The stripes are a second channel saying the same thing, and being a
- * texture rather than a hue they survive the ground's translucency, a
- * colour-blind reader, and a greyscale print.
- *
- * Lighter than the ground rather than darker: the date, the bars, the trace
- * and the caption are all read on top of it, and lifting the stripes towards
- * paper can only help them. The pitch is wide enough to stay a texture at tile
- * size instead of turning into a wash.
- */
-export const COMPLETION_FILL_HATCH =
-  "repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.1) 0px, rgba(255, 255, 255, 0.1) 3px, " +
-  "rgba(255, 255, 255, 0) 3px, rgba(255, 255, 255, 0) 9px)";
 
 /**
  * The highlighter yellow of v2's unfinished remainder.

@@ -24,7 +24,6 @@ import {
   stackOrder,
   BAR_STATE_STYLES,
   CARRIED_ACTIVE_COLOR,
-  ratioCompletedColor,
   LEVEL_DOT_COLOR,
   RATIO_UNFINISHED_COLOR,
   RATIO_COMPLETED_COLOR,
@@ -115,12 +114,6 @@ const FEATURES: Feature[] = [
     parts: ["queue", "queueAxis"],
   },
   {
-    id: "fill",
-    title: "The ground is the day's end-of-day ratio",
-    body: "Of every job this day had in hand — open when it began, plus everything placed into it during the day — how many had completed by the time it ended. The ground rises from the floor of the cell to that share, so a day that finished all its work is filled to the top and a day that finished none of it is bare. A day with nothing in hand has no ground at all. The ground is also coloured by its own size, on the same ramp the queue line uses: cool blue for a day that barely touched its workload, through green and orange as the share climbs, to brilliant purple for a day that finished essentially all of it — so a cleared day is purple to the top. A day that finished every job it held is striped as well as purple, because the top of the ramp is a gradient and 96% and 100% are otherwise neighbouring shades. What is left undone is the plain cell above the waterline rather than a colour of its own: the cell is already carrying six bars, a queue line and two numbers, and one field behind them is as much as stays legible. Its numbers are in the day's full breakdown, one click away.",
-    parts: ["fill"],
-  },
-  {
     id: "caption",
     title: "The caption counts jobs",
     body: "Distinct jobs that changed state that day. A job that did two things still counts once, which is why this rarely matches the bars added up.",
@@ -138,16 +131,16 @@ const V2_FILL_FEATURE: Feature = {
   title: "The column on midnight is the day's end-of-day ratio",
   body:
     "Of every job this day had in hand — open when it began, plus everything placed into it " +
-    "during the day — how many had completed by the time it ended, as a single stacked column " +
+    "during the day — how many had completed or been removed by the time it ended, as a single stacked column " +
     "straddling the midnight boundary, so it reads as the close of the day rather than a " +
-    "seventh bar. Completed is at its base, in bright red; above that, in highlighter yellow, " +
-    "is everything that had not completed when the day closed, removed and still open " +
-    "together. A day with nothing in hand — or nothing at all happening — has no " +
+    "seventh bar. Completed and removed are at its base together, in bright red — a removed job " +
+    "counts as finished; above that, in highlighter yellow, is everything still queued or running " +
+    "when the day closed. A day with nothing in hand — or nothing at all happening — has no " +
     "column. Two flat colours and " +
     "nothing else: at this width the reading is where the boundary between them falls, and red " +
-    "on yellow is the loudest pair on the calendar to find it by — a star on top of a full " +
-    "column marks a clean sweep. Hover it for the counts, including the yellow split back into " +
-    "removed and still active.",
+    "on yellow is the loudest pair on the calendar to find it by — a star on the right of the " +
+    "header marks a day that ended with nothing still open. Hover the column for the counts, " +
+    "including the red split back into completed and removed.",
   parts: ["fill"],
 };
 
@@ -183,9 +176,8 @@ function featuresFor(variant: CalendarVersion): Feature[] {
   return FEATURES.filter((feature) => feature.id !== "queue" && feature.id !== "caption").map((feature) => {
     if (feature.id === "height") return V2_HEIGHT_FEATURE;
     if (feature.id === "colour") return V2_COLOUR_FEATURE;
-    if (feature.id === "fill") return V2_FILL_FEATURE;
     return feature;
-  });
+  }).concat(V2_FILL_FEATURE);
 }
 
 /** The made-up day the example draws: a quiet morning, a busy afternoon. */
@@ -262,7 +254,6 @@ const EXAMPLE_ACTIVITY_TICKS = buildScaleTicks(EXAMPLE_PEAK, "linear");
  * the day completed, removed or still open.
  */
 const EXAMPLE_OUTCOME = { active: 300, completed: 3200, removed: 300 };
-const EXAMPLE_OUTCOME_TOTAL = EXAMPLE_OUTCOME.active + EXAMPLE_OUTCOME.completed + EXAMPLE_OUTCOME.removed;
 
 interface CellGuideDialogProps {
   /** Which calendar the guide explains; the cells differ only in how the bars are scaled. */
@@ -347,9 +338,8 @@ export default function CellGuideDialog({ variant = "v1", open, onClose }: CellG
             }}
           >
             <ExampleCell active={feature} variant={variant} />
-            {/* Every version reports the ratio, so every version needs its
-                key -- one colour on v1, a scale on v2. */}
-            <RatioLegend variant={variant} />
+            {/* Only v2 draws the ratio, so only v2 needs its key. */}
+            {variant === "v2" && <RatioLegend />}
           </Box>
         </Stack>
       </DialogContent>
@@ -440,7 +430,6 @@ function ExampleCell({
   active: Feature | null;
   variant: CalendarVersion;
 }) {
-  const share = EXAMPLE_OUTCOME.completed / EXAMPLE_OUTCOME_TOTAL;
   // v2 draws no queue line, so the example drops the trace, its dot and the
   // scale that labels them -- and the gutter it all hung in.
   const showLine = variant === "v1";
@@ -479,10 +468,9 @@ function ExampleCell({
             gap: 1,
           }}
         >
-          {/* The end-of-day ratio. On v1 it is the cell's ground, drawn first
-              so everything else paints over it, as on a real tile; on v2 it is
-              the column astride the right-hand boundary. Its height is the
-              example's completed share of the jobs the day had in hand. */}
+          {/* The end-of-day ratio, v2 only: the column astride the right-hand
+              boundary, finished (completed or removed) at its base. v1 does
+              not draw the ratio on its tiles. */}
           {variant === "v2" ? (
             <Box
               sx={{
@@ -499,7 +487,6 @@ function ExampleCell({
                 border: "1px solid",
                 borderColor: LEVEL_DOT_COLOR,
                 boxSizing: "content-box",
-                boxShadow: (theme) => `0 0 0 1px ${theme.palette.background.paper}`,
                 zIndex: 2,
                 ...dim("fill"),
                 ...ring("fill"),
@@ -507,35 +494,20 @@ function ExampleCell({
             >
               <Box
                 sx={{
-                  flexGrow: EXAMPLE_OUTCOME.completed,
+                  flexGrow: EXAMPLE_OUTCOME.completed + EXAMPLE_OUTCOME.removed,
                   flexBasis: 0,
                   backgroundColor: RATIO_COMPLETED_COLOR,
                 }}
               />
               <Box
                 sx={{
-                  flexGrow: EXAMPLE_OUTCOME_TOTAL - EXAMPLE_OUTCOME.completed,
+                  flexGrow: EXAMPLE_OUTCOME.active,
                   flexBasis: 0,
                   backgroundColor: RATIO_UNFINISHED_COLOR,
                 }}
               />
             </Box>
-          ) : (
-            <Box
-              sx={{
-                position: "absolute",
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: `${(share * 100).toFixed(3)}%`,
-                backgroundColor: ratioCompletedColor(share),
-                zIndex: 0,
-                pointerEvents: "none",
-                ...dim("fill"),
-                ...ring("fill"),
-              }}
-            />
-          )}
+          ) : null}
 
           <Box sx={{ alignSelf: "center", ...dim("date"), ...ring("date") }}>
             <Typography variant="body2" sx={{ fontWeight: 600, color: "text.secondary" }}>

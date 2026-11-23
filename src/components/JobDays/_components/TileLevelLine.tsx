@@ -208,11 +208,9 @@ export default function TileLevelLine({
           preserveAspectRatio="none"
           style={{ display: "block", overflow: "visible" }}
         >
-          {/* A paper underlay beneath every segment. The ground this trace is
-              drawn over is the end-of-day ratio, coloured from this same ramp
-              (see ratioCompletedColor), so without it a steep red segment can
-              sit on a red ground and vanish. The midnight dot has carried a
-              paper ring all along for the same reason. */}
+          {/* A paper underlay beneath every segment, so the trace stays
+              legible over the bars it crosses. The midnight dot carries a
+              paper ring for the same reason. */}
           {segments.map((segment) => (
             <line
               key={`halo-${segment.x1}`}

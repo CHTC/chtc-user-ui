@@ -6,8 +6,6 @@ import {
   Button,
   Chip,
   IconButton,
-  MenuItem,
-  Select,
   Stack,
   ToggleButton,
   ToggleButtonGroup,
@@ -24,6 +22,7 @@ import CellGuideDialog from "./_components/CellGuide";
 import { MAX_HISTORY_DAYS, addDays, visibleGrid } from "./_components/chunks";
 import DayDialog from "./_components/DayDialog";
 import JobCalendar, { inRange, type DayRange } from "./_components/JobCalendar";
+import VirtualSelect from "./_components/VirtualSelect";
 import VersionSwitch, { type CalendarVersion } from "./_components/VersionSwitch";
 import { ScaleHelpTooltip, ScaleNote, SCALE_LABELS } from "./_components/ScaleInfo";
 import {
@@ -164,9 +163,9 @@ export default function DaysView({
   // v2 scales each day's bars to that day's own busiest window rather than to
   // the shared peak.
   const perDayScale = variant !== "v1";
-  // Both report the same end-of-day ratio; v2 draws it as a column astride
-  // midnight rather than as the cell's ground. See TileRatioBar/TileOutcomeBar.
-  const ratioMark = variant === "v2" ? "bar" : "ground";
+  // v2 draws the end-of-day ratio as a column astride midnight (see
+  // TileOutcomeBar); v1 leaves it off the tile, and the day dialog has it.
+  const ratioMark = variant === "v2" ? "bar" : "none";
   // v2 drops the queue line, and with it the queue's scale down the right: its
   // cell is the six bars and the ratio column, and nothing else. Withheld by
   // passing no levels rather than by a flag of its own, so the calendar's two
@@ -317,6 +316,22 @@ export default function DaysView({
     const next = walk[walkAt + by];
     if (next !== undefined) selectGroup(next);
   };
+  const allLabel =
+    groupBy === "batch" ? `All batches (${options.length})` : `All clusters (${options.length})`;
+  const optionById = useMemo(() => new Map(options.map((o) => [o.id, o])), [options]);
+  const renderGroup = (id: string) => {
+    const option = optionById.get(id);
+    return option ? (
+      <GroupRow option={option} open={openJobs(option.id)} placed={placedOn(option.id)} />
+    ) : (
+      allLabel
+    );
+  };
+  /** The closed input's text, and what typing in it matches against. */
+  const groupLabel = (id: string) => {
+    const option = optionById.get(id);
+    return option ? `${option.label} · ${option.total.toLocaleString()} jobs` : allLabel;
+  };
   // Every model below filters on cluster labels, whichever grouping is in force:
   // a batch is exactly the sum of its clusters. See grouping.ts.
   const filter = useMemo(
@@ -437,47 +452,15 @@ export default function DaysView({
                 >
                   <ChevronLeft fontSize="small" />
                 </IconButton>
-                <Select
+                <VirtualSelect
                   id="days-group-select"
-                  size="small"
                   value={selection}
-                  onChange={(event) => selectGroup(String(event.target.value))}
-                  sx={{ minWidth: 260 }}
-                  MenuProps={{ sx: { maxHeight: 420 } }}
-                  // Rendered rather than left to the default, which copies the
-                  // chosen row's markup verbatim. Two lines of it is what the
-                  // menu wants and what the closed control wants too, but only
-                  // this way does the control keep its own padding.
-                  renderValue={(value) => {
-                    const option = options.find((o) => o.id === value);
-                    return option ? (
-                      <GroupRow
-                        option={option}
-                        open={openJobs(option.id)}
-                        placed={placedOn(option.id)}
-                      />
-                    ) : groupBy === "batch" ? (
-                      `All batches (${options.length})`
-                    ) : (
-                      `All clusters (${options.length})`
-                    );
-                  }}
-                >
-                  <MenuItem value={ALL_GROUPS}>
-                    {groupBy === "batch"
-                      ? `All batches (${options.length})`
-                      : `All clusters (${options.length})`}
-                  </MenuItem>
-                  {options.map((option) => (
-                    <MenuItem key={option.id} value={option.id}>
-                      <GroupRow
-                        option={option}
-                        open={openJobs(option.id)}
-                        placed={placedOn(option.id)}
-                      />
-                    </MenuItem>
-                  ))}
-                </Select>
+                  values={walk}
+                  onChange={selectGroup}
+                  sx={{ minWidth: 320 }}
+                  renderOption={renderGroup}
+                  getLabel={groupLabel}
+                />
                 <IconButton
                   size="small"
                   onClick={() => step(1)}
@@ -739,6 +722,7 @@ export default function DaysView({
               )}
             </Typography>
             )}
+            {ratioMark === "bar" && (
             <Typography
               variant="caption"
               component="p"
@@ -749,13 +733,12 @@ export default function DaysView({
                 end-of-day ratio
               </Box>
               : of every job the day had in hand — open when it began, plus everything placed
-              into it during the day — how many had completed by the time it ended. A day with
+              into it during the day — how many had completed or been removed by the time it ended (a removed job counts as finished). A day with
               nothing in hand draws no ratio at all.{" "}
-              {ratioMark === "bar"
-                ? "It is the narrow column straddling each midnight: completed at its base in bright red, and above that, in highlighter yellow, everything that had not completed when the day closed — removed and still open together. Two flat colours, so what you read is where the boundary between them sits; a star on top of a full column marks a day that finished every job it held. A day nothing happened on gets no column — both sides of this one are painted, so an idle day would be a loud full bar saying nothing. Hover it to split that yellow back out."
-                : "It is the cell's own ground: a field rising from the floor of the tile to the completed share, so a day that finished all its work is filled to the top and a day that finished none of it is bare. It is coloured by that share too, on the same ramp the queue line uses — a day that barely touched its workload is cool blue, one that cleared most of it runs through green and orange, and a day that finished essentially all of it is brilliant purple, so a month can be scanned for purple without reading any single waterline. A day that finished every job it held is striped as well as purple — the top of that ramp is a gradient, so the stripes are what tell 100% from very nearly 100%. What is left undone is the plain tile above the waterline rather than a colour of its own: the cell has six bars, a queue line and two numbers to carry as well, and one field behind them is as much as stays legible."}{" "}
+              {"It is the narrow column straddling each midnight: completed and removed together at its base in bright red — a removed job counts as finished — and above that, in highlighter yellow, everything still queued or running when the day closed. Two flat colours, so what you read is where the boundary between them sits; a star on the right of the day's header marks a day that ended with nothing still open. The number on the left of the header is how many jobs changed state that day. A day nothing happened on gets no column — both sides of this one are painted, so an idle day would be a loud full bar saying nothing. Hover it to split the red back into completed and removed."}{" "}
               Click a day for the counts behind the ratio.
             </Typography>
+            )}
           </Box>
         </Stack>
       </Box>
