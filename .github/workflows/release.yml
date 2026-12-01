@@ -1,0 +1,54 @@
+# Builds the static site and attaches it to a GitHub Release for the pushed tag.
+# Release assets never expire, so a tag gives a permanent, pinnable download:
+#   https://github.com/CHTC/chtc-user-ui/releases/download/<tag>/chtc-user-ui-<tag>.tar.gz
+#
+# Cut a release with:
+#   git tag v1.2.3 && git push origin v1.2.3
+name: Release static site
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "release-${{ github.ref_name }}"
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      ASSET: chtc-user-ui-${{ github.ref_name }}.tar.gz
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build with Next.js
+        run: pnpm run build
+      - name: Package site
+        # Archive the contents of out/ (not the folder itself) so it extracts straight into a web root.
+        run: |
+          tar -czf "$ASSET" -C out .
+          sha256sum "$ASSET" > "$ASSET.sha256"
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$TAG" "$ASSET" "$ASSET.sha256" \
+            --title "$TAG" \
+            --generate-notes \
+            --verify-tag
