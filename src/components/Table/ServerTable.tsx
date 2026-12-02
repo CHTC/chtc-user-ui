@@ -3,44 +3,32 @@
 import { apiFetch } from "@/src/components/AuthProvider";
 import { apiErrorMessage } from "@/src/utils/formErrors";
 import useDebounce from "@/src/utils/useDebounce";
+import FilterButton from "@/src/components/Table/FilterButton/FilterButton";
 import {
   DEFAULT_PAGE_SIZE,
   DEFAULT_PAGE_SIZE_OPTIONS,
+  FILTER_OPERATORS,
   Table,
   type ActionConfig,
-  type ColumnConfig,
+  type DisplayColumn,
+  type Filter,
   type SortState,
   type TableData,
 } from "@chtc/web-components";
-import {
-  Alert,
-  Box,
-  FormControl,
-  InputLabel,
-  LinearProgress,
-  MenuItem,
-  Select,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Alert, Box, LinearProgress, Stack, TextField, Typography } from "@mui/material";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
 
-// Sorting happens on the server, so a column only says whether it can be sorted by its id
-export type ServerColumnConfig<R extends TableData> = Omit<ColumnConfig<R>, "sort" | "onSort"> & {
+// Sorting and filtering happen on the server, so columns are sorted by id and filtered through the API
+export interface ServerColumnConfig<R extends TableData> extends DisplayColumn<R> {
   sortable?: boolean;
   firstSortDirection?: SortState["direction"];
-};
+  /** The API field to filter on, when it isn't the column id */
+  filterField?: string;
+}
 
 export type ServerTableColumns<R extends TableData> = Record<string, ServerColumnConfig<R> | ActionConfig<R>>;
-
-export interface ServerTableFilter {
-  id: string;
-  label: string;
-  options: { value: string; label: string }[];
-  operator?: "eq" | "is"; // default is eq
-}
 
 export interface ServerTableProps<R extends TableData> {
   endpoint: string;
@@ -51,7 +39,6 @@ export interface ServerTableProps<R extends TableData> {
   urlPrefix?: string; // used when theres more than one table per page
   searchLabel?: string;
   searchFields?: string[]; // not case sensitive
-  filters?: ServerTableFilter[];
   emptyMessage?: string;
 }
 
@@ -60,7 +47,7 @@ interface TableQuery {
   pageSize: number;
   sort?: SortState;
   search: string;
-  filters: Record<string, string>;
+  filters: Filter[];
 }
 
 interface TablePage<R> {
@@ -68,10 +55,7 @@ interface TablePage<R> {
   totalCount: number;
 }
 
-// Something with URLSearchParams.get: the router's ReadonlyURLSearchParams or a fresh URLSearchParams
-interface ParamSource {
-  get(name: string): string | null;
-}
+type ParamSource = Pick<URLSearchParams, "get" | "keys">;
 
 const isServerTableKey = (endpoint: string) => (key: unknown) => Array.isArray(key) && key[0] === endpoint;
 
@@ -98,7 +82,6 @@ const ServerTableContent = <R extends TableData>({
   urlPrefix = "",
   searchLabel,
   searchFields,
-  filters,
   emptyMessage = "No results",
 }: ServerTableProps<R>) => {
   const searchParams = useSearchParams();
@@ -109,7 +92,8 @@ const ServerTableContent = <R extends TableData>({
       pageSize: `${urlPrefix}size`,
       sort: `${urlPrefix}sort`,
       search: `${urlPrefix}q`,
-      filter: (id: string) => `${urlPrefix}${id}`,
+      // e.g. "users.cpus.ge"
+      filter: ({ id, operator }: Filter) => `${urlPrefix}${id}.${operator}`,
     }),
     [urlPrefix],
   );
@@ -122,6 +106,29 @@ const ServerTableContent = <R extends TableData>({
     [columns],
   );
 
+  // Only columns with a filter component can be filtered, from the popover or the URL
+  const filterFields = useMemo(
+    () =>
+      new Map(
+        Object.values(columns).flatMap((column): [string, string][] =>
+          "FilterComponent" in column && column.FilterComponent ? [[column.id, column.filterField || column.id]] : [],
+        ),
+      ),
+    [columns],
+  );
+
+  const parseFilter = useCallback(
+    (key: string, value: string): Filter | undefined => {
+      if (!key.startsWith(urlPrefix) || value === "") return undefined;
+      const parts = key.slice(urlPrefix.length).split(".");
+      if (parts.length !== 2) return undefined;
+      const [id, op] = parts;
+      const operator = FILTER_OPERATORS.find((o) => o === op);
+      return operator && filterFields.has(id) ? { id, operator, value } : undefined;
+    },
+    [urlPrefix, filterFields],
+  );
+
   const parseQuery = useCallback(
     (params: ParamSource): TableQuery => {
       const page = parseInt(params.get(keys.page) ?? "", 10);
@@ -132,17 +139,11 @@ const ServerTableContent = <R extends TableData>({
         pageSize: DEFAULT_PAGE_SIZE_OPTIONS.includes(pageSize) ? pageSize : defaultPageSize,
         sort: parseSort(params.get(keys.sort), sortableColumns) ?? defaultSort,
         search: params.get(keys.search) ?? "",
-        filters: Object.fromEntries(
-          (filters ?? []).flatMap((filter) => {
-            const value = params.get(keys.filter(filter.id));
-            return value !== null && filter.options.some((option) => option.value === value)
-              ? [[filter.id, value]]
-              : [];
-          }),
-        ),
+        // get returns a repeated key's first value
+        filters: [...new Set(params.keys())].flatMap((key) => parseFilter(key, params.get(key) ?? "") ?? []),
       };
     },
-    [keys, defaultPageSize, defaultSort, sortableColumns, filters],
+    [keys, defaultPageSize, defaultSort, sortableColumns, parseFilter],
   );
 
   const query = useMemo(() => parseQuery(searchParams), [parseQuery, searchParams]);
@@ -152,7 +153,8 @@ const ServerTableContent = <R extends TableData>({
       // Start from the live URL rather than this render's snapshot, so two changes that land
       // before the next render (a debounced search and a filter click, say) don't undo each other
       const params = new URLSearchParams(window.location.search);
-      const next = { ...parseQuery(params), ...changes };
+      const current = parseQuery(params);
+      const next = { ...current, ...changes };
 
       if (changes.page === undefined) {
         next.page = 0;
@@ -165,7 +167,9 @@ const ServerTableContent = <R extends TableData>({
       set(keys.pageSize, next.pageSize !== defaultPageSize ? String(next.pageSize) : undefined);
       set(keys.sort, next.sort && !sameSort(next.sort, defaultSort) ? formatSort(next.sort) : undefined);
       set(keys.search, next.search || undefined);
-      (filters ?? []).forEach((filter) => set(keys.filter(filter.id), next.filters[filter.id]));
+      // Other params, including other tables' and unrelated ones, are kept
+      current.filters.forEach((filter) => params.delete(keys.filter(filter)));
+      next.filters.forEach((filter) => params.append(keys.filter(filter), filter.value));
 
       const queryString = params.toString();
       const { pathname } = window.location;
@@ -174,12 +178,12 @@ const ServerTableContent = <R extends TableData>({
       // sync with replaceState and doesn't re-run the route (which would reset the page title)
       window.history.replaceState(null, "", queryString ? `${pathname}?${queryString}` : pathname);
     },
-    [parseQuery, keys, defaultPageSize, defaultSort, filters],
+    [parseQuery, keys, defaultPageSize, defaultSort],
   );
 
   const { data, error, isLoading } = useSWR(
     [endpoint, query],
-    ([, q]: [string, TableQuery]) => fetchPage<R>(endpoint, q, { tiebreakers, searchFields, filters }),
+    ([, q]: [string, TableQuery]) => fetchPage<R>(endpoint, q, { tiebreakers, searchFields, filterFields }),
     { keepPreviousData: true },
   );
 
@@ -193,11 +197,10 @@ const ServerTableContent = <R extends TableData>({
   const tableColumns = useMemo(
     () =>
       Object.values(columns).map((column) => {
-        if (!("sortable" in column)) return column;
-        const { sortable, firstSortDirection = "asc", ...rest } = column;
-        if (!sortable) return rest;
+        if (!("sortable" in column && column.sortable)) return column;
+        const { firstSortDirection = "asc" } = column;
         return {
-          ...rest,
+          ...column,
           // Table shows the sort icon for columns that have a sort key, and the server does the sorting
           sort: undefined,
           onSort: (next: SortState) =>
@@ -218,35 +221,19 @@ const ServerTableContent = <R extends TableData>({
 
   return (
     <Box>
-      {(searchLabel || filters?.length) && (
-        <Box sx={{ display: "flex", gap: 2, mb: 2, flexWrap: "wrap" }}>
+      {(searchLabel || filterFields.size > 0) && (
+        <Stack direction="row" spacing={2} useFlexGap flexWrap="wrap" alignItems="flex-start" sx={{ mb: 2 }}>
           {searchLabel && (
             <SearchField label={searchLabel} value={query.search} onChange={(search) => setQuery({ search })} />
           )}
-          {filters?.map((filter) => (
-            <FormControl key={filter.id} size="small" sx={{ minWidth: 160 }}>
-              <InputLabel id={`${urlPrefix}${filter.id}-filter`}>{filter.label}</InputLabel>
-              <Select
-                labelId={`${urlPrefix}${filter.id}-filter`}
-                label={filter.label}
-                value={query.filters[filter.id] ?? ""}
-                onChange={(e) => {
-                  const { [filter.id]: _previous, ...others } = query.filters;
-                  setQuery({
-                    filters: e.target.value ? { ...others, [filter.id]: e.target.value } : others,
-                  });
-                }}
-              >
-                <MenuItem value="">All</MenuItem>
-                {filter.options.map((option) => (
-                  <MenuItem key={option.value} value={option.value}>
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          ))}
-        </Box>
+          {filterFields.size > 0 && (
+            <FilterButton
+              columns={Object.values(columns)}
+              value={query.filters}
+              onChange={(filters) => setQuery({ filters })}
+            />
+          )}
+        </Stack>
       )}
 
       {error && (
@@ -289,14 +276,14 @@ const UNSEARCHABLE = /[,()]/;
 /**
  * Page fetch helper for translating props and making list requests
  */
-async function fetchPage<R>(
+async function fetchPage<R extends TableData>(
   endpoint: string,
   query: TableQuery,
   {
     tiebreakers = [],
     searchFields = [],
-    filters = [],
-  }: Pick<ServerTableProps<TableData>, "tiebreakers" | "searchFields" | "filters">,
+    filterFields,
+  }: { tiebreakers?: SortState[]; searchFields?: string[]; filterFields: Map<string, string> },
 ): Promise<TablePage<R>> {
   const params = new URLSearchParams({
     page: String(query.page),
@@ -316,9 +303,8 @@ async function fetchPage<R>(
     params.append("or", `(${searchFields.map((field) => `${field}.ilike.${search}`).join(",")})`);
   }
 
-  Object.entries(query.filters).forEach(([id, value]) => {
-    const operator = filters.find((filter) => filter.id === id)?.operator ?? "eq";
-    params.append(id, `${operator}.${value}`);
+  query.filters.forEach(({ id, operator, value }) => {
+    params.append(filterFields.get(id) ?? id, `${operator}.${value}`);
   });
 
   const response = await apiFetch(`${endpoint}?${params}`);

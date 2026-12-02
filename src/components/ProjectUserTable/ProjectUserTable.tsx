@@ -1,11 +1,9 @@
 import { apiFetch } from "@/src/components/AuthProvider";
 import makeDeleteCell from "@/src/components/Table/DeleteCell/makeDeleteCell";
-import ServerTable, {
-  ServerTableColumns,
-  ServerTableFilter,
-  useServerTableRefresh,
-} from "@/src/components/Table/ServerTable";
-import type { SortState } from "@chtc/web-components";
+import ServerTable, { ServerTableColumns, useServerTableRefresh } from "@/src/components/Table/ServerTable";
+import { booleanFilter, optionsFilter, textFilter, type SortState } from "@chtc/web-components";
+import { MANAGED_BY_OPTIONS } from "@/src/components/ManagedBySelect/ManagedBySelect";
+import { ROLE_OPTIONS } from "@/src/components/Table/filterOptions";
 import { makeLinkedTextCell, makeManagedByCell } from "@/src/components/TableCells/TableCells";
 import UserAutocomplete from "@/src/components/UserAutocomplete/UserAutocomplete";
 import { JoinedProjectView, RoleEnum, User } from "@/types";
@@ -26,18 +24,6 @@ import {
   Typography,
 } from "@mui/material";
 import { useMemo, useState } from "react";
-
-const activeFilter: ServerTableFilter[] = [
-  {
-    id: "active",
-    label: "Active",
-    operator: "is",
-    options: [
-      { value: "true", label: "Active" },
-      { value: "false", label: "Inactive" },
-    ],
-  },
-];
 
 const defaultSort: SortState<keyof JoinedProjectView & string> = { columnId: "name", direction: "asc" };
 
@@ -62,17 +48,27 @@ const ProjectUserTable = ({ projectId }: ProjectUserTableProps) => {
         id: "name",
         name: "Name",
         sortable: true,
-        CellComponent: makeLinkedTextCell<JoinedProjectView>({ href: (user) => `/users/edit/?id=${user.id}`, ariaLabel: "Go to user" }),
+        CellComponent: makeLinkedTextCell<JoinedProjectView>({
+          href: (user) => `/users/edit/?id=${user.id}`,
+          ariaLabel: "Go to user",
+        }),
+        FilterComponent: textFilter(),
       },
-      role: { id: "role", name: "Role", sortable: true },
-      last_note_ticket: { id: "last_note_ticket", name: "Tickets Assigned", sortable: true },
-      email1: { id: "email1", name: "Email", sortable: true },
-      netid: { id: "netid", name: "NetID", sortable: true },
+      role: { id: "role", name: "Role", sortable: true, FilterComponent: optionsFilter(ROLE_OPTIONS) },
+      last_note_ticket: {
+        id: "last_note_ticket",
+        name: "Tickets Assigned",
+        sortable: true,
+        FilterComponent: textFilter(),
+      },
+      email1: { id: "email1", name: "Email", sortable: true, FilterComponent: textFilter() },
+      netid: { id: "netid", name: "NetID", sortable: true, FilterComponent: textFilter() },
       active: {
         id: "active",
         name: "Active",
         sortable: true,
         value: (user) => (user.active == null ? "" : user.active ? "Yes" : "No"),
+        FilterComponent: booleanFilter("Active", "Inactive"),
       },
       managed_by: {
         id: "managed_by",
@@ -81,6 +77,7 @@ const ProjectUserTable = ({ projectId }: ProjectUserTableProps) => {
           patchUrl: (user) => `/projects/${projectId}/users/${user.id}`,
           onSuccess: refresh,
         }),
+        FilterComponent: optionsFilter(MANAGED_BY_OPTIONS),
       },
       remove: {
         id: "remove",
@@ -160,7 +157,11 @@ const ProjectUserTable = ({ projectId }: ProjectUserTableProps) => {
     <Box>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
         <Typography variant="h6">Project Members</Typography>
-        <Button variant="contained" startIcon={showAddForm ? <ArrowDropUp /> : <ArrowDropDown />} onClick={() => setShowAddForm(!showAddForm)}>
+        <Button
+          variant="contained"
+          startIcon={showAddForm ? <ArrowDropUp /> : <ArrowDropDown />}
+          onClick={() => setShowAddForm(!showAddForm)}
+        >
           {showAddForm ? "Hide Form" : "Add Member"}
         </Button>
       </Box>
@@ -257,7 +258,6 @@ const ProjectUserTable = ({ projectId }: ProjectUserTableProps) => {
         urlPrefix="users."
         searchLabel="Search by Name, NetID, or Email"
         searchFields={searchFields}
-        filters={activeFilter}
         emptyMessage="No users"
       />
     </Box>
