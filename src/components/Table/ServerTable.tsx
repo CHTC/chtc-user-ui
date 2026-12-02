@@ -12,6 +12,7 @@ import {
   type ActionConfig,
   type DisplayColumn,
   type Filter,
+  type FilterColumn,
   type FilterComponent,
   type SortState,
   type TableData,
@@ -108,27 +109,17 @@ const ServerTableContent = <R extends TableData>({
     [columns],
   );
 
-  const filterColumns = useMemo(
-    () =>
-      Object.values(columns).flatMap((column) =>
-        "FilterComponent" in column && column.FilterComponent
-          ? [{ id: column.id, name: column.name, FilterComponent: column.FilterComponent }]
-          : [],
-      ),
-    [columns],
-  );
-
-  // Any column can be filtered from the URL, with or without a filter component
-  const filterFields = useMemo(
-    () =>
-      new Map(
-        Object.values(columns).map((column) => [
-          column.id,
-          ("filterField" in column && column.filterField) || column.id,
-        ]),
-      ),
-    [columns],
-  );
+  // Only columns with a filter component can be filtered, from the popover or the URL
+  const { filterColumns, filterFields } = useMemo(() => {
+    const filterColumns: FilterColumn<R>[] = [];
+    const filterFields = new Map<string, string>();
+    for (const column of Object.values(columns)) {
+      if (!("FilterComponent" in column && column.FilterComponent)) continue;
+      filterColumns.push({ id: column.id, name: column.name, FilterComponent: column.FilterComponent });
+      filterFields.set(column.id, column.filterField || column.id);
+    }
+    return { filterColumns, filterFields };
+  }, [columns]);
 
   const parseFilter = useCallback(
     (key: string, value: string): Filter | undefined => {
