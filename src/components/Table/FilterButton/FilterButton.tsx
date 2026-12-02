@@ -2,7 +2,7 @@
 
 import { SearchFilters, type SearchFiltersProps, type TableData } from "@chtc/web-components";
 import { FilterList } from "@mui/icons-material";
-import { Button, Popover } from "@mui/material";
+import { Badge, Button, Popover } from "@mui/material";
 import { useState } from "react";
 
 export const FilterButton = <R extends TableData>(props: SearchFiltersProps<R>) => {
@@ -10,9 +10,12 @@ export const FilterButton = <R extends TableData>(props: SearchFiltersProps<R>) 
 
   return (
     <>
-      <Button variant="field" startIcon={<FilterList />} onClick={(e) => setAnchor(e.currentTarget)}>
-        Filter
-      </Button>
+      {/* One per column with a filter set */}
+      <Badge badgeContent={new Set(props.value.map((f) => f.id)).size} color="primary">
+        <Button variant="field" startIcon={<FilterList />} onClick={(e) => setAnchor(e.currentTarget)}>
+          Filter
+        </Button>
+      </Badge>
       <Popover
         open={anchor !== null}
         anchorEl={anchor}
