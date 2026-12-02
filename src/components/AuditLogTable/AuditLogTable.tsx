@@ -25,23 +25,37 @@ export const ACTION_COLORS: Record<AuditActionEnum, "default" | "success" | "err
   group_deleted: "error",
   owner_group_changed: "warning",
   metadata_changed: "default",
+  row_created: "success",
+  row_deleted: "error",
+  login: "default",
+  logout: "default",
+  impersonation_started: "warning",
+  impersonation_stopped: "warning",
 };
 
 const show = (value: unknown) => (value === null || value === undefined ? "none" : String(value));
 
-/** One line per change for metadata; JSON for anything else */
+/** One line per change for metadata, a summary line for created and deleted rows; JSON for anything else */
 const Details = ({ entry }: { entry: AuditLogEntry }) => {
   const details = entry.details;
   if (!details || Object.keys(details).length === 0) return null;
 
+  // Entries about a group show it in the Group column, so only other rows are named here
+  const target = entry.entity && entry.entity !== "groups" ? `${entry.entity} ${entry.entity_id}` : "";
+
   const lines: string[] = [];
+  let showJson = true;
   if (entry.action === "metadata_changed" && details.changes && typeof details.changes === "object") {
-    const entity = details.entity && details.entity !== "group" ? `${details.entity} ${details.entity_id}: ` : "";
     Object.entries(details.changes as Record<string, { old: unknown; new: unknown }>).forEach(([field, change]) =>
-      lines.push(`${entity}${field}: ${show(change?.old)} → ${show(change?.new)}`),
+      lines.push(`${target ? `${target}: ` : ""}${field}: ${show(change?.old)} → ${show(change?.new)}`),
     );
+    showJson = false;
   } else if (entry.action === "owner_group_changed" && "old" in details) {
     lines.push(`owner group: ${show(details.old)} → ${show(details.new)}`);
+    showJson = false;
+  } else if ((entry.action === "row_created" || entry.action === "row_deleted") && target) {
+    // The row's values stay in the JSON below
+    lines.push(`${target} ${entry.action === "row_created" ? "created" : "deleted"}`);
   }
 
   return (
@@ -51,7 +65,7 @@ const Details = ({ entry }: { entry: AuditLogEntry }) => {
           {line}
         </Typography>
       ))}
-      {lines.length === 0 && (
+      {showJson && (
         <details>
           <summary>JSON</summary>
           <pre style={{ margin: 0, whiteSpace: "pre-wrap" }}>{JSON.stringify(details, null, 2)}</pre>

@@ -14,6 +14,12 @@ const ACTIONS: AuditActionEnum[] = [
   "group_deleted",
   "owner_group_changed",
   "metadata_changed",
+  "row_created",
+  "row_deleted",
+  "login",
+  "logout",
+  "impersonation_started",
+  "impersonation_stopped",
 ];
 
 interface Filters {

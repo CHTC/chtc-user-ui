@@ -10,7 +10,13 @@ export type AuditActionEnum =
   | "group_created"
   | "group_deleted"
   | "owner_group_changed"
-  | "metadata_changed";
+  | "metadata_changed"
+  | "row_created"
+  | "row_deleted"
+  | "login"
+  | "logout"
+  | "impersonation_started"
+  | "impersonation_stopped";
 
 export interface TokenGet {
   id: number;
@@ -196,6 +202,9 @@ export interface AuditLogEntry {
   member_group: Group | null;
   caused_by: number | null;
   details: Record<string, unknown> | null;
+  /** The row the entry is about: its table name (groups, projects, users, ...) and primary key */
+  entity: string | null;
+  entity_id: string | null;
 }
 
 // Projects
