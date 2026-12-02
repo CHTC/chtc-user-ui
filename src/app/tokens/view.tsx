@@ -2,7 +2,7 @@
 
 import { AuthGuard } from "@/src/components/AuthGuard";
 import ServerTable, { ServerTableColumns } from "@/src/components/Table/ServerTable";
-import { dateRangeFilter, numberFilter, textFilter, type SortState } from "@chtc/web-components";
+import { dateRangeFilter, textFilter, type SortState } from "@chtc/web-components";
 import { DateCell, makeIconLinkCell } from "@/src/components/TableCells/TableCells";
 import type { TokenGet } from "@/types";
 import { Edit } from "@mui/icons-material";
@@ -17,7 +17,7 @@ const columns: ServerTableColumns<TokenGet> = {
       ariaLabel: "Edit token",
     }),
   },
-  created_by: { id: "created_by", name: "Created By", sortable: true, FilterComponent: numberFilter() },
+  created_by: { id: "created_by", name: "Created By", sortable: true },
   description: { id: "description", name: "Description", sortable: true, FilterComponent: textFilter() },
   created_at: {
     id: "created_at",
