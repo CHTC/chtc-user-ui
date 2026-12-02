@@ -15,7 +15,7 @@ import {
   type SortState,
   type TableData,
 } from "@chtc/web-components";
-import { Alert, Box, LinearProgress, TextField, Typography } from "@mui/material";
+import { Alert, Box, LinearProgress, Stack, TextField, Typography } from "@mui/material";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
@@ -222,7 +222,7 @@ const ServerTableContent = <R extends TableData>({
   return (
     <Box>
       {(searchLabel || filterFields.size > 0) && (
-        <Box sx={{ display: "flex", gap: 2, mb: 2, flexWrap: "wrap", alignItems: "flex-start" }}>
+        <Stack direction="row" spacing={2} useFlexGap flexWrap="wrap" alignItems="flex-start" sx={{ mb: 2 }}>
           {searchLabel && (
             <SearchField label={searchLabel} value={query.search} onChange={(search) => setQuery({ search })} />
           )}
@@ -233,7 +233,7 @@ const ServerTableContent = <R extends TableData>({
               onChange={(filters) => setQuery({ filters })}
             />
           )}
-        </Box>
+        </Stack>
       )}
 
       {error && (
