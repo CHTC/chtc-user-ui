@@ -12,8 +12,6 @@ import {
   type ActionConfig,
   type DisplayColumn,
   type Filter,
-  type FilterColumn,
-  type FilterComponent,
   type SortState,
   type TableData,
 } from "@chtc/web-components";
@@ -26,7 +24,6 @@ import useSWR, { useSWRConfig } from "swr";
 export interface ServerColumnConfig<R extends TableData> extends DisplayColumn<R> {
   sortable?: boolean;
   firstSortDirection?: SortState["direction"];
-  FilterComponent?: FilterComponent;
   /** The API field to filter on, when it isn't the column id */
   filterField?: string;
 }
@@ -110,16 +107,15 @@ const ServerTableContent = <R extends TableData>({
   );
 
   // Only columns with a filter component can be filtered, from the popover or the URL
-  const { filterColumns, filterFields } = useMemo(() => {
-    const filterColumns: FilterColumn<R>[] = [];
-    const filterFields = new Map<string, string>();
-    for (const column of Object.values(columns)) {
-      if (!("FilterComponent" in column && column.FilterComponent)) continue;
-      filterColumns.push({ id: column.id, name: column.name, FilterComponent: column.FilterComponent });
-      filterFields.set(column.id, column.filterField || column.id);
-    }
-    return { filterColumns, filterFields };
-  }, [columns]);
+  const filterFields = useMemo(
+    () =>
+      new Map(
+        Object.values(columns).flatMap((column): [string, string][] =>
+          "FilterComponent" in column && column.FilterComponent ? [[column.id, column.filterField || column.id]] : [],
+        ),
+      ),
+    [columns],
+  );
 
   const parseFilter = useCallback(
     (key: string, value: string): Filter | undefined => {
@@ -225,14 +221,14 @@ const ServerTableContent = <R extends TableData>({
 
   return (
     <Box>
-      {(searchLabel || filterColumns.length > 0) && (
+      {(searchLabel || filterFields.size > 0) && (
         <Box sx={{ display: "flex", gap: 2, mb: 2, flexWrap: "wrap", alignItems: "flex-start" }}>
           {searchLabel && (
             <SearchField label={searchLabel} value={query.search} onChange={(search) => setQuery({ search })} />
           )}
-          {filterColumns.length > 0 && (
+          {filterFields.size > 0 && (
             <FilterButton
-              columnFilters={filterColumns}
+              columns={Object.values(columns)}
               value={query.filters}
               onChange={(filters) => setQuery({ filters })}
             />
