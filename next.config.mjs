@@ -1,5 +1,3 @@
-import bundleAnalyzer from "@next/bundle-analyzer";
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Configure `pageExtensions` to include markdown and MDX files
@@ -23,18 +21,10 @@ const nextConfig = {
     nextImageExportOptimizer_generateAndUseBlurImages: "true",
     nextImageExportOptimizer_remoteImageCacheTTL: "0",
   },
-  eslint: {
-    // Sorry, I will fix this later...
-    // ignoreDuringBuilds: true,
-  },
   typescript: {
     // Sorry, I will fix this later...
     // ignoreBuildErrors: true,
   },
 };
 
-const withBundleAnalyzer = bundleAnalyzer({
-  enabled: process.env.ANALYZE === "true",
-});
-
-export default withBundleAnalyzer(nextConfig);
+export default nextConfig;

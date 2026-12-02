@@ -7,9 +7,9 @@
     "build": "next build",
     "postbuild": "next-image-export-optimizer",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint src",
     "format": "prettier --write src",
-    "analyze": "ANALYZE=true next build"
+    "analyze": "next analyze"
   },
   "dependencies": {
     "@chtc/web-components": "^2.0.14",
@@ -19,15 +19,14 @@
     "@mui/icons-material": "^7.3.7",
     "@mui/material": "^7.3.7",
     "@mui/material-nextjs": "^7.3.7",
-    "@next/bundle-analyzer": "^15.5.12",
     "@stefanprobst/rehype-extract-toc": "^3.0.0",
     "estree-util-value-to-estree": "^3.5.0",
-    "glob": "^11.1.0",
-    "next": "^15.5.12",
+    "glob": "15.0.0",
+    "next": "^16.5.0",
     "next-image-export-optimizer": "^1.20.1",
     "raw-loader": "^4.0.2",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "swr": "^2.4.0"
   },
   "devDependencies": {
