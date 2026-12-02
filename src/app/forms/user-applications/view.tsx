@@ -58,7 +58,7 @@ const columns: ServerTableColumns<UserForm> = {
     name: "Position",
     sortable: true,
     value: (application) => formatPosition(application.position),
-    FilterComponent: optionsFilter(positionOptions),
+    FilterComponent: optionsFilter(positionOptions.map(({ value }) => ({ value, label: formatPosition(value) }))),
   },
   created_at: {
     id: "created_at",
