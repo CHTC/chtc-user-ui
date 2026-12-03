@@ -3,14 +3,34 @@ import type { Group } from "@/types";
 
 interface GroupAutocompleteProps {
   label?: string;
-  value?: Partial<Group>;
+  value?: Partial<Group> | null;
   onSelect: (group: Group | null) => void;
   defaultFilter?: Record<string, string>;
+  helperText?: string;
   required?: boolean;
   disabled?: boolean;
 }
 
-const GroupAutocomplete = ({ label, value, onSelect, defaultFilter, required, disabled }: GroupAutocompleteProps) => {
+/** A group in a picker: its display name, with the unix name after it when it has one that differs */
+export const groupOptionLabel = (group?: Partial<Group> | null): string => {
+  const displayName = group?.display_name ?? "";
+  return group?.unix_name && group.unix_name !== displayName ? `${displayName} (${group.unix_name})` : displayName;
+};
+
+/** A stand-in for a group known only by id, shown until the real one loads */
+export const placeholderGroup = (id: number): Partial<Group> => ({ id, display_name: `Group ${id}` });
+
+const searchFields = ["display_name", "unix_name"];
+
+const GroupAutocomplete = ({
+  label,
+  value,
+  onSelect,
+  defaultFilter,
+  helperText,
+  required,
+  disabled,
+}: GroupAutocompleteProps) => {
   return (
     <GenericAutocomplete<Group>
       endpoint="/groups"
@@ -18,8 +38,9 @@ const GroupAutocomplete = ({ label, value, onSelect, defaultFilter, required, di
       value={value}
       onSelect={onSelect}
       defaultFilter={defaultFilter}
-      getOptionLabel={(option) => option?.name ?? ""}
-      searchFields={["name"]}
+      getOptionLabel={groupOptionLabel}
+      searchFields={searchFields}
+      helperText={helperText}
       required={required}
       disabled={disabled}
     />

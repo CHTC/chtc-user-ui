@@ -1,7 +1,7 @@
 "use client";
 
 import FormErrorAlert from "@/src/components/FormErrorAlert/FormErrorAlert";
-import GroupAutocomplete from "@/src/components/GroupAutocomplete/GroupAutocomplete";
+import GroupAutocomplete, { placeholderGroup } from "@/src/components/GroupAutocomplete/GroupAutocomplete";
 import ManagedBySelect from "@/src/components/ManagedBySelect/ManagedBySelect";
 import { ApiError } from "@/src/utils/formErrors";
 import { useFormState } from "@/src/utils/useFormState";
@@ -13,6 +13,7 @@ import {
   FormControl,
   FormControlLabel,
   FormLabel,
+  Grid,
   Radio,
   RadioGroup,
   Stack,
@@ -26,7 +27,8 @@ export type GroupFormMode = "create" | "edit";
 type AdministrationChoice = GroupAdministration | "existing";
 
 export interface GroupFormValues {
-  name: string;
+  display_name: string;
+  unix_name: string;
   description: string;
   unix_gid: string;
   managed_by: EntityManagerEnum;
@@ -52,17 +54,19 @@ export interface GroupFormProps {
 
 function normalizeInitialValues(initial?: Partial<Group>, ownerGroup?: Partial<Group> | null): GroupFormValues {
   return {
-    name: initial?.name ?? "",
+    display_name: initial?.display_name ?? "",
+    unix_name: initial?.unix_name ?? "",
     description: initial?.description ?? "",
     unix_gid: initial?.unix_gid !== undefined && initial?.unix_gid !== null ? String(initial.unix_gid) : "",
     managed_by: initial?.managed_by ?? "APPLICATION",
-    owner_group: ownerGroup ?? (initial?.owner_group_id ? { id: initial.owner_group_id, name: `Group ${initial.owner_group_id}` } : null),
+    owner_group: ownerGroup ?? (initial?.owner_group_id ? placeholderGroup(initial.owner_group_id) : null),
     administration: "none",
   };
 }
 
 const FIELD_NAME_MAP: Record<string, string> = {
-  name: "Name",
+  display_name: "Display Name",
+  unix_name: "Unix Name",
   description: "Description",
   unix_gid: "Unix GID",
   managed_by: "Managed by",
@@ -89,7 +93,8 @@ export const GroupForm: React.FC<GroupFormProps> = ({
     e.preventDefault();
 
     const payload: GroupCreateUpdate = {
-      name: values.name.trim(),
+      display_name: values.display_name.trim(),
+      unix_name: values.unix_name.trim() || null,
       description: values.description.trim() || null,
       unix_gid: values.unix_gid ? Number(values.unix_gid) : null,
     };
@@ -120,9 +125,9 @@ export const GroupForm: React.FC<GroupFormProps> = ({
         <FormErrorAlert error={error ?? null} fieldNameMap={FIELD_NAME_MAP} />
 
         <TextField
-          label="Name"
-          value={values.name}
-          onChange={(e) => handleChange("name", e.target.value)}
+          label="Display Name"
+          value={values.display_name}
+          onChange={(e) => handleChange("display_name", e.target.value)}
           required
           fullWidth
           disabled={disabled}
@@ -138,21 +143,37 @@ export const GroupForm: React.FC<GroupFormProps> = ({
           disabled={disabled}
         />
 
-        <Box sx={{ display: "flex", gap: 2, alignItems: "flex-start" }}>
-          <TextField
-            label="Unix GID"
-            value={values.unix_gid}
-            onChange={(e) => handleChange("unix_gid", e.target.value)}
-            fullWidth
-            disabled={disabled}
-            helperText={
-              mode === "create"
-                ? "Leave blank for no unix group; you can allocate one from the group page"
-                : undefined
-            }
-          />
-          {mode === "edit" && !values.unix_gid && gidAction}
-        </Box>
+        {/* A unix group is a unix name plus a GID, and the GID needs the name */}
+        <Grid container spacing={2}>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <TextField
+              label="Unix Name"
+              value={values.unix_name}
+              onChange={(e) => handleChange("unix_name", e.target.value)}
+              fullWidth
+              disabled={disabled}
+              slotProps={{ htmlInput: { maxLength: 32 } }}
+              helperText={mode === "create" ? "Only for unix groups" : undefined}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }} sx={{ display: "flex", gap: 2, alignItems: "flex-start" }}>
+            <TextField
+              label="Unix GID"
+              value={values.unix_gid}
+              onChange={(e) => handleChange("unix_gid", e.target.value)}
+              fullWidth
+              disabled={disabled}
+              helperText={
+                mode === "create"
+                  ? "Needs a unix name; you can also allocate one from the group page"
+                  : !values.unix_gid && !initialValues?.unix_name
+                    ? "Save a unix name to allocate a GID"
+                    : undefined
+              }
+            />
+            {mode === "edit" && !values.unix_gid && initialValues?.unix_name && gidAction}
+          </Grid>
+        </Grid>
 
         <ManagedBySelect
           value={values.managed_by}

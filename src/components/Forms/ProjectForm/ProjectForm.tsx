@@ -2,7 +2,7 @@
 
 import FormErrorAlert from "@/src/components/FormErrorAlert/FormErrorAlert";
 import { useAuthClient } from "@/src/components/AuthProvider";
-import { GenericAutocomplete } from "@/src/components/GenericAutocomplete/GenericAutocomplete";
+import GroupAutocomplete, { placeholderGroup } from "@/src/components/GroupAutocomplete/GroupAutocomplete";
 import UserAutocomplete from "@/src/components/UserAutocomplete/UserAutocomplete";
 import UserAutocompleteMultiple from "@/src/components/UserAutocompleteMultiple/UserAutocompleteMultiple";
 import CollegeDepartmentAutocomplete from "@/src/components/CollegeDepartmentAutocomplete/CollegeDepartmentAutocomplete";
@@ -10,7 +10,20 @@ import FieldOfScienceAutocomplete from "@/src/components/FieldOfScienceAutocompl
 import { ApiError } from "@/src/utils/formErrors";
 import { useFormState } from "@/src/utils/useFormState";
 import { CollegeAndDepartment, FieldsOfScience, FormMode, Group, Project, ProjectCreateUpdate, User } from "@/types";
-import { Box, Button, FormControl, Grid, InputLabel, MenuItem, Select, TextField } from "@mui/material";
+import { OpenInNew } from "@mui/icons-material";
+import {
+  Box,
+  Button,
+  FormControl,
+  Grid,
+  IconButton,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+  Tooltip,
+} from "@mui/material";
+import Link from "next/link";
 import React from "react";
 
 export interface ProjectFormValues {
@@ -56,7 +69,77 @@ export interface ProjectFormProps {
 
 /** The group to show in a picker: the loaded group, or its id under a placeholder name until then */
 const groupValue = (id: number | null | undefined, loaded?: Partial<Group> | null): Partial<Group> | null =>
-  id ? (loaded?.id === id ? loaded : { id, name: `Group ${id}` }) : null;
+  id ? (loaded?.id === id ? loaded : placeholderGroup(id)) : null;
+
+/**
+ * A picker with a button that opens the chosen record's page in a new tab, so unsaved edits here
+ * survive. The button works even when the picker is read-only, and is greyed out while nothing is chosen.
+ */
+const WithLink = ({ label, href, children }: { label: string; href: string | null; children: React.ReactNode }) => {
+  const ariaLabel = `Open ${label} in a new tab`;
+  return (
+    <Box sx={{ display: "flex", gap: 1, alignItems: "flex-start" }}>
+      <Box sx={{ flex: 1, minWidth: 0 }}>{children}</Box>
+      {/* The span lets the tooltip work while the button is disabled; mt centres the button on the 56px input */}
+      <Tooltip title={href ? ariaLabel : `No ${label} chosen`}>
+        <span>
+          <IconButton
+            component={Link}
+            href={href ?? ""}
+            target="_blank"
+            rel="noopener"
+            disabled={!href}
+            aria-label={ariaLabel}
+            sx={{ mt: 1 }}
+          >
+            <OpenInNew />
+          </IconButton>
+        </span>
+      </Tooltip>
+    </Box>
+  );
+};
+
+interface GroupFieldProps {
+  label: string;
+  value: Partial<Group> | null;
+  onSelect: (group: Group | null) => void;
+  helperText?: string;
+  disabled: boolean;
+}
+
+const GroupField = ({ label, value, onSelect, helperText, disabled }: GroupFieldProps) => (
+  <WithLink label={label} href={value?.id ? `/groups/details/?id=${value.id}` : null}>
+    <GroupAutocomplete label={label} value={value} onSelect={onSelect} helperText={helperText} disabled={disabled} />
+  </WithLink>
+);
+
+interface StaffFieldProps {
+  label: string;
+  value: User | null;
+  onSelect: (user: User | null) => void;
+  disabled: boolean;
+  /** Only staff may open another user's page, so only they get the button */
+  linked: boolean;
+}
+
+const StaffField = ({ label, value, onSelect, disabled, linked }: StaffFieldProps) => {
+  const picker = (
+    <UserAutocomplete
+      label={label}
+      value={value ?? undefined}
+      onSelect={onSelect}
+      defaultFilter={{ is_admin: "is.true" }}
+      disabled={disabled}
+    />
+  );
+  if (!linked) return picker;
+  return (
+    <WithLink label={label} href={value?.id ? `/users/details/?id=${value.id}` : null}>
+      {picker}
+    </WithLink>
+  );
+};
 
 function normalizeInitialValues(
   initial?: Partial<Project>,
@@ -217,25 +300,21 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
         </Grid>
 
         <Grid size={half}>
-          <UserAutocomplete
+          <StaffField
             label="Staff 1"
-            value={values.staff1 ?? undefined}
+            value={values.staff1}
             onSelect={(user) => handleChange("staff1", user)}
-            defaultFilter={{
-              is_admin: "is.true",
-            }}
             disabled={isSubmitting || !isStaff}
+            linked={isStaff}
           />
         </Grid>
         <Grid size={half}>
-          <UserAutocomplete
+          <StaffField
             label="Staff 2"
-            value={values.staff2 ?? undefined}
+            value={values.staff2}
             onSelect={(user) => handleChange("staff2", user)}
-            defaultFilter={{
-              is_admin: "is.true",
-            }}
             disabled={isSubmitting || !isStaff}
+            linked={isStaff}
           />
         </Grid>
 
@@ -251,25 +330,19 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
         )}
 
         <Grid size={half}>
-          <GenericAutocomplete<Group>
-            endpoint="/groups"
+          <GroupField
             label="PI Group"
             value={values.pi_group}
             onSelect={(group) => handleChange("pi_group", group)}
-            getOptionLabel={(option) => option?.name ?? ""}
-            searchFields={["name"]}
             helperText={mode === "create" ? "Leave blank to generate the PI, managers and project groups" : undefined}
             disabled={isSubmitting || !isStaff}
           />
         </Grid>
         <Grid size={half}>
-          <GenericAutocomplete<Group>
-            endpoint="/groups"
+          <GroupField
             label="Project Group"
             value={values.project_group}
             onSelect={(group) => handleChange("project_group", group)}
-            getOptionLabel={(option) => option?.name ?? ""}
-            searchFields={["name"]}
             helperText={mode === "create" ? "Leave blank to generate the PI, managers and project groups" : undefined}
             disabled={isSubmitting || !isStaff}
           />

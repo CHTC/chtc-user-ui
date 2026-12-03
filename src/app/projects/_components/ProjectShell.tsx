@@ -66,6 +66,7 @@ const ProjectLoaded = ({ id, children }: { id: number; children: ProjectPage }) 
       ],
     },
     { label: "PIs", path: "/projects/pis/" },
+    { label: "Access", path: "/projects/access/" },
     // Notes are staff only
     ...(currentUser?.is_admin ? [{ label: "Notes", path: "/projects/notes/" }] : []),
   ];

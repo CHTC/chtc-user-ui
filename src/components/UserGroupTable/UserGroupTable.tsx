@@ -18,10 +18,10 @@ interface UserGroupTableProps {
 // The groups the user administers first, then by name
 const defaultSort: SortState<keyof UserGroupsView & string> = { columnId: "is_owner", direction: "desc" };
 
-const searchFields = ["name"];
+const searchFields = ["display_name", "unix_name"];
 
 const tiebreakers: SortState[] = [
-  { columnId: "name", direction: "asc" },
+  { columnId: "display_name", direction: "asc" },
   { columnId: "group_id", direction: "asc" },
 ];
 
@@ -49,8 +49,8 @@ const UserGroupTable = ({ userId, adminView = false }: UserGroupTableProps) => {
 
   const columns = useMemo(
     (): ServerTableColumns<UserGroupsView> => ({
-      name: {
-        id: "name",
+      display_name: {
+        id: "display_name",
         name: "Name",
         sortable: true,
         // Linked to the group's page for the groups the reader may open: staff any, others the ones they administer

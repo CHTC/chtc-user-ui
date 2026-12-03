@@ -9,12 +9,11 @@ import { ApiError } from "@/src/utils/formErrors";
 import { useProject } from "@/src/utils/useProject";
 import type { Project, ProjectCreateUpdate } from "@/types";
 import { Delete } from "@mui/icons-material";
-import { Box, Chip, Stack, Typography } from "@mui/material";
-import NextLink from "next/link";
+import { Box, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-/** The project's own fields, the delete control, and links to the groups behind it */
+/** The project's own fields and the delete control; the group pickers link to the groups behind it */
 const ProjectDetails = ({ project, id }: { project: Project; id: number }) => {
   const { mutate } = useProject(id);
   const { currentUser } = useAuthClient();
@@ -83,21 +82,6 @@ const ProjectDetails = ({ project, id }: { project: Project; id: number }) => {
         error={error}
         isSubmitting={isSubmitting}
       />
-      {(project.pi_group_id || project.project_group_id) && (
-        <Stack direction="row" spacing={1} my={4}>
-          {project.pi_group_id && (
-            <Chip label="PI group" component={NextLink} href={`/groups/details/?id=${project.pi_group_id}`} clickable />
-          )}
-          {project.project_group_id && (
-            <Chip
-              label="Project group"
-              component={NextLink}
-              href={`/groups/details/?id=${project.project_group_id}`}
-              clickable
-            />
-          )}
-        </Stack>
-      )}
     </>
   );
 };

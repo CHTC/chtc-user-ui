@@ -14,9 +14,9 @@ function View() {
             <Typography variant="h6" component="h2" mb={1}>
               Member of
             </Typography>
-            <GroupMemberOfPanel groupId={id} groupName={group.name} />
+            <GroupMemberOfPanel groupId={id} groupName={group.display_name} />
           </Box>
-          <GroupAccessPanel groupId={id} groupName={group.name} />
+          <GroupAccessPanel groupId={id} groupName={group.display_name} />
         </>
       )}
     </GroupShell>

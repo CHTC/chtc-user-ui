@@ -7,8 +7,8 @@ import { makeIconLinkCell, TruncatedTextCell } from "@/src/components/TableCells
 import type { CellComponentProps, SortState } from "@chtc/web-components";
 import UserGroupTable from "@/src/components/UserGroupTable/UserGroupTable";
 import type { Group } from "@/types";
-import { Add, Edit } from "@mui/icons-material";
-import { Box, Button, TableCell, Typography } from "@mui/material";
+import { Edit } from "@mui/icons-material";
+import { TableCell, Typography } from "@mui/material";
 import Link from "next/link";
 
 // A group owner is another group (linked); no owner means only staff administer it
@@ -23,12 +23,13 @@ const OwnerCell = ({ row }: CellComponentProps<Group, keyof Group>) => (
 );
 
 const columns: ServerTableColumns<Group> = {
-  name: {
-    id: "name",
+  display_name: {
+    id: "display_name",
     name: "Name",
     sortable: true,
-    value: (group) => (group.deleted_at ? `${group.name} (deleted)` : group.name),
+    value: (group) => (group.deleted_at ? `${group.display_name} (deleted)` : group.display_name),
   },
+  unix_name: { id: "unix_name", name: "Unix Name", sortable: true },
   unix_gid: { id: "unix_gid", name: "GID", sortable: true },
   owner_group_id: { id: "owner_group_id", name: "Owner", CellComponent: OwnerCell },
   description: { id: "description", name: "Description", CellComponent: TruncatedTextCell },
@@ -46,7 +47,7 @@ const columns: ServerTableColumns<Group> = {
 // Newest first
 const defaultSort: SortState<keyof Group & string> = { columnId: "id", direction: "desc" };
 
-const searchFields = ["name"];
+const searchFields = ["display_name", "unix_name"];
 
 const tiebreakers: SortState[] = [{ columnId: "id", direction: "asc" }];
 
@@ -77,20 +78,13 @@ function View() {
 
   return (
     <AuthGuard message="You must be logged in to view groups.">
-      {isStaff && (
-        <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 2 }}>
-          <Button startIcon={<Add />} component={Link} href="/groups/create/">
-            Create Group
-          </Button>
-        </Box>
-      )}
       <ServerTable
         endpoint="/groups"
         columns={columns}
         defaultSort={defaultSort}
         tiebreakers={tiebreakers}
         defaultPageSize={50}
-        searchLabel="Search by Name"
+        searchLabel="Search by Name or Unix Name"
         searchFields={searchFields}
         emptyMessage="No groups found."
       />

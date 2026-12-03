@@ -100,7 +100,7 @@ const MemberCell = ({ row }: EntryCellProps) => (
     )}
     {row.member_group_id !== null && (
       <MuiLink component={Link} href={`/groups/details/?id=${row.member_group_id}`}>
-        {row.member_group?.name ?? `Group ${row.member_group_id}`}
+        {row.member_group?.display_name ?? `Group ${row.member_group_id}`}
       </MuiLink>
     )}
   </TableCell>

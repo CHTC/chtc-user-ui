@@ -63,7 +63,7 @@ const GroupLoaded = ({ id, children }: { id: number; children: GroupPage }) => {
   const loaded = group && group !== "forbidden" ? group : null;
   const pages = currentUser?.is_admin ? PAGES : PAGES.filter((page) => page !== DETAILS);
 
-  usePageTitle(loaded ? "Group: " + loaded.name : null);
+  usePageTitle(loaded ? "Group: " + loaded.display_name : null);
 
   if (!loaded) {
     return <Typography color="error">You do not have access to this group</Typography>;
@@ -72,7 +72,7 @@ const GroupLoaded = ({ id, children }: { id: number; children: GroupPage }) => {
   return (
     <DetailFrame
       section={{ label: "Groups", href: "/groups/" }}
-      title={loaded.name}
+      title={loaded.display_name}
       pages={pages}
       id={id}
       banner={

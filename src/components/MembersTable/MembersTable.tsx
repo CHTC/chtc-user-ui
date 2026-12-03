@@ -124,16 +124,16 @@ export const groupMemberRow = (
   id: group.id,
   name: linkGroups ? (
     <MuiLink component={Link} href={`/groups/details/?id=${group.id}`}>
-      {group.name}
+      {group.display_name}
     </MuiLink>
   ) : (
-    group.name
+    group.display_name
   ),
-  sortName: group.name,
+  sortName: group.display_name,
   netid: null,
   access: <Chip size="small" color="primary" label="Direct" />,
   removeUrl,
-  label: group.name,
+  label: group.display_name,
 });
 
 /** Member groups first, then users, each by name */
@@ -267,7 +267,7 @@ const MembersTable = ({
                 renderPicker={(value, onSelect, disabled) => (
                   <GroupAutocomplete label="Group" value={value ?? undefined} onSelect={onSelect} disabled={disabled} />
                 )}
-                onSubmit={(group) => add(addGroup(group), group.name)}
+                onSubmit={(group) => add(addGroup(group), group.display_name)}
               />
             </Grid>
           </Grid>

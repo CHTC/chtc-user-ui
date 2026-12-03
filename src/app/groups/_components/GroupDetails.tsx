@@ -93,7 +93,7 @@ const GroupDetails = ({ group, id }: { group: Group; id: number }) => {
               url={`/groups/${id}`}
               ariaLabel="Delete group"
               onSuccess={() => {
-                showAlert("DELETE_GROUP_SUCCESS", group.name);
+                showAlert("DELETE_GROUP_SUCCESS", group.display_name);
                 router.push("/groups/");
               }}
             />

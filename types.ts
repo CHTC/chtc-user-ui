@@ -76,7 +76,10 @@ export type GroupAdministration = "none" | "owners" | "owners_and_managers";
 
 export interface Group {
   id: number;
-  name: string;
+  /** What people see; required */
+  display_name: string;
+  /** The unix group name; only unix groups have one, and a unix_gid needs it */
+  unix_name: string | null;
   unix_gid: number | null;
   /** null means only staff administer the group */
   owner_group_id: number | null;
@@ -89,7 +92,8 @@ export interface Group {
 }
 
 export interface GroupCreateUpdate {
-  name: string;
+  display_name: string;
+  unix_name?: string | null;
   unix_gid?: number | null;
   description?: string | null;
   managed_by?: EntityManagerEnum;
@@ -145,7 +149,8 @@ export interface UserGroupsView {
   path_names: MembershipPathNames[];
   /** The user administers the group: an effective member of its owner group */
   is_owner: boolean;
-  name: string;
+  display_name: string;
+  unix_name: string | null;
   unix_gid: number | null;
   owner_group_id: number | null;
   description: string | null;

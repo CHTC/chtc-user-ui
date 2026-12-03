@@ -26,7 +26,7 @@ function useGroupNames(groupId: number, groupName: string): GroupNames {
   );
   return useMemo(() => {
     const names = new Map<number, string>([[groupId, groupName]]);
-    (data ?? []).forEach((entry) => names.set(entry.group.id, entry.group.name));
+    (data ?? []).forEach((entry) => names.set(entry.group.id, entry.group.display_name));
     return names;
   }, [data, groupId, groupName]);
 }
@@ -72,7 +72,7 @@ type MemberOfCellProps = CellComponentProps<GroupMemberOf, keyof GroupMemberOf>;
 const MemberOfGroupCell = ({ row }: MemberOfCellProps) => (
   <TableCell>
     <MuiLink component={Link} href={`/groups/details/?id=${row.group.id}`}>
-      {row.group.name}
+      {row.group.display_name}
     </MuiLink>
   </TableCell>
 );
