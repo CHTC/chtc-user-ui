@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "NEXT_PUBLIC_ALLOW_IMPERSONATE=true next dev --turbopack",
-    "build": "next build",
+    "build": "NEXT_PUBLIC_ALLOW_IMPERSONATE=true next build",
     "postbuild": "next-image-export-optimizer",
     "start": "next start",
     "lint": "eslint src",

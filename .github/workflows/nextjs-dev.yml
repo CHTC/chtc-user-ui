@@ -40,8 +40,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install
       - name: Build with Next.js
-        env:
-          NEXT_PUBLIC_ALLOW_IMPERSONATE: "true"
         run: |
           pnpm run build
       - name: Upload artifact
