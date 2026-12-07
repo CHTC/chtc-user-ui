@@ -1,3 +1,4 @@
+import HideWhenEmpty from "@/src/components/HideWhenEmpty/HideWhenEmpty";
 import { ChevronRight } from "@mui/icons-material";
 import { Box, Grid, Link as MuiLink, Stack, Typography } from "@mui/material";
 import Link from "next/link";
@@ -12,28 +13,31 @@ interface DetailSectionProps {
 
 /**
  * One section of a read-only Details page. The heading links to the page that edits what the
- * section shows, so the Details page doubles as a way to get around.
+ * section shows, so the Details page doubles as a way to get around. A section whose tables are
+ * all empty is hidden.
  */
 export const DetailSection = ({ title, href, children }: DetailSectionProps) => (
-  <Box component="section" sx={{ mb: 4 }}>
-    <Typography variant="h6" component="h2" mb={1}>
-      {href ? (
-        <MuiLink
-          component={Link}
-          href={href}
-          underline="hover"
-          color="inherit"
-          sx={{ display: "inline-flex", alignItems: "center" }}
-        >
-          {title}
-          <ChevronRight fontSize="small" color="action" aria-hidden />
-        </MuiLink>
-      ) : (
-        title
-      )}
-    </Typography>
-    {children}
-  </Box>
+  <HideWhenEmpty root>
+    <Box component="section" sx={{ mb: 4 }}>
+      <Typography variant="h6" component="h2" mb={1}>
+        {href ? (
+          <MuiLink
+            component={Link}
+            href={href}
+            underline="hover"
+            color="inherit"
+            sx={{ display: "inline-flex", alignItems: "center" }}
+          >
+            {title}
+            <ChevronRight fontSize="small" color="action" aria-hidden />
+          </MuiLink>
+        ) : (
+          title
+        )}
+      </Typography>
+      {children}
+    </Box>
+  </HideWhenEmpty>
 );
 
 export interface DetailField {

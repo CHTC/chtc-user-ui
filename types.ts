@@ -331,6 +331,8 @@ export interface User {
   impersonator?: User | null;
   /** GET /me only: staff with ALLOW_IMPERSONATE=true on the API, and not already viewing as someone */
   can_impersonate?: boolean;
+  /** GET /me only: in the managers group of at least one project (PIs are by default) */
+  manages_projects?: boolean;
 }
 
 export interface UserCreate {

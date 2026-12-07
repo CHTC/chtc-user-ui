@@ -1,6 +1,7 @@
 "use client";
 
 import { apiFetch } from "@/src/components/AuthProvider";
+import { useReportEmpty } from "@/src/components/HideWhenEmpty/HideWhenEmpty";
 import { apiErrorMessage } from "@/src/utils/formErrors";
 import useDebounce from "@/src/utils/useDebounce";
 import {
@@ -232,6 +233,10 @@ const ServerTableContent = <R extends TableData>({
 
   const rows = data?.data ?? [];
   const totalCount = data?.totalCount ?? 0;
+
+  // Empty only when nothing at all comes back; a search or filter with no matches is not
+  const narrowed = query.search !== "" || Object.keys(query.filters).length > 0;
+  useReportEmpty(isLoading || error || !data ? null : !narrowed && totalCount === 0 && rows.length === 0);
 
   return (
     <Box>

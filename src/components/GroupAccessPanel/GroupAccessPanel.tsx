@@ -1,10 +1,11 @@
 "use client";
 
+import HideWhenEmpty from "@/src/components/HideWhenEmpty/HideWhenEmpty";
 import StaticTable from "@/src/components/Table/StaticTable";
 import { fetchJson, ForbiddenError } from "@/src/utils/fetchList";
 import type { CellComponentProps } from "@chtc/web-components";
 import type { GroupAccess, GroupAccessProject, GroupAccessSubmitNode, GroupMemberOf, MembershipPath } from "@/types";
-import { Box, Chip, Link as MuiLink, Skeleton, Stack, TableCell, Typography } from "@mui/material";
+import { Chip, Link as MuiLink, Skeleton, Stack, TableCell, Typography } from "@mui/material";
 import Link from "next/link";
 import { useMemo } from "react";
 import useSWR from "swr";
@@ -106,13 +107,14 @@ const ProjectCell = ({ row }: CellComponentProps<GroupAccessProject, keyof Group
   </TableCell>
 );
 
+// Hidden when its table is empty, but only on a Details page; the Access page shows both in full
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <Box>
+  <HideWhenEmpty>
     <Typography variant="h6" component="h2" mb={1}>
       {title}
     </Typography>
     {children}
-  </Box>
+  </HideWhenEmpty>
 );
 
 /** Projects and submit nodes a group reaches, directly or through other groups */

@@ -4,6 +4,7 @@ import Header from "@/src/components/Header";
 import { useAuthClient } from "@/src/components/AuthProvider";
 import ImpersonationFab from "@/src/components/ImpersonationFab/ImpersonationFab";
 import { Folder, Group, People, School, Add, History } from "@mui/icons-material";
+import type { User } from "@/types";
 import { Box, Container } from "@mui/material";
 
 const adminPages = [
@@ -16,18 +17,20 @@ const adminPages = [
   { label: "Forms", path: "/forms/user-applications/", icon: <People /> },
 ];
 
-// Group owners administer their groups' members from the same pages staff use; the API
-// limits what they see and can do
-const userPages = [
-  { label: "Account", path: "/users/me", icon: <People /> },
-  { label: "Groups", path: "/groups/", icon: <Group /> },
-  { label: "Application", path: "/forms/user-applications/create/", icon: <Add /> },
-];
+// Everyone else gets their account, Projects when they manage one (the projects reach every group
+// they can manage), and the application form until they are active. The API limits what they see.
+function userPages(user: User | null) {
+  return [
+    { label: "Account", path: "/users/me", icon: <People /> },
+    ...(user?.manages_projects ? [{ label: "Projects", path: "/projects/", icon: <Folder /> }] : []),
+    ...(!user?.active ? [{ label: "Application", path: "/forms/user-applications/create/", icon: <Add /> }] : []),
+  ];
+}
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const { currentUser, isAuthenticated } = useAuthClient();
 
-  const pages = currentUser?.is_admin ? adminPages : isAuthenticated ? userPages : [];
+  const pages = currentUser?.is_admin ? adminPages : isAuthenticated ? userPages(currentUser) : [];
 
   return (
     <>

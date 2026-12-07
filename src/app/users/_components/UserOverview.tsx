@@ -6,7 +6,7 @@ import UserGroupTable from "@/src/components/UserGroupTable/UserGroupTable";
 import UserProjectTable from "@/src/components/UserProjectTable/UserProjectTable";
 import { formatPhoneNumber } from "@/src/utils/format";
 import type { User } from "@/types";
-import { Chip, Link as MuiLink, Stack, Typography } from "@mui/material";
+import { Chip, Link as MuiLink, Stack } from "@mui/material";
 import Link from "next/link";
 
 const date = (value: string | null) => (value ? new Date(value).toLocaleDateString() : null);
@@ -66,17 +66,15 @@ const UserOverview = ({ user, id }: { user: User; id: number }) => {
         <UserGroupTable userId={id} adminView={isStaff} editable={false} />
       </DetailSection>
 
-      <DetailSection title="Submit Nodes" href={page("submit-nodes")}>
-        {submitNodes.length === 0 ? (
-          <Typography color="text.secondary">No submit nodes</Typography>
-        ) : (
+      {submitNodes.length > 0 && (
+        <DetailSection title="Submit Nodes" href={page("submit-nodes")}>
           <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
             {submitNodes.map((node) => (
               <Chip key={node.id} label={node.name} variant="outlined" />
             ))}
           </Stack>
-        )}
-      </DetailSection>
+        </DetailSection>
+      )}
     </>
   );
 };
