@@ -195,7 +195,13 @@ export default function SadCondor() {
       ref={canvasRef}
       role="img"
       aria-label="A sad condor with its head hanging down"
-      style={{ display: "block", width: "100%", maxWidth: WIDTH, aspectRatio: `${WIDTH} / ${HEIGHT}`, margin: "0 auto" }}
+      style={{
+        display: "block",
+        width: "100%",
+        maxWidth: WIDTH,
+        aspectRatio: `${WIDTH} / ${HEIGHT}`,
+        margin: "0 auto",
+      }}
     />
   );
 }

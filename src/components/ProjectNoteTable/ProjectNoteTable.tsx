@@ -8,6 +8,8 @@ import { useMemo } from "react";
 
 interface ProjectNoteTableProps {
   projectId: number;
+  /** Leaves out the edit and delete columns, for the project's Details page */
+  readOnly?: boolean;
 }
 
 const defaultSort: SortState<keyof Note & string> = { columnId: "date", direction: "desc" };
@@ -16,7 +18,7 @@ const searchFields = ["note", "ticket"];
 
 const tiebreakers: SortState[] = [{ columnId: "id", direction: "desc" }];
 
-const ProjectNoteTable = ({ projectId }: ProjectNoteTableProps) => {
+const ProjectNoteTable = ({ projectId, readOnly = false }: ProjectNoteTableProps) => {
   const endpoint = `/projects/${projectId}/notes`;
   const refresh = useServerTableRefresh(endpoint);
 
@@ -28,27 +30,33 @@ const ProjectNoteTable = ({ projectId }: ProjectNoteTableProps) => {
       note: { id: "note", name: "Note", CellComponent: TruncatedTextCell },
       date: { id: "date", name: "Date", sortable: true, firstSortDirection: "desc", CellComponent: DateCell },
       // Users without a NetID show their name instead of an empty entry
-      users: { id: "users", name: "Users", value: (note) => note.users.map((user) => user.netid || user.name).join(", ") },
-      edit: {
-        id: "edit",
-        name: "Edit",
-        CellComponent: makeIconLinkCell<Note>({
-          href: (note) => `/projects/notes/edit/?projectId=${projectId}&noteId=${note.id}`,
-          icon: <Edit />,
-          ariaLabel: "Edit Note",
-        }),
+      users: {
+        id: "users",
+        name: "Users",
+        value: (note) => note.users.map((user) => user.netid || user.name).join(", "),
       },
-      delete: {
-        id: "delete",
-        name: "Delete",
-        CellComponent: makeDeleteCell<Note>({
-          mutate: refresh,
-          deleteUrl: (note) => `/projects/${projectId}/notes/${note.id}`,
-          ariaLabel: "Delete Note",
-        }),
-      },
+      ...(!readOnly && {
+        edit: {
+          id: "edit",
+          name: "Edit",
+          CellComponent: makeIconLinkCell<Note>({
+            href: (note) => `/projects/notes/edit/?projectId=${projectId}&noteId=${note.id}`,
+            icon: <Edit />,
+            ariaLabel: "Edit Note",
+          }),
+        },
+        delete: {
+          id: "delete",
+          name: "Delete",
+          CellComponent: makeDeleteCell<Note>({
+            mutate: refresh,
+            deleteUrl: (note) => `/projects/${projectId}/notes/${note.id}`,
+            ariaLabel: "Delete Note",
+          }),
+        },
+      }),
     }),
-    [projectId, refresh],
+    [projectId, readOnly, refresh],
   );
 
   return (

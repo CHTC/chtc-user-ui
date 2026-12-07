@@ -1,25 +1,16 @@
-import React from 'react';
-import {
-  Box,
-  Button,
-  Container,
-  Link as MuiLink,
-  Paper,
-  Stack,
-  Typography,
-} from '@mui/material';
-import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
-import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
-import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
-import PersonAddOutlinedIcon from '@mui/icons-material/PersonAddOutlined';
+import React from "react";
+import { Box, Button, Container, Link as MuiLink, Paper, Stack, Typography } from "@mui/material";
+import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
+import PersonAddOutlinedIcon from "@mui/icons-material/PersonAddOutlined";
 
 const steps = [
   {
     icon: <EmailOutlinedIcon fontSize="medium" />,
     text: (
       <>
-        You will receive an automated email from{' '}
-        <MuiLink href="mailto:chtc@cs.wisc.edu">chtc@cs.wisc.edu</MuiLink>{' '}
+        You will receive an automated email from <MuiLink href="mailto:chtc@cs.wisc.edu">chtc@cs.wisc.edu</MuiLink>{" "}
         within a few hours of completing the form.
       </>
     ),
@@ -28,9 +19,9 @@ const steps = [
     icon: <AccessTimeOutlinedIcon fontSize="medium" />,
     text: (
       <>
-        Wait 2–3 business days for a follow-up from CHTC Facilitation Staff. Contact us at{' '}
-        <MuiLink href="mailto:chtc@cs.wisc.edu">chtc@cs.wisc.edu</MuiLink>{' '}
-        if you don&apos;t hear from us after 3 business days.
+        Wait 2–3 business days for a follow-up from CHTC Facilitation Staff. Contact us at{" "}
+        <MuiLink href="mailto:chtc@cs.wisc.edu">chtc@cs.wisc.edu</MuiLink> if you don&apos;t hear from us after 3
+        business days.
       </>
     ),
   },
@@ -38,7 +29,9 @@ const steps = [
     icon: <GroupsOutlinedIcon fontSize="medium" />,
     text: (
       <>
-        <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>New Research Group</Typography>
+        <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
+          New Research Group
+        </Typography>
         We will first schedule a meeting with you to understand your computational needs before creating your account.
       </>
     ),
@@ -47,8 +40,11 @@ const steps = [
     icon: <PersonAddOutlinedIcon fontSize="medium" />,
     text: (
       <>
-        <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>Existing Research Group</Typography>
-        We will create a new account. We don&apos;t require a meeting, but highly recommend meeting with us, especially if you are new to research computing!
+        <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
+          Existing Research Group
+        </Typography>
+        We will create a new account. We don&apos;t require a meeting, but highly recommend meeting with us, especially
+        if you are new to research computing!
       </>
     ),
   },
@@ -58,12 +54,8 @@ export default function LandingPage() {
   return (
     <Container maxWidth="sm" sx={{ py: 8 }}>
       {/* Header */}
-      <Box sx={{ mb: 5, textAlign: 'center' }}>
-        <Typography
-          variant="h4"
-          component="h1"
-          sx={{ fontWeight: 700, mb: 1 }}
-        >
+      <Box sx={{ mb: 5, textAlign: "center" }}>
+        <Typography variant="h4" component="h1" sx={{ fontWeight: 700, mb: 1 }}>
           Before you apply
         </Typography>
         <Typography variant="body1" color="text.secondary">
@@ -78,15 +70,15 @@ export default function LandingPage() {
             key={i}
             elevation={0}
             sx={{
-              display: 'flex',
-              alignItems: 'flex-start',
+              display: "flex",
+              alignItems: "flex-start",
               gap: 2,
               p: 2.5,
-              border: '1px solid',
-              borderColor: 'divider',
+              border: "1px solid",
+              borderColor: "divider",
               borderRadius: 3,
-              transition: 'box-shadow 0.2s',
-              '&:hover': { boxShadow: 3 },
+              transition: "box-shadow 0.2s",
+              "&:hover": { boxShadow: 3 },
             }}
           >
             <Box
@@ -95,11 +87,11 @@ export default function LandingPage() {
                 width: 40,
                 height: 40,
                 borderRadius: 2,
-                bgcolor: 'primary.main',
-                color: 'primary.contrastText',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+                bgcolor: "primary.main",
+                color: "primary.contrastText",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
               }}
             >
               {step.icon}
@@ -112,13 +104,13 @@ export default function LandingPage() {
       </Stack>
 
       {/* CTA */}
-      <Box sx={{ textAlign: 'center' }}>
+      <Box sx={{ textAlign: "center" }}>
         <Button
           variant="contained"
           size="large"
           component={MuiLink}
           href="/api/login?next=/forms/user-applications/create/"
-          sx={{ px: 5,  textTransform: 'none' }}
+          sx={{ px: 5, textTransform: "none" }}
         >
           Login to Apply
         </Button>

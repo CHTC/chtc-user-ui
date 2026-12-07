@@ -85,7 +85,9 @@ export const GroupForm: React.FC<GroupFormProps> = ({
   gidAction,
   extraActions,
 }) => {
-  const { values, handleChange } = useFormState<GroupFormValues>(() => normalizeInitialValues(initialValues, ownerGroup));
+  const { values, handleChange } = useFormState<GroupFormValues>(() =>
+    normalizeInitialValues(initialValues, ownerGroup),
+  );
   const { currentUser } = useAuthClient();
   const disabled = isSubmitting || !canEdit;
 

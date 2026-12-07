@@ -2,10 +2,10 @@ import { Metadata } from "next";
 import View from "./view";
 
 export const metadata: Metadata = {
-  title: 'Groups',
+  title: "Groups",
 };
 
 function Page() {
-  return <View />
+  return <View />;
 }
 export default Page;

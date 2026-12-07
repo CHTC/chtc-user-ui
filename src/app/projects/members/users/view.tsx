@@ -1,15 +1,10 @@
 "use client";
 
-import ProjectShell from "@/src/app/projects/_components/ProjectShell";
-import ProjectMembersTable from "@/src/components/ProjectMembersTable/ProjectMembersTable";
+import IdRedirect from "@/src/components/IdRedirect/IdRedirect";
 
-/** Every user with access to the project and the path it comes through */
+/** Every user with access to the project is listed on its Details page now */
 function View() {
-  return (
-    <ProjectShell>
-      {(project, id) => <ProjectMembersTable projectId={id} project={project} view="users" />}
-    </ProjectShell>
-  );
+  return <IdRedirect to="/projects/details/" fallback="/projects/" />;
 }
 
 export default View;

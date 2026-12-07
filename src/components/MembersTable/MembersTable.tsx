@@ -12,7 +12,7 @@ import { apiErrorMessage } from "@/src/utils/formErrors";
 import type { Group, GroupMembersView, User } from "@/types";
 import { Delete, Group as GroupIcon, Person } from "@mui/icons-material";
 import type { ActionConfig, CellComponentProps, ColumnConfig } from "@chtc/web-components";
-import { Box, Button, Chip, Grid, Link as MuiLink, Stack, TableCell, Typography } from "@mui/material";
+import { Box, Button, Chip, Link as MuiLink, Stack, TableCell, Typography } from "@mui/material";
 import Link from "next/link";
 import { type FormEvent, type ReactNode, useMemo, useState } from "react";
 
@@ -42,12 +42,17 @@ export interface AddRequest {
 interface MembersTableProps {
   rows: MemberRow[];
   isLoading: boolean;
-  /** The viewer cannot see this group's members; shown instead of the table */
+  /** The viewer cannot see this group's members; shown instead of the tables */
   forbidden?: boolean;
-  /** Shows the add form and the Remove column on the direct view */
+  /** Shows the add forms and the Remove columns on the direct view */
   canAdminister: boolean;
   /**
-   * "direct": the groups and users added to the group, with the add form and Remove.
+   * Shows the member groups as a table of their own above the users, on the direct view. Only
+   * staff add or remove member groups, so only staff get it.
+   */
+  showGroups: boolean;
+  /**
+   * "direct": the groups and users added to the group, each in its own table, with add and Remove.
    * "users": every user with access and the path it comes through, read only.
    */
   view?: "direct" | "users";
@@ -55,10 +60,11 @@ interface MembersTableProps {
   addGroup: (group: Group) => AddRequest;
   /** Called after an add or a removal succeeded */
   onChanged: () => void | Promise<unknown>;
-  addTitle?: string;
+  userAddTitle?: string;
+  groupAddTitle?: string;
   userLabel?: string;
   groupLabel?: string;
-  /** A column between Access and Remove, filled from each row's `extra` */
+  /** A column of the users table between Access and Remove, filled from each row's `extra` */
   extraColumn?: { id: string; name: string };
   emptyMessage?: string;
 }
@@ -136,7 +142,7 @@ export const groupMemberRow = (
   label: group.display_name,
 });
 
-/** Member groups first, then users, each by name */
+/** Member groups first, then users, each by name; each table keeps this order */
 export const sortMemberRows = (rows: MemberRow[]): MemberRow[] => {
   const byName = (a: MemberRow, b: MemberRow) => a.sortName.localeCompare(b.sortName);
   return [
@@ -179,28 +185,32 @@ function AddMemberForm<T>({ buttonLabel, renderPicker, onSubmit }: AddMemberForm
 }
 
 /**
- * The members of a group in one table: the groups added to it directly, then every user with
- * access and how. Adding takes a user or a group; only direct members can be removed here.
- * Every page that manages a group's membership renders this with its own routes.
+ * The members of a group. On the direct view the groups added to it (staff only) and the users
+ * added to it are separate tables, each with its own add form; only direct members can be
+ * removed. On the users view, every user with access and how, read only. Every page that shows a
+ * group's membership renders this with its own routes.
  */
 const MembersTable = ({
   rows,
   isLoading,
   forbidden = false,
   canAdminister,
+  showGroups,
   view = "direct",
   addUser,
   addGroup,
   onChanged,
-  addTitle = "Add member",
+  userAddTitle = "Add user",
+  groupAddTitle = "Add group",
   userLabel = "Add user",
   groupLabel = "Add group",
   extraColumn,
   emptyMessage = "No members",
 }: MembersTableProps) => {
   const { showAlert } = useAlert();
+  const editable = canAdminister && view === "direct";
 
-  const columns = useMemo((): (ColumnConfig<MemberRow> | ActionConfig<MemberRow>)[] => {
+  const columns = useMemo(() => {
     const RemoveCell = ({ row }: MemberCellProps) => (
       <TableCell>
         {row.removeUrl && (
@@ -220,16 +230,22 @@ const MembersTable = ({
         )}
       </TableCell>
     );
+    const remove = editable ? [{ id: "remove", name: "Remove", CellComponent: RemoveCell }] : [];
 
-    return [
+    const users: (ColumnConfig<MemberRow> | ActionConfig<MemberRow>)[] = [
       { id: "name", name: "Name", CellComponent: NameCell },
       { id: "netid", name: "NetID" },
       // Every row of the direct view is direct, so only the users view says how access comes about
       ...(view === "users" ? [{ id: "access", name: "Access", CellComponent: AccessCell }] : []),
       ...(extraColumn ? [{ id: extraColumn.id, name: extraColumn.name, CellComponent: ExtraCell }] : []),
-      ...(canAdminister && view === "direct" ? [{ id: "remove", name: "Remove", CellComponent: RemoveCell }] : []),
+      ...remove,
     ];
-  }, [canAdminister, extraColumn, onChanged, showAlert, view]);
+    const groups: (ColumnConfig<MemberRow> | ActionConfig<MemberRow>)[] = [
+      { id: "name", name: "Name", CellComponent: NameCell },
+      ...remove,
+    ];
+    return { users, groups };
+  }, [editable, extraColumn, onChanged, showAlert, view]);
 
   if (forbidden) {
     return <Typography color="error">You do not have access to this group</Typography>;
@@ -247,34 +263,53 @@ const MembersTable = ({
     return true;
   };
 
-  return (
+  const userRows = rows.filter((row) => row.kind === "user");
+  const groupRows = rows.filter((row) => row.kind === "group");
+
+  const usersTable = (
     <>
-      {canAdminister && view === "direct" && (
-        <AddAccordion title={addTitle}>
-          <Grid container spacing={2}>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <AddMemberForm<User>
-                buttonLabel={userLabel}
-                renderPicker={(value, onSelect, disabled) => (
-                  <UserAutocomplete label="User" value={value ?? undefined} onSelect={onSelect} disabled={disabled} />
-                )}
-                onSubmit={(user) => add(addUser(user), user.name ?? user.email1)}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <AddMemberForm<Group>
-                buttonLabel={groupLabel}
-                renderPicker={(value, onSelect, disabled) => (
-                  <GroupAutocomplete label="Group" value={value ?? undefined} onSelect={onSelect} disabled={disabled} />
-                )}
-                onSubmit={(group) => add(addGroup(group), group.display_name)}
-              />
-            </Grid>
-          </Grid>
+      {editable && (
+        <AddAccordion title={userAddTitle}>
+          <AddMemberForm<User>
+            buttonLabel={userLabel}
+            renderPicker={(value, onSelect, disabled) => (
+              <UserAutocomplete label="User" value={value ?? undefined} onSelect={onSelect} disabled={disabled} />
+            )}
+            onSubmit={(user) => add(addUser(user), user.name ?? user.email1)}
+          />
         </AddAccordion>
       )}
+      <StaticTable data={userRows} columns={columns.users} isLoading={isLoading} emptyMessage={emptyMessage} />
+    </>
+  );
 
-      <StaticTable data={rows} columns={columns} isLoading={isLoading} emptyMessage={emptyMessage} />
+  if (view === "users" || !showGroups) return usersTable;
+
+  return (
+    <>
+      <Box component="section" mb={4}>
+        <Typography variant="h6" component="h2" mb={1}>
+          Groups
+        </Typography>
+        {editable && (
+          <AddAccordion title={groupAddTitle}>
+            <AddMemberForm<Group>
+              buttonLabel={groupLabel}
+              renderPicker={(value, onSelect, disabled) => (
+                <GroupAutocomplete label="Group" value={value ?? undefined} onSelect={onSelect} disabled={disabled} />
+              )}
+              onSubmit={(group) => add(addGroup(group), group.display_name)}
+            />
+          </AddAccordion>
+        )}
+        <StaticTable data={groupRows} columns={columns.groups} isLoading={isLoading} emptyMessage="No member groups" />
+      </Box>
+      <Box component="section">
+        <Typography variant="h6" component="h2" mb={1}>
+          Users
+        </Typography>
+        {usersTable}
+      </Box>
     </>
   );
 };

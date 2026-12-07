@@ -1,4 +1,4 @@
-import LinkIcon from '@mui/icons-material/Link';
+import LinkIcon from "@mui/icons-material/Link";
 import { IconButton } from "@mui/material";
 import Link from "next/link";
 

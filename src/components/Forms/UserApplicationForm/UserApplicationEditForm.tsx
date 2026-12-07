@@ -6,7 +6,8 @@ import SubmitNodeAutocomplete from "@/src/components/SubmitNodeAutocomplete/Subm
 import { apiFetch } from "@/src/components/AuthProvider";
 import type { FormStatusEnum, PositionEnum, Project, SubmitNode, User, UserForm, UserFormPatch } from "@/types";
 import {
-  Alert, AlertTitle,
+  Alert,
+  AlertTitle,
   Box,
   Button,
   Chip,
@@ -85,15 +86,16 @@ export function UserApplicationEditForm({
   const piEmail = initialValues?.pi_email ?? null;
 
   const applicantId = initialValues?.created_by?.id ?? null;
-  const { data: applicant } = useSWR(applicantId ? [`/users/${applicantId}`] : null, () => userFetcher(applicantId) as Promise<User>);
+  const { data: applicant } = useSWR(
+    applicantId ? [`/users/${applicantId}`] : null,
+    () => userFetcher(applicantId) as Promise<User>,
+  );
 
   const needsEmail = !applicant?.email1;
 
   const userWasPreviouslyActive = useMemo(() => {
     return Boolean(
-      (applicant?.groups?.length ?? 0) ||
-      (applicant?.projects?.length ?? 0) ||
-      (applicant?.submit_nodes?.length ?? 0)
+      (applicant?.groups?.length ?? 0) || (applicant?.projects?.length ?? 0) || (applicant?.submit_nodes?.length ?? 0),
     );
   }, [applicant]);
 
@@ -183,20 +185,53 @@ export function UserApplicationEditForm({
                     .join(" · ") || null
                 }
               />
-              <ReviewField label="How They Heard About CHTC" value={(content?.marketing_attribution as string | null | undefined) ?? null} />
-              <ReviewField label="How CHTC Can Help" value={(content?.how_chtc_can_help as string | null | undefined) ?? null} />
-              <ReviewField label="Research Computing Areas" value={(content?.research_computing_area as string | null | undefined) ?? null} />
-              <ReviewField label="Software / Program" value={(content?.software_link as string | null | undefined) ?? null} />
-              <ReviewField label="Prior Systems" value={(content?.prior_systems as string | null | undefined) ?? null} />
-              <ReviewField label="Computing Type" value={(content?.computing_type as string | null | undefined) ?? null} />
+              <ReviewField
+                label="How They Heard About CHTC"
+                value={(content?.marketing_attribution as string | null | undefined) ?? null}
+              />
+              <ReviewField
+                label="How CHTC Can Help"
+                value={(content?.how_chtc_can_help as string | null | undefined) ?? null}
+              />
+              <ReviewField
+                label="Research Computing Areas"
+                value={(content?.research_computing_area as string | null | undefined) ?? null}
+              />
+              <ReviewField
+                label="Software / Program"
+                value={(content?.software_link as string | null | undefined) ?? null}
+              />
+              <ReviewField
+                label="Prior Systems"
+                value={(content?.prior_systems as string | null | undefined) ?? null}
+              />
+              <ReviewField
+                label="Computing Type"
+                value={(content?.computing_type as string | null | undefined) ?? null}
+              />
               <ReviewField label="CPU Cores" value={(content?.cpu_cores as string | null | undefined) ?? null} />
               <ReviewField label="Memory (GB)" value={(content?.memory_gb as string | null | undefined) ?? null} />
-              <ReviewField label="Disk Space (GB)" value={(content?.disk_space_gb as string | null | undefined) ?? null} />
-              <ReviewField label="Runtime (Hours)" value={(content?.calculation_runtime_hours as string | null | undefined) ?? null} />
+              <ReviewField
+                label="Disk Space (GB)"
+                value={(content?.disk_space_gb as string | null | undefined) ?? null}
+              />
+              <ReviewField
+                label="Runtime (Hours)"
+                value={(content?.calculation_runtime_hours as string | null | undefined) ?? null}
+              />
               <ReviewField label="GPU Needs" value={(content?.gpu_type as string | null | undefined) ?? null} />
-              <ReviewField label="Calculation Quantity" value={(content?.calculation_quantity as string | null | undefined) ?? null} />
-              <ReviewField label="Special Access" value={(content?.special_access as string | null | undefined) ?? null} />
-              <ReviewField label="Additional Information" value={(content?.extra_info as string | null | undefined) ?? null} />
+              <ReviewField
+                label="Calculation Quantity"
+                value={(content?.calculation_quantity as string | null | undefined) ?? null}
+              />
+              <ReviewField
+                label="Special Access"
+                value={(content?.special_access as string | null | undefined) ?? null}
+              />
+              <ReviewField
+                label="Additional Information"
+                value={(content?.extra_info as string | null | undefined) ?? null}
+              />
             </Stack>
           </Paper>
         </Grid>
@@ -232,20 +267,10 @@ export function UserApplicationEditForm({
               {/* Step: initial — Approve / Deny */}
               {step === "initial" && isPending && !submitSuccess && (
                 <Stack direction="row" spacing={2}>
-                  <Button
-                    variant="contained"
-                    color="success"
-                    onClick={handleApproveClick}
-                    disabled={isSubmitting}
-                  >
+                  <Button variant="contained" color="success" onClick={handleApproveClick} disabled={isSubmitting}>
                     Approve
                   </Button>
-                  <Button
-                    variant="contained"
-                    color="error"
-                    onClick={handleDeny}
-                    disabled={isSubmitting}
-                  >
+                  <Button variant="contained" color="error" onClick={handleDeny} disabled={isSubmitting}>
                     {isSubmitting ? "Submitting..." : "Deny"}
                   </Button>
                 </Stack>
@@ -266,27 +291,21 @@ export function UserApplicationEditForm({
                   <Alert severity="warning">
                     <AlertTitle>User Has Existing Authorization</AlertTitle>
                     <Box>
-                      This user has existing authorizations in the form of groups, projects, etc. How would you like to proceed?
+                      This user has existing authorizations in the form of groups, projects, etc. How would you like to
+                      proceed?
                     </Box>
                     <Stack direction="row" spacing={2} mt={2}>
-                      <Button
-                        variant="contained"
-                        onClick={handleKeepExisting}
-                        disabled={isSubmitting}
-                      >
+                      <Button variant="contained" onClick={handleKeepExisting} disabled={isSubmitting}>
                         {isSubmitting ? "Submitting..." : "Approve and Keep Existing"}
                       </Button>
-                      <Button
-                        variant="outlined"
-                        onClick={handleStartFresh}
-                        disabled={isSubmitting}
-                      >
+                      <Button variant="outlined" onClick={handleStartFresh} disabled={isSubmitting}>
                         Approve and Start Fresh
                       </Button>
                     </Stack>
                     <Box mt={2}>
                       <Typography variant="body2">
-                        <b>Approve and Start Fresh</b> will remove ALL of the user&apos;s current projects, groups, and submit nodes.
+                        <b>Approve and Start Fresh</b> will remove ALL of the user&apos;s current projects, groups, and
+                        submit nodes.
                       </Typography>
                     </Box>
                   </Alert>
@@ -373,22 +392,14 @@ export function UserApplicationEditForm({
 
                     {validationMessage && <Alert severity="info">{validationMessage}</Alert>}
 
-                    <Button
-                      type="submit"
-                      variant="contained"
-                      disabled={Boolean(validationMessage) || isSubmitting}
-                    >
+                    <Button type="submit" variant="contained" disabled={Boolean(validationMessage) || isSubmitting}>
                       {isSubmitting ? "Submitting..." : "Approve"}
                     </Button>
                   </Stack>
                 </Box>
               )}
 
-              {error && (
-                <Alert severity="error">
-                  {typeof error === "string" ? error : "Failed to submit form."}
-                </Alert>
-              )}
+              {error && <Alert severity="error">{typeof error === "string" ? error : "Failed to submit form."}</Alert>}
             </Stack>
           </Paper>
         </Grid>

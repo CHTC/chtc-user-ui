@@ -12,8 +12,10 @@ import { useRevalidateUserAndGroups } from "@/src/utils/userCache";
 
 interface UserProjectTableProps {
   userId: number;
-  /** Staff view: shows the primary and remove controls */
+  /** Staff view: links every project, and shows the primary and remove controls */
   adminView?: boolean;
+  /** Shows the primary and remove controls; defaults to adminView. Off on the read-only Details page. */
+  editable?: boolean;
 }
 
 type ProjectCellProps = CellComponentProps<JoinedProjectView, keyof JoinedProjectView>;
@@ -107,7 +109,7 @@ function makeRemoveCell({ userId, onRemove }: { userId: number; onRemove: () => 
   return RemoveCell;
 }
 
-const UserProjectTable = ({ userId, adminView = false }: UserProjectTableProps) => {
+const UserProjectTable = ({ userId, adminView = false, editable = adminView }: UserProjectTableProps) => {
   const endpoint = `/users/${userId}/projects`;
   const refreshTable = useServerTableRefresh(endpoint);
   // The primary project and the memberships are also on the cached user record, which the
@@ -136,7 +138,7 @@ const UserProjectTable = ({ userId, adminView = false }: UserProjectTableProps) 
         name: "Primary",
         sortable: true,
         firstSortDirection: "desc",
-        CellComponent: makePrimaryProjectCell({ userId, adminView, onChange: refresh }),
+        CellComponent: makePrimaryProjectCell({ userId, adminView: editable, onChange: refresh }),
       },
       project_status: { id: "project_status", name: "Status", sortable: true },
       project_last_contact: {
@@ -147,7 +149,7 @@ const UserProjectTable = ({ userId, adminView = false }: UserProjectTableProps) 
         CellComponent: DateCell,
       },
       project_accounting_group: { id: "project_accounting_group", name: "Accounting Group", sortable: true },
-      ...(adminView && {
+      ...(editable && {
         remove: {
           id: "remove",
           name: "Action",
@@ -155,7 +157,7 @@ const UserProjectTable = ({ userId, adminView = false }: UserProjectTableProps) 
         },
       }),
     }),
-    [adminView, userId, refresh],
+    [adminView, editable, userId, refresh],
   );
 
   return (

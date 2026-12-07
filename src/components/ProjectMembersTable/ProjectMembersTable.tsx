@@ -30,8 +30,9 @@ const ALL_ROWS = "page_size=10000";
 const PRIMARY_COLUMN = { id: "primary", name: "Primary" };
 
 /**
- * The project group's members: on the direct view the groups and users added to it, on the users
- * view every user with access, direct or through a group, and how. Membership lives on the project group, so members are read,
+ * The project group's members: on the direct view (the Members page) the groups (staff only) and
+ * users added to it, on the users view (the Details page) every user with access, direct or
+ * through a group, and how. Membership lives on the project group, so members are read,
  * added and (for groups) removed through /groups/{project_group_id}; /projects/{id}/users adds
  * the primary flag. Controls are shown to everyone who can load the page; the API rejects what
  * the viewer may not do.
@@ -42,11 +43,13 @@ const ProjectMembersTable = ({ projectId, project, view = "direct" }: ProjectMem
   const { showAlert } = useAlert();
   const { mutate } = useSWRConfig();
   const groupId = project.project_group_id;
+  // Only staff add or remove member groups, so only they get the groups table
+  const showGroups = isStaff && view === "direct";
 
   const members = useSWR(groupId ? `/groups/${groupId}/members?${ALL_ROWS}` : null, (url: string) =>
     fetchJson<GroupMembersView[]>(url),
   );
-  const groups = useSWR(groupId ? `/groups/${groupId}/direct_members?${ALL_ROWS}` : null, (url: string) =>
+  const groups = useSWR(groupId && showGroups ? `/groups/${groupId}/direct_members?${ALL_ROWS}` : null, (url: string) =>
     fetchJson<GroupMember[]>(url),
   );
   // Shared with the group's own pages through the SWR cache; a viewer who may not read the group simply gets no warning
@@ -77,7 +80,9 @@ const ProjectMembersTable = ({ projectId, project, view = "direct" }: ProjectMem
         </IconButton>
       </Box>
     ) : (
-      isStaff && (
+      // Only staff change a primary project, and only on the Members page; Details is read only
+      isStaff &&
+      view === "direct" && (
         // Table keys rows by index, so key the button by user to keep an open Confirm on its own row
         <ActionButton
           key={member.user_id}
@@ -98,7 +103,7 @@ const ProjectMembersTable = ({ projectId, project, view = "direct" }: ProjectMem
       )
     );
 
-  const memberGroups = view === "direct" ? (groups.data ?? []) : [];
+  const memberGroups = showGroups ? (groups.data ?? []) : [];
   const memberUsers = (members.data ?? []).filter((member) => view === "users" || member.direct);
 
   const rows = sortMemberRows([
@@ -133,6 +138,7 @@ const ProjectMembersTable = ({ projectId, project, view = "direct" }: ProjectMem
         isLoading={members.isLoading || groups.isLoading || users.isLoading}
         forbidden={members.error instanceof ForbiddenError || groups.error instanceof ForbiddenError}
         canAdminister={true}
+        showGroups={showGroups}
         view={view}
         addUser={(user) => ({ url: `/groups/${groupId}/members`, body: { user_id: user.id } })}
         addGroup={(group) => ({ url: `/groups/${groupId}/members`, body: { group_id: group.id } })}

@@ -1,7 +1,7 @@
 "use client";
 
 import { AuthGuard } from "@/src/components/AuthGuard";
-import {apiFetch, useAuthClient} from "@/src/components/AuthProvider";
+import { apiFetch, useAuthClient } from "@/src/components/AuthProvider";
 import { UserForm } from "@/src/components/Forms/UserForm/UserForm";
 import { ApiError } from "@/src/utils/formErrors";
 import { Box, Skeleton, Typography } from "@mui/material";
@@ -74,7 +74,7 @@ const userFetcher = async (id: number | null) => {
 const UserFormSuspense = ({
   id,
   handleSubmit,
-  adminView = false
+  adminView = false,
 }: {
   id: number | null;
   handleSubmit: (
@@ -125,7 +125,6 @@ const UserPage = ({
     setIsSubmitting: (isSubmitting: boolean) => void,
   ) => Promise<void>;
 }) => {
-
   const { currentUser } = useAuthClient();
 
   if (!currentUser) {
@@ -136,7 +135,11 @@ const UserPage = ({
     <>
       <PendingApplicationBanner />
       <Suspense fallback={<Skeleton variant={"rectangular"} height={"400px"} />}>
-        <UserFormSuspense id={currentUser?.id} handleSubmit={handleSubmit} adminView={currentUser.is_admin || undefined} />
+        <UserFormSuspense
+          id={currentUser?.id}
+          handleSubmit={handleSubmit}
+          adminView={currentUser.is_admin || undefined}
+        />
       </Suspense>
       <Box my={4}>
         <Suspense fallback={<Skeleton variant={"rectangular"} height={"400px"} />}>

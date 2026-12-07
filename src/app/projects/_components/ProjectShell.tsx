@@ -56,15 +56,10 @@ const ProjectLoaded = ({ id, children }: { id: number; children: ProjectPage }) 
   usePageTitle(project ? "Project: " + project.name : null);
 
   const pages: DetailPage[] = [
+    // Details is the read-only summary; each other page edits one part of it
     { label: "Details", path: "/projects/details/" },
-    {
-      label: "Members",
-      path: "/projects/members/",
-      children: [
-        { label: "Direct", path: "/projects/members/" },
-        { label: "Users", path: "/projects/members/users/" },
-      ],
-    },
+    { label: "Metadata", path: "/projects/metadata/" },
+    { label: "Members", path: "/projects/members/" },
     { label: "PIs", path: "/projects/pis/" },
     { label: "Access", path: "/projects/access/" },
     // Notes are staff only

@@ -38,13 +38,7 @@ const CreateNoteSuspense = ({ projectId }: { projectId: number }) => {
       <Breadcrumbs>
         <Typography color="text.primary">Create Note for {project?.name}</Typography>
       </Breadcrumbs>
-      <NoteForm
-        mode="create"
-        projectId={projectId}
-        onSubmit={handleSubmit}
-        isSubmitting={isSubmitting}
-        error={error}
-      />
+      <NoteForm mode="create" projectId={projectId} onSubmit={handleSubmit} isSubmitting={isSubmitting} error={error} />
     </Box>
   );
 };

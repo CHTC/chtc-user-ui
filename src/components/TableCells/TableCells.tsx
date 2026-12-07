@@ -7,7 +7,6 @@ import { Box, IconButton, TableCell } from "@mui/material";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-
 const toText = (value: unknown) => (value === null || value === undefined ? "" : String(value));
 
 export const DateCell = <R extends TableData>({ value }: CellComponentProps<R, keyof R>) => {
@@ -46,7 +45,11 @@ interface LinkCellOptions<R> {
 // Width of EditLink's small IconButton; a row without a link keeps the space so the names line up
 const LINK_WIDTH = 34;
 
-export function makeIconLinkCell<R extends TableData>({ href, ariaLabel, icon }: LinkCellOptions<R> & { icon: ReactNode }) {
+export function makeIconLinkCell<R extends TableData>({
+  href,
+  ariaLabel,
+  icon,
+}: LinkCellOptions<R> & { icon: ReactNode }) {
   const IconLinkCell = ({ row }: CellComponentProps<R, keyof R>) => (
     <TableCell>
       <IconButton component={Link} href={href(row)} aria-label={ariaLabel}>

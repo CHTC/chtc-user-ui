@@ -9,7 +9,13 @@ interface SubmitNodeAutocompleteProps {
   disabled?: boolean;
 }
 
-const SubmitNodeAutocomplete = ({ value, onSelect, defaultFilter, required, disabled }: SubmitNodeAutocompleteProps) => {
+const SubmitNodeAutocomplete = ({
+  value,
+  onSelect,
+  defaultFilter,
+  required,
+  disabled,
+}: SubmitNodeAutocompleteProps) => {
   return (
     <GenericAutocomplete<SubmitNode>
       endpoint="/submit_nodes"

@@ -9,12 +9,12 @@ interface UserAutoCompleteProps {
   disabled?: boolean;
 }
 
-const UserAutocompleteMultiple = ({ 
-  value, 
-  dataUrl, 
-  onSelect, 
-  defaultFilter, 
-  disabled = false 
+const UserAutocompleteMultiple = ({
+  value,
+  dataUrl,
+  onSelect,
+  defaultFilter,
+  disabled = false,
 }: UserAutoCompleteProps) => {
   return (
     <GenericAutocomplete<User>
@@ -24,8 +24,8 @@ const UserAutocompleteMultiple = ({
       value={value}
       onSelect={onSelect}
       defaultFilter={defaultFilter}
-      getOptionLabel={(option) => 
-        option?.name ? option.netid ? `${option.name} (${option.netid})` : option.name : option.email1 || ""
+      getOptionLabel={(option) =>
+        option?.name ? (option.netid ? `${option.name} (${option.netid})` : option.name) : option.email1 || ""
       }
       searchFields={["name", "netid"]}
       disabled={disabled}

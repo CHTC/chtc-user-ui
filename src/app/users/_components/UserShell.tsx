@@ -26,8 +26,10 @@ export function useUser(id: number) {
 
 type UserPage = (user: User, id: number) => ReactNode;
 
+// Details is the read-only summary; each other page edits one part of it
 const PAGES: DetailPage[] = [
   { label: "Details", path: "/users/details/" },
+  { label: "Metadata", path: "/users/metadata/" },
   { label: "Projects", path: "/users/projects/" },
   { label: "Groups", path: "/users/groups/" },
   { label: "Submit Nodes", path: "/users/submit-nodes/" },

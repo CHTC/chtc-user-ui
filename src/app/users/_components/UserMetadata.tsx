@@ -8,8 +8,8 @@ import { useRevalidateUserAndGroups } from "@/src/utils/userCache";
 import type { User, UserCreate, UserUpdate } from "@/types";
 import { useState } from "react";
 
-/** The user's own fields, as staff edit them */
-const UserDetails = ({ user, id }: { user: User; id: number }) => {
+/** The Metadata page: the user's own fields, as staff edit them */
+const UserMetadata = ({ user, id }: { user: User; id: number }) => {
   const { showAlert } = useAlert();
   // Submit node changes are stored as group memberships, so refresh the group table too.
   const revalidate = useRevalidateUserAndGroups(id);
@@ -58,4 +58,4 @@ const UserDetails = ({ user, id }: { user: User; id: number }) => {
   );
 };
 
-export default UserDetails;
+export default UserMetadata;

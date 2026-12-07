@@ -1,22 +1,10 @@
 "use client";
 
-import GroupShell from "@/src/app/groups/_components/GroupShell";
-import GroupMembersPanel from "@/src/components/GroupMembersPanel";
-import { Typography } from "@mui/material";
+import IdRedirect from "@/src/components/IdRedirect/IdRedirect";
 
-/** Every user with access through the group and the path it comes through; read only */
+/** Every user with access through the group is listed on its Details page now */
 function View() {
-  return (
-    <GroupShell>
-      {(group, id) =>
-        group.deleted_at !== null ? (
-          <Typography color="text.secondary">A deleted group has no members.</Typography>
-        ) : (
-          <GroupMembersPanel groupId={id} canAdminister={false} view="users" />
-        )
-      }
-    </GroupShell>
-  );
+  return <IdRedirect to="/groups/details/" fallback="/groups/" />;
 }
 
 export default View;

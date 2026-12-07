@@ -13,8 +13,8 @@ import { Box, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-/** The project's own fields and the delete control; the group pickers link to the groups behind it */
-const ProjectDetails = ({ project, id }: { project: Project; id: number }) => {
+/** The Metadata page: the project's own fields and the delete control; the group pickers link to the groups behind it */
+const ProjectMetadata = ({ project, id }: { project: Project; id: number }) => {
   const { mutate } = useProject(id);
   const { currentUser } = useAuthClient();
   const { showAlert } = useAlert();
@@ -86,4 +86,4 @@ const ProjectDetails = ({ project, id }: { project: Project; id: number }) => {
   );
 };
 
-export default ProjectDetails;
+export default ProjectMetadata;

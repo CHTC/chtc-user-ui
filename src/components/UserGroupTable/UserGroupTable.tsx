@@ -13,6 +13,8 @@ interface UserGroupTableProps {
   userId: number;
   /** Staff view: links to every group and shows the remove control */
   adminView?: boolean;
+  /** Shows the remove control; defaults to adminView. Off on the read-only Details page. */
+  editable?: boolean;
 }
 
 // The groups the user administers first, then by name
@@ -42,7 +44,7 @@ function makeAccessCell(linkGroups: boolean) {
   return AccessCell;
 }
 
-const UserGroupTable = ({ userId, adminView = false }: UserGroupTableProps) => {
+const UserGroupTable = ({ userId, adminView = false, editable = adminView }: UserGroupTableProps) => {
   const endpoint = userGroupsKey(userId);
   // Removing a group also removes the submit nodes it grants, so refresh the user too.
   const revalidate = useRevalidateUserAndGroups(userId);
@@ -63,7 +65,7 @@ const UserGroupTable = ({ userId, adminView = false }: UserGroupTableProps) => {
       is_owner: { id: "is_owner", name: "Owner", sortable: true, firstSortDirection: "desc", CellComponent: OwnerCell },
       unix_gid: { id: "unix_gid", name: "Unix GID", sortable: true },
       access: { id: "access", name: "Access", CellComponent: makeAccessCell(adminView) },
-      ...(adminView && {
+      ...(editable && {
         remove: {
           id: "remove",
           name: "Action",
@@ -76,7 +78,7 @@ const UserGroupTable = ({ userId, adminView = false }: UserGroupTableProps) => {
         },
       }),
     }),
-    [adminView, userId, revalidate],
+    [adminView, editable, userId, revalidate],
   );
 
   return (

@@ -18,20 +18,14 @@ export function useGroup(id: number) {
 
 type GroupPage = (group: Group, id: number) => ReactNode;
 
-// Details is the metadata form, which only staff edit; non-staff administrators get the member
-// pages only (the details page sends them to Members)
-const DETAILS: DetailPage = { label: "Details", path: "/groups/details/" };
+// Details is the read-only summary everyone who may open the group sees. Metadata is the form,
+// which only staff edit, so only staff get the tab (the page sends anyone else to Details).
+const METADATA: DetailPage = { label: "Metadata", path: "/groups/metadata/" };
 
 const PAGES: DetailPage[] = [
-  DETAILS,
-  {
-    label: "Members",
-    path: "/groups/members/",
-    children: [
-      { label: "Direct", path: "/groups/members/" },
-      { label: "Users", path: "/groups/members/users/" },
-    ],
-  },
+  { label: "Details", path: "/groups/details/" },
+  METADATA,
+  { label: "Members", path: "/groups/members/" },
   { label: "Access", path: "/groups/access/" },
   { label: "History", path: "/groups/history/" },
 ];
@@ -61,7 +55,7 @@ const GroupLoaded = ({ id, children }: { id: number; children: GroupPage }) => {
   const { data: group } = useGroup(id);
   const { currentUser } = useAuthClient();
   const loaded = group && group !== "forbidden" ? group : null;
-  const pages = currentUser?.is_admin ? PAGES : PAGES.filter((page) => page !== DETAILS);
+  const pages = currentUser?.is_admin ? PAGES : PAGES.filter((page) => page !== METADATA);
 
   usePageTitle(loaded ? "Group: " + loaded.display_name : null);
 

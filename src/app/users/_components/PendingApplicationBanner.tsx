@@ -10,7 +10,7 @@ export default function PendingApplicationBanner() {
   if (!currentUser) return null;
 
   const currentForms = (currentUser?.user_forms ?? []).sort(
-    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
   );
 
   const pendingApplication = currentForms.length >= 1 && currentForms[0].status === "PENDING";
@@ -52,8 +52,8 @@ export default function PendingApplicationBanner() {
           Application pending
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          We&apos;ll follow up within 2–3 business days. If you haven&apos;t heard back after 3 business days, contact us at{" "}
-          <Link href="mailto:chtc@cs.wisc.edu">chtc@cs.wisc.edu</Link>.
+          We&apos;ll follow up within 2–3 business days. If you haven&apos;t heard back after 3 business days, contact
+          us at <Link href="mailto:chtc@cs.wisc.edu">chtc@cs.wisc.edu</Link>.
         </Typography>
       </Box>
     </Paper>

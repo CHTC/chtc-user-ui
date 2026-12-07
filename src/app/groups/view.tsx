@@ -8,19 +8,25 @@ import type { CellComponentProps, SortState } from "@chtc/web-components";
 import UserGroupTable from "@/src/components/UserGroupTable/UserGroupTable";
 import type { Group } from "@/types";
 import { Edit } from "@mui/icons-material";
-import { TableCell, Typography } from "@mui/material";
+import { TableCell, Tooltip, Typography } from "@mui/material";
 import Link from "next/link";
 
-// A group owner is another group (linked); no owner means only staff administer it
-const OwnerCell = ({ row }: CellComponentProps<Group, keyof Group>) => (
-  <TableCell>
-    {row.owner_group_id === null ? (
-      "Staff"
-    ) : (
-      <Link href={`/groups/details/?id=${row.owner_group_id}`}>Group {row.owner_group_id}</Link>
-    )}
-  </TableCell>
-);
+// Owner names are cut to this many characters; the full name is in the tooltip
+const OWNER_NAME_LENGTH = 10;
+
+// A group owner is another group (linked by name); no owner means only staff administer it
+const OwnerCell = ({ row }: CellComponentProps<Group, keyof Group>) => {
+  if (row.owner_group_id === null) return <TableCell>Staff</TableCell>;
+  const name = row.owner_group_name ?? `Group ${row.owner_group_id}`;
+  const short = name.length > OWNER_NAME_LENGTH ? `${name.slice(0, OWNER_NAME_LENGTH)}…` : name;
+  return (
+    <TableCell sx={{ whiteSpace: "nowrap" }}>
+      <Tooltip title={short === name ? "" : name}>
+        <Link href={`/groups/details/?id=${row.owner_group_id}`}>{short}</Link>
+      </Tooltip>
+    </TableCell>
+  );
+};
 
 const columns: ServerTableColumns<Group> = {
   display_name: {
@@ -30,7 +36,6 @@ const columns: ServerTableColumns<Group> = {
     value: (group) => (group.deleted_at ? `${group.display_name} (deleted)` : group.display_name),
   },
   unix_name: { id: "unix_name", name: "Unix Name", sortable: true },
-  unix_gid: { id: "unix_gid", name: "GID", sortable: true },
   owner_group_id: { id: "owner_group_id", name: "Owner", CellComponent: OwnerCell },
   description: { id: "description", name: "Description", CellComponent: TruncatedTextCell },
   edit: {

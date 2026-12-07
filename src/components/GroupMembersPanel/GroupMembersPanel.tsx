@@ -26,17 +26,20 @@ interface GroupMembersPanelProps {
 }
 
 /**
- * Members of a group through the group's own routes. Shared by the group page and the data
- * access page; the project pages use the same table through the project routes.
+ * Members of a group through the group's own routes: the group's Members page (direct) and
+ * Details page (users). The project pages use the same table through the project routes.
  */
 const GroupMembersPanel = ({ groupId, canAdminister, view = "direct" }: GroupMembersPanelProps) => {
   const { currentUser } = useAuthClient();
   const isStaff = !!currentUser?.is_admin;
 
+  // Only staff add or remove member groups, so only they get the groups table
+  const showGroups = isStaff && view === "direct";
+
   const membersKey = `/groups/${groupId}/members?${ALL_ROWS}`;
   const directKey = `/groups/${groupId}/direct_members?${ALL_ROWS}`;
   const members = useSWR(membersKey, () => fetchJson<GroupMembersView[]>(membersKey));
-  const direct = useSWR(directKey, () => fetchJson<GroupMember[]>(directKey));
+  const direct = useSWR(showGroups ? directKey : null, () => fetchJson<GroupMember[]>(directKey));
   const { mutate: mutateMembers } = members;
   const { mutate: mutateDirect } = direct;
 
@@ -44,7 +47,7 @@ const GroupMembersPanel = ({ groupId, canAdminister, view = "direct" }: GroupMem
     await Promise.all([mutateMembers(), mutateDirect()]);
   }, [mutateMembers, mutateDirect]);
 
-  const memberGroups = view === "direct" ? (direct.data ?? []) : [];
+  const memberGroups = showGroups ? (direct.data ?? []) : [];
   const memberUsers = (members.data ?? []).filter((member) => view === "users" || member.direct);
 
   const rows = sortMemberRows([
@@ -72,6 +75,7 @@ const GroupMembersPanel = ({ groupId, canAdminister, view = "direct" }: GroupMem
       isLoading={members.isLoading || direct.isLoading}
       forbidden={members.error instanceof ForbiddenError || direct.error instanceof ForbiddenError}
       canAdminister={canAdminister}
+      showGroups={showGroups}
       view={view}
       addUser={(user) => ({ url: `/groups/${groupId}/members`, body: { user_id: user.id } })}
       addGroup={(group) => ({ url: `/groups/${groupId}/members`, body: { group_id: group.id } })}

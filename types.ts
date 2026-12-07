@@ -83,6 +83,8 @@ export interface Group {
   unix_gid: number | null;
   /** null means only staff administer the group */
   owner_group_id: number | null;
+  /** The owner group's display_name, null with owner_group_id */
+  owner_group_name: string | null;
   description: string | null;
   managed_by: EntityManagerEnum;
   /** Groups are soft-deleted; staff can still read a deleted group */
@@ -155,6 +157,16 @@ export interface UserGroupsView {
   owner_group_id: number | null;
   description: string | null;
   deleted_at: string | null;
+}
+
+/**
+ * A group related to a project's group (GET /projects/{id}/sub_groups and /access_groups): every
+ * path that relates them, from the containing group down, with the display names along each
+ */
+export interface GroupPaths {
+  group: Group;
+  paths: MembershipPath[];
+  path_names: MembershipPathNames[];
 }
 
 /** Returned by GET /groups/{id}/member_of: each path runs from the containing group down to this group */

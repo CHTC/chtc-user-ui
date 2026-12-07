@@ -1,41 +1,61 @@
 "use client";
 
 import ProjectShell from "@/src/app/projects/_components/ProjectShell";
-import { GroupAccessPanel, GroupMemberOfPanel } from "@/src/components/GroupAccessPanel";
-import { useReadableGroup } from "@/src/utils/groupCache";
+import { useAuthClient } from "@/src/components/AuthProvider";
+import {
+  AccessGroupsTable,
+  CollaborationsTable,
+  SubGroupsTable,
+} from "@/src/components/ProjectGroupsPanel/ProjectGroupsPanel";
+import type { Project } from "@/types";
 import { Box, Typography } from "@mui/material";
+import type { ReactNode } from "react";
 
-/** The project's access is its project group's: the same panels as that group's Access page */
-const ProjectGroupAccess = ({ groupId }: { groupId: number }) => {
-  // Only names the group in path chips; the panels load and fail on their own
-  const group = useReadableGroup(groupId);
-  const groupName = group?.display_name ?? "Project group";
+const Section = ({ title, description, children }: { title: string; description: string; children: ReactNode }) => (
+  <Box component="section" mb={5}>
+    <Typography variant="h6" component="h2">
+      {title}
+    </Typography>
+    <Typography variant="body2" color="text.secondary" mb={1}>
+      {description}
+    </Typography>
+    {children}
+  </Box>
+);
+
+/** The project's sub-groups and collaborations, and for staff the unix groups that wrap them */
+const ProjectAccess = ({ project }: { project: Project }) => {
+  const { currentUser } = useAuthClient();
+
+  if (!project.project_group_id) {
+    return <Typography color="text.secondary">This project has no project group.</Typography>;
+  }
 
   return (
     <>
-      <Box mb={5}>
-        <Typography variant="h6" component="h2" mb={1}>
-          Member of
-        </Typography>
-        <GroupMemberOfPanel groupId={groupId} groupName={groupName} />
-      </Box>
-      <GroupAccessPanel groupId={groupId} groupName={groupName} />
+      <Section title="Project Sub-Groups" description="Groups in the project's members group, at any level.">
+        <SubGroupsTable project={project} />
+      </Section>
+      <Section
+        title="Project Collaborations"
+        description="Groups the project's managers own. A collaboration is not part of the project's members."
+      >
+        <CollaborationsTable project={project} />
+      </Section>
+      {currentUser?.is_admin && (
+        <Section
+          title="Project Access"
+          description="Unix groups that contain the project's members group, a sub-group or a collaboration."
+        >
+          <AccessGroupsTable project={project} />
+        </Section>
+      )}
     </>
   );
 };
 
 function View() {
-  return (
-    <ProjectShell>
-      {(project) =>
-        project.project_group_id ? (
-          <ProjectGroupAccess groupId={project.project_group_id} />
-        ) : (
-          <Typography color="text.secondary">This project has no project group.</Typography>
-        )
-      }
-    </ProjectShell>
-  );
+  return <ProjectShell>{(project) => <ProjectAccess project={project} />}</ProjectShell>;
 }
 
 export default View;

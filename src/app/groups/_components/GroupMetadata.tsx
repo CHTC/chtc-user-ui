@@ -13,8 +13,8 @@ import { Button, Chip } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-/** The group's own fields, with Allocate GID and Delete for staff */
-const GroupDetails = ({ group, id }: { group: Group; id: number }) => {
+/** The Metadata page: the group's own fields, with Allocate GID and Delete for staff */
+const GroupMetadata = ({ group, id }: { group: Group; id: number }) => {
   const router = useRouter();
   const { showAlert } = useAlert();
   const { currentUser } = useAuthClient();
@@ -104,4 +104,4 @@ const GroupDetails = ({ group, id }: { group: Group; id: number }) => {
   );
 };
 
-export default GroupDetails;
+export default GroupMetadata;

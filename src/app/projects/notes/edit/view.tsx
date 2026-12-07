@@ -8,7 +8,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { useProject } from "@/src/utils/useProject";
 import useSWR from "swr";
-import {useAlert} from "@/src/components/AlertProvider";
+import { useAlert } from "@/src/components/AlertProvider";
 
 function View() {
   const { isAuthenticated } = useAuthClient();
@@ -31,7 +31,7 @@ function View() {
       }
 
       update();
-      showAlert("UPDATE_NOTE_SUCCESS")
+      showAlert("UPDATE_NOTE_SUCCESS");
     } catch (error) {
       console.error("Failed to update note:", error);
     }

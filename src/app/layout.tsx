@@ -28,8 +28,8 @@ const rht = Red_Hat_Text({
 export const metadata: Metadata = {
   title: {
     default: "CHTC User App",
-    template: "%s | CHTC User App"
-  }
+    template: "%s | CHTC User App",
+  },
   // description: "", // TODO
 };
 

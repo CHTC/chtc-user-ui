@@ -19,11 +19,7 @@ export function AuthButton() {
         </Button>
       ) : (
         <>
-          <Button
-            href={"/forms/user-applications/create"}
-            variant={"contained"}
-            color={"secondary"}
-          >
+          <Button href={"/forms/user-applications/create"} variant={"contained"} color={"secondary"}>
             Apply for Account
           </Button>
           <Button

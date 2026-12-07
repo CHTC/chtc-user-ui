@@ -1,14 +1,14 @@
 "use client";
 
 import { AuthGuard } from "@/src/components/AuthGuard";
-import {apiFetch} from "@/src/components/AuthProvider";
+import { apiFetch } from "@/src/components/AuthProvider";
 import UserApplicationEditForm from "@/src/components/Forms/UserApplicationForm/UserApplicationEditForm";
 import type { ApiError } from "@/src/components/Forms/UserForm/UserForm";
 import usePageTitle from "@/src/utils/usePageTitle";
 import { useRevalidateUserAndGroups } from "@/src/utils/userCache";
 import type { UserForm, UserFormPatch } from "@/types";
 import { Box, Skeleton, Typography } from "@mui/material";
-import {useRouter, useSearchParams} from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import useSWR from "swr";
 
@@ -56,7 +56,6 @@ function UserApplicationPage() {
 }
 
 function UserApplicationFormSuspense({ id }: { id: number }) {
-
   const { data, mutate } = useSWR([`/forms/user-applications`, id], () => userApplicationFetcher(id), {
     suspense: true,
   });
@@ -102,7 +101,6 @@ function UserApplicationFormSuspense({ id }: { id: number }) {
       } else {
         router.push("/forms/user-applications");
       }
-
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Failed to update user application");
     } finally {

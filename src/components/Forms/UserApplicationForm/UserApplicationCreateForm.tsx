@@ -434,9 +434,7 @@ export function UserApplicationCreateForm({
                 value={department}
                 onChange={(_event, newValue) => setDepartment(newValue)}
                 disabled={isSubmitting}
-                renderInput={(params) => (
-                  <TextField {...params} label="Department" />
-                )}
+                renderInput={(params) => <TextField {...params} label="Department" />}
               />
             </Stack>
 

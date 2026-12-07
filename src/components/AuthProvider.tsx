@@ -112,7 +112,6 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
 }
 
 export function AuthClientProvider({ children }: { children: React.ReactNode }) {
-
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -299,7 +298,11 @@ export function AuthClientProvider({ children }: { children: React.ReactNode }) 
     }, []),
   };
 
-  return <AuthClientContext.Provider value={{ loading, client, currentUser, isAuthenticated, update: checkAuth }}>{children}</AuthClientContext.Provider>;
+  return (
+    <AuthClientContext.Provider value={{ loading, client, currentUser, isAuthenticated, update: checkAuth }}>
+      {children}
+    </AuthClientContext.Provider>
+  );
 }
 
 /** Hook for consuming auth context. */

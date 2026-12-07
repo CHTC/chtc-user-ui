@@ -19,11 +19,10 @@ const adminPages = [
 // Group owners administer their groups' members from the same pages staff use; the API
 // limits what they see and can do
 const userPages = [
-  { label: "Account", path: "/users/me", icon: <People />},
+  { label: "Account", path: "/users/me", icon: <People /> },
   { label: "Groups", path: "/groups/", icon: <Group /> },
-  { label: "Application", path: "/forms/user-applications/create/", icon: <Add />},
+  { label: "Application", path: "/forms/user-applications/create/", icon: <Add /> },
 ];
-
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const { currentUser, isAuthenticated } = useAuthClient();

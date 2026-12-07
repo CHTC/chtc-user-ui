@@ -12,7 +12,15 @@ interface ProjectAutocompleteProps {
   disabled?: boolean;
 }
 
-const ProjectAutocomplete = ({ value, onSelect, defaultFilter, label, helperText, required, disabled }: ProjectAutocompleteProps) => {
+const ProjectAutocomplete = ({
+  value,
+  onSelect,
+  defaultFilter,
+  label,
+  helperText,
+  required,
+  disabled,
+}: ProjectAutocompleteProps) => {
   return (
     <GenericAutocomplete<Project>
       endpoint="/projects"

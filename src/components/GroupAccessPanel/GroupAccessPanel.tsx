@@ -3,13 +3,7 @@
 import StaticTable from "@/src/components/Table/StaticTable";
 import { fetchJson, ForbiddenError } from "@/src/utils/fetchList";
 import type { CellComponentProps } from "@chtc/web-components";
-import type {
-  GroupAccess,
-  GroupAccessProject,
-  GroupAccessSubmitNode,
-  GroupMemberOf,
-  MembershipPath,
-} from "@/types";
+import type { GroupAccess, GroupAccessProject, GroupAccessSubmitNode, GroupMemberOf, MembershipPath } from "@/types";
 import { Box, Chip, Link as MuiLink, Skeleton, Stack, TableCell, Typography } from "@mui/material";
 import Link from "next/link";
 import { useMemo } from "react";
