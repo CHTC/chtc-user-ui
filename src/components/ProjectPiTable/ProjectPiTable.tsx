@@ -64,7 +64,6 @@ const ProjectPiTable = ({ projectId, project, view = "direct" }: ProjectPiTableP
         userMemberRow(member, {
           removeUrl: member.direct ? `/projects/${projectId}/pis/${member.user_id}` : null,
           linkUsers: isStaff,
-          linkGroups: isStaff,
         }),
       ),
   ]);

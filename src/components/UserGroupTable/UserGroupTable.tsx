@@ -34,15 +34,11 @@ const OwnerCell = ({ row }: CellComponentProps<UserGroupsView, keyof UserGroupsV
 // Only a direct membership can be removed; access through another group can't
 const isDirect = (group: UserGroupsView) => group.direct;
 
-function makeAccessCell(linkGroups: boolean) {
-  const AccessCell = ({ row }: CellComponentProps<UserGroupsView, keyof UserGroupsView>) => (
-    <TableCell>
-      <MembershipPaths direct={row.direct} paths={row.paths} path_names={row.path_names} linkGroups={linkGroups} />
-    </TableCell>
-  );
-  AccessCell.displayName = "AccessCell";
-  return AccessCell;
-}
+const AccessCell = ({ row }: CellComponentProps<UserGroupsView, keyof UserGroupsView>) => (
+  <TableCell>
+    <MembershipPaths userId={row.user_id} direct={row.direct} paths={row.paths} path_names={row.path_names} />
+  </TableCell>
+);
 
 const UserGroupTable = ({ userId, adminView = false, editable = adminView }: UserGroupTableProps) => {
   const endpoint = userGroupsKey(userId);
@@ -63,8 +59,7 @@ const UserGroupTable = ({ userId, adminView = false, editable = adminView }: Use
         }),
       },
       is_owner: { id: "is_owner", name: "Owner", sortable: true, firstSortDirection: "desc", CellComponent: OwnerCell },
-      unix_gid: { id: "unix_gid", name: "Unix GID", sortable: true },
-      access: { id: "access", name: "Access", CellComponent: makeAccessCell(adminView) },
+      access: { id: "access", name: "Access", CellComponent: AccessCell },
       ...(editable && {
         remove: {
           id: "remove",
@@ -87,7 +82,7 @@ const UserGroupTable = ({ userId, adminView = false, editable = adminView }: Use
       columns={columns}
       defaultSort={defaultSort}
       tiebreakers={tiebreakers}
-      defaultPageSize={5}
+      defaultPageSize={10}
       urlPrefix="groups."
       searchLabel="Search by Group"
       searchFields={searchFields}

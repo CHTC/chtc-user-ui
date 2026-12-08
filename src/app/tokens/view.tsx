@@ -3,13 +3,21 @@
 import { AuthGuard } from "@/src/components/AuthGuard";
 import ServerTable, { ServerTableColumns } from "@/src/components/Table/ServerTable";
 import type { SortState } from "@chtc/web-components";
-import { DateCell, makeIconLinkCell } from "@/src/components/TableCells/TableCells";
+import { DateCell, makeLinkedTextCell } from "@/src/components/TableCells/TableCells";
 import type { TokenGet } from "@/types";
-import { Edit } from "@mui/icons-material";
 
 const columns: ServerTableColumns<TokenGet> = {
   created_by: { id: "created_by", name: "Created By", sortable: true },
-  description: { id: "description", name: "Description", sortable: true },
+  description: {
+    id: "description",
+    name: "Description",
+    sortable: true,
+    value: (token) => token.description || `Token ${token.id}`,
+    CellComponent: makeLinkedTextCell<TokenGet>({
+      href: (token) => `/tokens/edit?id=${token.id}`,
+      ariaLabel: "Open token",
+    }),
+  },
   created_at: {
     id: "created_at",
     name: "Created At",
@@ -18,15 +26,6 @@ const columns: ServerTableColumns<TokenGet> = {
     CellComponent: DateCell,
   },
   expires_at: { id: "expires_at", name: "Expires At", sortable: true, CellComponent: DateCell },
-  edit: {
-    id: "edit",
-    name: "",
-    CellComponent: makeIconLinkCell<TokenGet>({
-      href: (token) => `/tokens/edit?id=${token.id}`,
-      icon: <Edit />,
-      ariaLabel: "Edit token",
-    }),
-  },
 };
 
 // Newest first

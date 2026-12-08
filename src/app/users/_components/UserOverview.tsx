@@ -1,7 +1,9 @@
 "use client";
 
+import { useUserPageHref } from "@/src/app/users/_components/UserShell";
 import { useAuthClient } from "@/src/components/AuthProvider";
 import { DetailFields, DetailSection, type DetailField } from "@/src/components/DetailSection/DetailSection";
+import { PagedTables } from "@/src/components/Table/StaticTable";
 import UserGroupTable from "@/src/components/UserGroupTable/UserGroupTable";
 import UserProjectTable from "@/src/components/UserProjectTable/UserProjectTable";
 import { formatPhoneNumber } from "@/src/utils/format";
@@ -20,7 +22,8 @@ const yesNo = (value: boolean | null) => (value === null ? null : value ? "Yes" 
 const UserOverview = ({ user, id }: { user: User; id: number }) => {
   const { currentUser } = useAuthClient();
   const isStaff = !!currentUser?.is_admin;
-  const page = (path: string) => `/users/${path}/?id=${id}`;
+  const pageHref = useUserPageHref();
+  const page = (name: Parameters<typeof pageHref>[0]) => pageHref(name, id);
 
   const primary = user.projects?.find((project) => project.is_primary);
   const primaryProject = primary ? (
@@ -52,8 +55,9 @@ const UserOverview = ({ user, id }: { user: User; id: number }) => {
 
   const submitNodes = user.submit_nodes ?? [];
 
+  // A summary: every table starts at 10 rows, with the option to show more
   return (
-    <>
+    <PagedTables pageSize={10}>
       <DetailSection title="Metadata" href={page("metadata")}>
         <DetailFields fields={fields} />
       </DetailSection>
@@ -75,7 +79,7 @@ const UserOverview = ({ user, id }: { user: User; id: number }) => {
           </Stack>
         </DetailSection>
       )}
-    </>
+    </PagedTables>
   );
 };
 

@@ -7,7 +7,6 @@ import { fetchJson, ForbiddenError } from "@/src/utils/fetchList";
 import { useReadableGroup } from "@/src/utils/groupCache";
 import type { CellComponentProps, ColumnConfig } from "@chtc/web-components";
 import type { Group, GroupPaths, Project } from "@/types";
-import { Check } from "@mui/icons-material";
 import { Chip, Link as MuiLink, Stack, TableCell, Typography } from "@mui/material";
 import Link from "next/link";
 import { type ReactNode, useCallback, useMemo } from "react";
@@ -17,8 +16,9 @@ import useSWR from "swr";
  * The project's groups beyond its PI and Members groups, as three tables:
  *
  * - Sub-groups: members of the project group at any depth (their users are project members).
- * - Collaborations: every group the project's managers group owns, other than the project group.
- *   Sub-groups the managers own show up here too; a collaboration proper is not in the project group.
+ * - Collaborations: groups the project's managers group owns that are not sub-groups (nor the
+ *   project group). The API's collaborations list includes the sub-groups the managers own, so
+ *   they are filtered out here.
  * - Access: staff only, the unix groups that contain any of the above or the project group.
  *
  * Owning is membership of the owner group, so the project's managers (and PIs, who are members of
@@ -71,10 +71,6 @@ const Through = ({ row }: { row: GroupPaths }) => (
   </Stack>
 );
 
-const GidCell = ({ row }: CellComponentProps<GroupPaths, keyof GroupPaths>) => (
-  <TableCell>{row.group.unix_gid}</TableCell>
-);
-
 const ThroughCell = ({ row }: CellComponentProps<GroupPaths, keyof GroupPaths>) => (
   <TableCell>
     <Through row={row} />
@@ -95,7 +91,7 @@ interface TableProps {
 /** Groups in the project group at any depth, and how */
 export const SubGroupsTable = ({ project }: TableProps) => {
   const { data, error, isLoading } = useSubGroups(project.id);
-  const { isStaff, canOpen } = useCanOpen(project);
+  const { canOpen } = useCanOpen(project);
 
   const columns = useMemo((): ColumnConfig<GroupPaths>[] => {
     const NameCell = ({ row }: CellComponentProps<GroupPaths, keyof GroupPaths>) => (
@@ -106,9 +102,8 @@ export const SubGroupsTable = ({ project }: TableProps) => {
     return [
       { id: "group", name: "Name", CellComponent: NameCell },
       { id: "paths", name: "Member of the project", CellComponent: ThroughCell },
-      ...(isStaff ? [{ id: "path_names" as const, name: "GID", CellComponent: GidCell }] : []),
     ];
-  }, [canOpen, isStaff]);
+  }, [canOpen]);
 
   return forbiddenOr(
     error,
@@ -116,35 +111,40 @@ export const SubGroupsTable = ({ project }: TableProps) => {
   );
 };
 
-/** Every group the managers group owns besides the project group */
+/** Groups the managers group owns that are not in the project: neither the project group nor a sub-group */
 export const CollaborationsTable = ({ project }: TableProps) => {
   const { data, error, isLoading } = useSWR(collaborationsKey(project.id), () =>
     fetchJson<Group[]>(collaborationsKey(project.id)),
   );
   const subGroups = useSubGroups(project.id);
-  const { isStaff, canOpen } = useCanOpen(project);
+  const { canOpen } = useCanOpen(project);
+
+  const collaborations = useMemo(() => {
+    const inProject = new Set((subGroups.data ?? []).map((row) => row.group.id));
+    return (data ?? []).filter((group) => group.id !== project.project_group_id && !inProject.has(group.id));
+  }, [data, subGroups.data, project.project_group_id]);
 
   const columns = useMemo((): ColumnConfig<Group>[] => {
-    const inProject = new Set((subGroups.data ?? []).map((row) => row.group.id));
     const NameCell = ({ row }: CellComponentProps<Group, keyof Group>) => (
       <TableCell>
         <GroupName group={row} canOpen={canOpen(row)} />
       </TableCell>
     );
-    const SubGroupCell = ({ row }: CellComponentProps<Group, keyof Group>) => (
-      <TableCell>{inProject.has(row.id) && <Check aria-label="Sub-group" color="success" />}</TableCell>
-    );
     return [
       { id: "display_name", name: "Name", CellComponent: NameCell },
-      { id: "id", name: "Sub-group", CellComponent: SubGroupCell },
       { id: "description", name: "Description", CellComponent: TruncatedTextCell },
-      ...(isStaff ? [{ id: "unix_gid" as const, name: "GID" }] : []),
     ];
-  }, [canOpen, isStaff, subGroups.data]);
+  }, [canOpen]);
 
   return forbiddenOr(
-    error,
-    <StaticTable data={data ?? []} columns={columns} isLoading={isLoading} emptyMessage="No collaborations" />,
+    error ?? subGroups.error,
+    <StaticTable
+      data={collaborations}
+      columns={columns}
+      // Wait for the sub-groups too, or they would show as collaborations until they load
+      isLoading={isLoading || subGroups.isLoading}
+      emptyMessage="No collaborations"
+    />,
   );
 };
 
@@ -172,7 +172,6 @@ export const AccessGroupsTable = ({ project }: TableProps) => {
     );
     return [
       { id: "group", name: "Name", CellComponent: NameCell },
-      { id: "path_names", name: "GID", CellComponent: GidCell },
       { id: "paths", name: "Wraps", CellComponent: WrapsCell },
     ];
   }, []);

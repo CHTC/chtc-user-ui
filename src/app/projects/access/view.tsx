@@ -38,7 +38,7 @@ const ProjectAccess = ({ project }: { project: Project }) => {
       </Section>
       <Section
         title="Project Collaborations"
-        description="Groups the project's managers own. A collaboration is not part of the project's members."
+        description="Groups the project's managers own that are not part of the project's members."
       >
         <CollaborationsTable project={project} />
       </Section>

@@ -1,11 +1,9 @@
 "use client";
 
-import EditLink from "@/src/components/EditLink/EditLink";
 import type { CellComponentProps, TableData } from "@chtc/web-components";
 import TruncatedCell from "@/src/components/TruncatedCell/TruncatedCell";
-import { Box, IconButton, TableCell } from "@mui/material";
+import { Link as MuiLink, TableCell } from "@mui/material";
 import Link from "next/link";
-import type { ReactNode } from "react";
 
 const toText = (value: unknown) => (value === null || value === undefined ? "" : String(value));
 
@@ -42,29 +40,7 @@ interface LinkCellOptions<R> {
   ariaLabel: string;
 }
 
-// Width of EditLink's small IconButton; a row without a link keeps the space so the names line up
-const LINK_WIDTH = 34;
-
-export function makeIconLinkCell<R extends TableData>({
-  href,
-  ariaLabel,
-  icon,
-}: LinkCellOptions<R> & { icon: ReactNode }) {
-  const IconLinkCell = ({ row }: CellComponentProps<R, keyof R>) => (
-    <TableCell>
-      <IconButton component={Link} href={href(row)} aria-label={ariaLabel}>
-        {icon}
-      </IconButton>
-    </TableCell>
-  );
-  IconLinkCell.displayName = "IconLinkCell";
-  return IconLinkCell;
-}
-
-/**
- * The value with a link icon in front of it, so the icons form a column whatever the text's
- * length. `canOpen` leaves the icon out (keeping its space) for rows the reader may not open.
- */
+/** The value as an underlined link to the row's page; plain text for rows the reader may not open (`canOpen`) */
 export function makeLinkedTextCell<R extends TableData>({
   href,
   ariaLabel,
@@ -72,10 +48,13 @@ export function makeLinkedTextCell<R extends TableData>({
 }: LinkCellOptions<R> & { canOpen?: (row: R) => boolean }) {
   const LinkedTextCell = ({ row, value }: CellComponentProps<R, keyof R>) => (
     <TableCell>
-      <Box component="span" sx={{ display: "inline-block", width: LINK_WIDTH, verticalAlign: "middle" }}>
-        {(canOpen?.(row) ?? true) && <EditLink href={href(row)} ariaLabel={ariaLabel} />}
-      </Box>
-      {toText(value)}
+      {(canOpen?.(row) ?? true) ? (
+        <MuiLink component={Link} href={href(row)} underline="always" title={ariaLabel}>
+          {toText(value)}
+        </MuiLink>
+      ) : (
+        toText(value)
+      )}
     </TableCell>
   );
   LinkedTextCell.displayName = "LinkedTextCell";

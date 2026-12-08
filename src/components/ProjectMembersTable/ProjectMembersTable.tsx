@@ -104,7 +104,9 @@ const ProjectMembersTable = ({ projectId, project, view = "direct" }: ProjectMem
     );
 
   const memberGroups = showGroups ? (groups.data ?? []) : [];
-  const memberUsers = (members.data ?? []).filter((member) => view === "users" || member.direct);
+  // Everyone in the project group, also those there only through a member group; only direct
+  // members can be removed here, and the Access column says how the others got in
+  const memberUsers = members.data ?? [];
 
   const rows = sortMemberRows([
     ...memberGroups
@@ -119,7 +121,6 @@ const ProjectMembersTable = ({ projectId, project, view = "direct" }: ProjectMem
       ...userMemberRow(member, {
         removeUrl: member.direct ? `/projects/${projectId}/users/${member.user_id}` : null,
         linkUsers: isStaff,
-        linkGroups: isStaff,
       }),
       extra: primaryCell(member),
     })),
@@ -140,11 +141,13 @@ const ProjectMembersTable = ({ projectId, project, view = "direct" }: ProjectMem
         canAdminister={true}
         showGroups={showGroups}
         view={view}
+        // Name, Access, NetID, Primary, Remove: a direct member may also have access through a group
+        showAccess={true}
         addUser={(user) => ({ url: `/groups/${groupId}/members`, body: { user_id: user.id } })}
         addGroup={(group) => ({ url: `/groups/${groupId}/members`, body: { group_id: group.id } })}
         onChanged={refresh}
         extraColumn={PRIMARY_COLUMN}
-        emptyMessage={view === "direct" ? "No direct members" : "No users"}
+        emptyMessage="No members"
       />
     </>
   );

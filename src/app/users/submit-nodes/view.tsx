@@ -4,7 +4,7 @@ import UserShell from "@/src/app/users/_components/UserShell";
 import ActionButton from "@/src/components/ActionButton/ActionButton";
 import AddAccordion from "@/src/components/AddAccordion/AddAccordion";
 import { useAlert } from "@/src/components/AlertProvider";
-import { apiFetch } from "@/src/components/AuthProvider";
+import { apiFetch, useAuthClient } from "@/src/components/AuthProvider";
 import StaticTable from "@/src/components/Table/StaticTable";
 import { fetchJson } from "@/src/utils/fetchList";
 import { apiErrorMessage } from "@/src/utils/formErrors";
@@ -16,19 +16,25 @@ import { Button, FormControl, InputLabel, MenuItem, Select, Stack, TableCell, Ty
 import { useMemo, useState } from "react";
 import useSWR from "swr";
 
-function View() {
-  return <UserShell>{(user, id) => <UserSubmitNodes user={user} id={id} />}</UserShell>;
+function View({ self = false }: { self?: boolean }) {
+  return <UserShell self={self}>{(user, id) => <UserSubmitNodes user={user} id={id} />}</UserShell>;
 }
 
 /**
  * A user's submit nodes. Access to a node is membership in the node's group, so adding or removing
  * one changes that membership; the API takes the user's whole list and only touches direct memberships.
+ * Only staff add and remove nodes; anyone else sees the list.
  */
 const UserSubmitNodes = ({ user, id }: { user: User; id: number }) => {
   const { showAlert } = useAlert();
+  const { currentUser } = useAuthClient();
+  const isStaff = !!currentUser?.is_admin;
   // Submit node changes are stored as group memberships, so refresh the user and their groups
   const revalidate = useRevalidateUserAndGroups(id);
-  const { data: allNodes } = useSWR("/submit_nodes?page_size=1000", (url: string) => fetchJson<SubmitNode[]>(url));
+  // The picker's options, which only staff need
+  const { data: allNodes } = useSWR(isStaff ? "/submit_nodes?page_size=1000" : null, (url: string) =>
+    fetchJson<SubmitNode[]>(url),
+  );
 
   const [selectedNodeId, setSelectedNodeId] = useState<number | "">("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -88,40 +94,42 @@ const UserSubmitNodes = ({ user, id }: { user: User; id: number }) => {
     };
     return [
       { id: "name", name: "Name" },
-      { id: "remove", name: "Remove", CellComponent: RemoveCell },
+      ...(isStaff ? [{ id: "remove" as const, name: "Remove", CellComponent: RemoveCell }] : []),
     ];
-  }, [nodes, id, showAlert, revalidate]);
+  }, [nodes, id, showAlert, revalidate, isStaff]);
 
   return (
     <>
-      <AddAccordion title="Add submit node">
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ sm: "center" }}>
-          <FormControl sx={{ flexGrow: 1 }}>
-            <InputLabel id="add-submit-node-label">Submit node</InputLabel>
-            <Select
-              labelId="add-submit-node-label"
-              label="Submit node"
-              value={selectedNodeId}
-              onChange={(e) => setSelectedNodeId(e.target.value as number | "")}
-              disabled={isSubmitting}
-            >
-              {available.map((node) => (
-                <MenuItem key={node.id} value={node.id}>
-                  {node.name}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-          <Button variant="contained" onClick={addNode} disabled={selectedNodeId === "" || isSubmitting}>
-            Add
-          </Button>
-        </Stack>
-        {error && (
-          <Typography color="error" sx={{ mt: 1 }}>
-            {error}
-          </Typography>
-        )}
-      </AddAccordion>
+      {isStaff && (
+        <AddAccordion title="Add submit node">
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ sm: "center" }}>
+            <FormControl sx={{ flexGrow: 1 }}>
+              <InputLabel id="add-submit-node-label">Submit node</InputLabel>
+              <Select
+                labelId="add-submit-node-label"
+                label="Submit node"
+                value={selectedNodeId}
+                onChange={(e) => setSelectedNodeId(e.target.value as number | "")}
+                disabled={isSubmitting}
+              >
+                {available.map((node) => (
+                  <MenuItem key={node.id} value={node.id}>
+                    {node.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <Button variant="contained" onClick={addNode} disabled={selectedNodeId === "" || isSubmitting}>
+              Add
+            </Button>
+          </Stack>
+          {error && (
+            <Typography color="error" sx={{ mt: 1 }}>
+              {error}
+            </Typography>
+          )}
+        </AddAccordion>
+      )}
       <StaticTable data={nodes} columns={columns} emptyMessage="No submit nodes" />
     </>
   );

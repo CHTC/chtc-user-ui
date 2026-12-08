@@ -2,6 +2,7 @@
 
 import { useAuthClient } from "@/src/components/AuthProvider";
 import { DetailFields, DetailSection, type DetailField } from "@/src/components/DetailSection/DetailSection";
+import { PagedTables } from "@/src/components/Table/StaticTable";
 import { GroupAccessPanel, GroupMemberOfPanel } from "@/src/components/GroupAccessPanel";
 import GroupMembersPanel from "@/src/components/GroupMembersPanel";
 import type { Group } from "@/types";
@@ -39,8 +40,9 @@ const GroupOverview = ({ group, id }: { group: Group; id: number }) => {
     { label: "Description", value: group.description, span: 12 },
   ];
 
+  // A summary: every table starts at 10 rows, with the option to show more
   return (
-    <>
+    <PagedTables pageSize={10}>
       <DetailSection title="Metadata" href={isStaff ? page("metadata") : null}>
         <DetailFields fields={fields} />
       </DetailSection>
@@ -60,7 +62,7 @@ const GroupOverview = ({ group, id }: { group: Group; id: number }) => {
       <DetailSection title="Access" href={page("access")}>
         <GroupAccessPanel groupId={id} groupName={group.display_name} />
       </DetailSection>
-    </>
+    </PagedTables>
   );
 };
 

@@ -9,6 +9,8 @@ interface SectionHeaderProps {
   href: string;
   /** e.g. an Add button */
   action?: ReactNode;
+  /** Record pages whose path, not an ?id=, names the record (e.g. /users/me/); they show breadcrumbs instead */
+  recordPaths?: string[];
 }
 
 /**
@@ -25,10 +27,12 @@ const SectionHeader = (props: SectionHeaderProps) => (
 // trailingSlash is on, but compare without it so "/users" and "/users/" match
 const normalize = (path: string) => path.replace(/\/+$/, "");
 
-const Header = ({ title, href, action }: SectionHeaderProps) => {
+const Header = ({ title, href, action, recordPaths = [] }: SectionHeaderProps) => {
   const hasId = useSearchParams().has("id");
-  const pathname = usePathname();
-  const isRecordPage = hasId && normalize(pathname) !== normalize(href);
+  const pathname = normalize(usePathname());
+  const isRecordPage =
+    (hasId && pathname !== normalize(href)) ||
+    recordPaths.some((path) => pathname === normalize(path) || pathname.startsWith(normalize(path) + "/"));
   if (isRecordPage) return null;
 
   return (

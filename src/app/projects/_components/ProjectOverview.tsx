@@ -2,6 +2,7 @@
 
 import { useAuthClient } from "@/src/components/AuthProvider";
 import { DetailFields, DetailSection, type DetailField } from "@/src/components/DetailSection/DetailSection";
+import { PagedTables } from "@/src/components/Table/StaticTable";
 import {
   AccessGroupsTable,
   CollaborationsTable,
@@ -56,8 +57,9 @@ const ProjectOverview = ({ project, id }: { project: Project; id: number }) => {
     { label: "Description", value: project.description, span: 12 },
   ];
 
+  // A summary: every table starts at 10 rows, with the option to show more
   return (
-    <>
+    <PagedTables pageSize={10}>
       <DetailSection title="Metadata" href={page("metadata")}>
         <DetailFields fields={fields} />
       </DetailSection>
@@ -89,7 +91,7 @@ const ProjectOverview = ({ project, id }: { project: Project; id: number }) => {
           </DetailSection>
         </>
       )}
-    </>
+    </PagedTables>
   );
 };
 

@@ -12,9 +12,9 @@ import { apiErrorMessage } from "@/src/utils/formErrors";
 import type { Group, GroupMembersView, User } from "@/types";
 import { Delete, Group as GroupIcon, Person } from "@mui/icons-material";
 import type { ActionConfig, CellComponentProps, ColumnConfig } from "@chtc/web-components";
-import { Box, Button, Chip, Link as MuiLink, Stack, TableCell, Typography } from "@mui/material";
+import { alpha, Box, Button, Chip, Link as MuiLink, Stack, TableCell, Typography } from "@mui/material";
 import Link from "next/link";
-import { type FormEvent, type ReactNode, useMemo, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 /** A row of a members table: a group added to the group directly, or a user with access */
 export interface MemberRow {
@@ -56,6 +56,11 @@ interface MembersTableProps {
    * "users": every user with access and the path it comes through, read only.
    */
   view?: "direct" | "users";
+  /**
+   * Shows the Access column (how each user gets access) on the direct view too; the users view
+   * always has it. A direct member can also have access through groups, which this shows.
+   */
+  showAccess?: boolean;
   addUser: (user: User) => AddRequest;
   addGroup: (group: Group) => AddRequest;
   /** Called after an add or a removal succeeded */
@@ -64,10 +69,15 @@ interface MembersTableProps {
   groupAddTitle?: string;
   userLabel?: string;
   groupLabel?: string;
-  /** A column of the users table between Access and Remove, filled from each row's `extra` */
+  /** A column of the users table between NetID and Remove, filled from each row's `extra` */
   extraColumn?: { id: string; name: string };
   emptyMessage?: string;
+  /** A user whose row is scrolled into view and highlighted, e.g. from an access chip elsewhere */
+  highlightUserId?: number | null;
 }
+
+// Marks each row's name so a row can be found (and styled through :has) by member
+const memberAttr = (key: string) => `[data-member="${key}"]`;
 
 type MemberCellProps = CellComponentProps<MemberRow, keyof MemberRow>;
 
@@ -79,7 +89,7 @@ const NameCell = ({ row }: MemberCellProps) => (
       ) : (
         <Person fontSize="small" color="action" titleAccess="User" />
       )}
-      <span>{row.name}</span>
+      <span data-member={row.key}>{row.name}</span>
     </Stack>
   </TableCell>
 );
@@ -91,7 +101,7 @@ const ExtraCell = ({ row }: MemberCellProps) => <TableCell>{row.extra}</TableCel
 /** A user with access to the group, from the group's members view */
 export const userMemberRow = (
   member: GroupMembersView,
-  { removeUrl, linkUsers, linkGroups }: { removeUrl: string | null; linkUsers: boolean; linkGroups: boolean },
+  { removeUrl, linkUsers }: { removeUrl: string | null; linkUsers: boolean },
 ): MemberRow => {
   const name = member.name ?? member.email1 ?? `User ${member.user_id}`;
   return {
@@ -109,10 +119,10 @@ export const userMemberRow = (
     netid: member.netid,
     access: (
       <MembershipPaths
+        userId={member.user_id}
         direct={member.direct}
         paths={member.paths}
         path_names={member.path_names}
-        linkGroups={linkGroups}
       />
     ),
     removeUrl,
@@ -197,6 +207,7 @@ const MembersTable = ({
   canAdminister,
   showGroups,
   view = "direct",
+  showAccess = view === "users",
   addUser,
   addGroup,
   onChanged,
@@ -206,6 +217,7 @@ const MembersTable = ({
   groupLabel = "Add group",
   extraColumn,
   emptyMessage = "No members",
+  highlightUserId = null,
 }: MembersTableProps) => {
   const { showAlert } = useAlert();
   const editable = canAdminister && view === "direct";
@@ -234,9 +246,8 @@ const MembersTable = ({
 
     const users: (ColumnConfig<MemberRow> | ActionConfig<MemberRow>)[] = [
       { id: "name", name: "Name", CellComponent: NameCell },
+      ...(showAccess ? [{ id: "access", name: "Access", CellComponent: AccessCell }] : []),
       { id: "netid", name: "NetID" },
-      // Every row of the direct view is direct, so only the users view says how access comes about
-      ...(view === "users" ? [{ id: "access", name: "Access", CellComponent: AccessCell }] : []),
       ...(extraColumn ? [{ id: extraColumn.id, name: extraColumn.name, CellComponent: ExtraCell }] : []),
       ...remove,
     ];
@@ -245,7 +256,18 @@ const MembersTable = ({
       ...remove,
     ];
     return { users, groups };
-  }, [editable, extraColumn, onChanged, showAlert, view]);
+  }, [editable, extraColumn, onChanged, showAlert, showAccess]);
+
+  // Scroll to the highlighted user once their row is on the page, and only once per user
+  const highlightKey = highlightUserId === null ? null : `user-${highlightUserId}`;
+  const scrolledTo = useRef<string | null>(null);
+  useEffect(() => {
+    if (!highlightKey || isLoading || scrolledTo.current === highlightKey) return;
+    const row = document.querySelector(memberAttr(highlightKey))?.closest("tr");
+    if (!row) return;
+    scrolledTo.current = highlightKey;
+    row.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [highlightKey, isLoading, rows]);
 
   if (forbidden) {
     return <Typography color="error">You do not have access to this group</Typography>;
@@ -279,7 +301,21 @@ const MembersTable = ({
           />
         </AddAccordion>
       )}
-      <StaticTable data={userRows} columns={columns.users} isLoading={isLoading} emptyMessage={emptyMessage} />
+      <Box
+        sx={
+          highlightKey
+            ? {
+                [`& tr:has(${memberAttr(highlightKey)})`]: {
+                  bgcolor: (theme) => alpha(theme.palette.primary.main, 0.12),
+                  outline: (theme) => `2px solid ${theme.palette.primary.main}`,
+                  outlineOffset: -2,
+                },
+              }
+            : undefined
+        }
+      >
+        <StaticTable data={userRows} columns={columns.users} isLoading={isLoading} emptyMessage={emptyMessage} />
+      </Box>
     </>
   );
 

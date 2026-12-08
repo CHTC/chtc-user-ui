@@ -1,14 +1,13 @@
 import makeDeleteCell from "@/src/components/Table/DeleteCell/makeDeleteCell";
 import ServerTable, { ServerTableColumns, useServerTableRefresh } from "@/src/components/Table/ServerTable";
 import type { SortState } from "@chtc/web-components";
-import { DateCell, makeIconLinkCell, TruncatedTextCell } from "@/src/components/TableCells/TableCells";
+import { DateCell, makeLinkedTextCell, TruncatedTextCell } from "@/src/components/TableCells/TableCells";
 import { Note } from "@/types";
-import { Edit } from "@mui/icons-material";
 import { useMemo } from "react";
 
 interface ProjectNoteTableProps {
   projectId: number;
-  /** Leaves out the edit and delete columns, for the project's Details page */
+  /** No edit link on the date and no delete column, for the project's Details page */
   readOnly?: boolean;
 }
 
@@ -28,7 +27,22 @@ const ProjectNoteTable = ({ projectId, readOnly = false }: ProjectNoteTableProps
       author: { id: "author", name: "Author", value: (note) => note.author?.name ?? "" },
       ticket: { id: "ticket", name: "Ticket", sortable: true },
       note: { id: "note", name: "Note", CellComponent: TruncatedTextCell },
-      date: { id: "date", name: "Date", sortable: true, firstSortDirection: "desc", CellComponent: DateCell },
+      // A note has no name, so its date is the link to edit it; read-only tables show the date alone
+      date: {
+        id: "date",
+        name: "Date",
+        sortable: true,
+        firstSortDirection: "desc",
+        ...(readOnly
+          ? { CellComponent: DateCell }
+          : {
+              value: (note: Note) => (note.date ? new Date(note.date).toLocaleString() : `Note ${note.id}`),
+              CellComponent: makeLinkedTextCell<Note>({
+                href: (note) => `/projects/notes/edit/?projectId=${projectId}&noteId=${note.id}`,
+                ariaLabel: "Edit note",
+              }),
+            }),
+      },
       // Users without a NetID show their name instead of an empty entry
       users: {
         id: "users",
@@ -36,15 +50,6 @@ const ProjectNoteTable = ({ projectId, readOnly = false }: ProjectNoteTableProps
         value: (note) => note.users.map((user) => user.netid || user.name).join(", "),
       },
       ...(!readOnly && {
-        edit: {
-          id: "edit",
-          name: "Edit",
-          CellComponent: makeIconLinkCell<Note>({
-            href: (note) => `/projects/notes/edit/?projectId=${projectId}&noteId=${note.id}`,
-            icon: <Edit />,
-            ariaLabel: "Edit Note",
-          }),
-        },
         delete: {
           id: "delete",
           name: "Delete",
@@ -65,7 +70,7 @@ const ProjectNoteTable = ({ projectId, readOnly = false }: ProjectNoteTableProps
       columns={columns}
       defaultSort={defaultSort}
       tiebreakers={tiebreakers}
-      defaultPageSize={5}
+      defaultPageSize={10}
       urlPrefix="notes."
       searchLabel="Search by Note or Ticket"
       searchFields={searchFields}

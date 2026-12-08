@@ -3,12 +3,21 @@
 import { AuthGuard } from "@/src/components/AuthGuard";
 import ServerTable, { ServerTableColumns } from "@/src/components/Table/ServerTable";
 import type { SortState } from "@chtc/web-components";
-import { DateCell, EmailCell, makeIconLinkCell, TruncatedTextCell } from "@/src/components/TableCells/TableCells";
+import { DateCell, EmailCell, makeLinkedTextCell, TruncatedTextCell } from "@/src/components/TableCells/TableCells";
 import type { User } from "@/types";
-import { Edit } from "@mui/icons-material";
 
 const columns: ServerTableColumns<User> = {
-  name: { id: "name", name: "Name", sortable: true },
+  // A user without a name is linked by their email
+  name: {
+    id: "name",
+    name: "Name",
+    sortable: true,
+    value: (user) => user.name || user.email1 || `User ${user.id}`,
+    CellComponent: makeLinkedTextCell<User>({
+      href: (user) => `/users/details/?id=${user.id}`,
+      ariaLabel: "Open user",
+    }),
+  },
   email1: { id: "email1", name: "Email", sortable: true, CellComponent: EmailCell },
   netid: { id: "netid", name: "NetID", sortable: true },
   submit_nodes: {
@@ -23,15 +32,6 @@ const columns: ServerTableColumns<User> = {
     sortable: true,
     firstSortDirection: "desc",
     CellComponent: DateCell,
-  },
-  edit: {
-    id: "edit",
-    name: "",
-    CellComponent: makeIconLinkCell<User>({
-      href: (user) => `/users/details/?id=${user.id}`,
-      icon: <Edit />,
-      ariaLabel: "Edit user",
-    }),
   },
 };
 

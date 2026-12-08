@@ -9,7 +9,7 @@ export default function RootLayout({
 }>) {
   return (
     <>
-      <SectionHeader title="Users" href="/users/" action={<CreateUserButton />} />
+      <SectionHeader title="Users" href="/users/" action={<CreateUserButton />} recordPaths={["/users/me/"]} />
       <Box>{children}</Box>
     </>
   );

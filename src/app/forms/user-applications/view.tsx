@@ -3,9 +3,8 @@
 import { AuthGuard } from "@/src/components/AuthGuard";
 import ServerTable, { ServerTableColumns, ServerTableFilter } from "@/src/components/Table/ServerTable";
 import type { SortState } from "@chtc/web-components";
-import { DateCell, makeIconLinkCell } from "@/src/components/TableCells/TableCells";
+import { DateCell, makeLinkedTextCell } from "@/src/components/TableCells/TableCells";
 import type { UserForm } from "@/types";
-import { Edit } from "@mui/icons-material";
 import { Box, Link, Typography } from "@mui/material";
 
 function formatPosition(position: string) {
@@ -21,7 +20,12 @@ const columns: ServerTableColumns<UserForm> = {
   created_by: {
     id: "created_by",
     name: "Created By",
-    value: (application) => application.created_by?.name ?? application.created_by?.email1 ?? "",
+    value: (application) =>
+      application.created_by?.name || application.created_by?.email1 || `Application ${application.id}`,
+    CellComponent: makeLinkedTextCell<UserForm>({
+      href: (application) => `/forms/user-applications/edit?id=${application.id}`,
+      ariaLabel: "Open application",
+    }),
   },
   status: { id: "status", name: "Status", sortable: true },
   pi_name: {
@@ -42,15 +46,6 @@ const columns: ServerTableColumns<UserForm> = {
     sortable: true,
     firstSortDirection: "desc",
     CellComponent: DateCell,
-  },
-  edit: {
-    id: "edit",
-    name: "",
-    CellComponent: makeIconLinkCell<UserForm>({
-      href: (application) => `/forms/user-applications/edit?id=${application.id}`,
-      icon: <Edit />,
-      ariaLabel: "Edit application",
-    }),
   },
 };
 

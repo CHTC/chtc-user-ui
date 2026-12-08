@@ -3,26 +3,33 @@
 import { AuthGuard } from "@/src/components/AuthGuard";
 import ServerTable, { ServerTableColumns } from "@/src/components/Table/ServerTable";
 import type { SortState } from "@chtc/web-components";
-import { EmailCell, makeIconLinkCell } from "@/src/components/TableCells/TableCells";
+import { EmailCell, makeLinkedTextCell } from "@/src/components/TableCells/TableCells";
 import { formatPhoneNumber } from "@/src/utils/format";
 import type { PiProjectView } from "@/types";
-import { Edit } from "@mui/icons-material";
 
 const columns: ServerTableColumns<PiProjectView> = {
-  name: { id: "name", name: "Name", sortable: true },
-  project_name: { id: "project_name", name: "Project Name", sortable: true },
+  name: {
+    id: "name",
+    name: "Name",
+    sortable: true,
+    value: (pi) => pi.name || pi.email1 || `User ${pi.user_id}`,
+    CellComponent: makeLinkedTextCell<PiProjectView>({
+      href: (pi) => `/users/details/?id=${pi.user_id}`,
+      ariaLabel: "Open user",
+    }),
+  },
+  project_name: {
+    id: "project_name",
+    name: "Project Name",
+    sortable: true,
+    CellComponent: makeLinkedTextCell<PiProjectView>({
+      href: (pi) => `/projects/details/?id=${pi.project_id}`,
+      ariaLabel: "Open project",
+    }),
+  },
   email1: { id: "email1", name: "Email", sortable: true, CellComponent: EmailCell },
   phone1: { id: "phone1", name: "Phone", value: (pi) => (pi.phone1 ? formatPhoneNumber(pi.phone1) : "") },
   netid: { id: "netid", name: "NetID", sortable: true },
-  edit: {
-    id: "edit",
-    name: "",
-    CellComponent: makeIconLinkCell<PiProjectView>({
-      href: (pi) => `/users/details/?id=${pi.user_id}`,
-      icon: <Edit />,
-      ariaLabel: "Edit user",
-    }),
-  },
 };
 
 // Newest first; the view has no id of its own, so this goes by the project's

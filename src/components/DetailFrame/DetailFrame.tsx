@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
 
 export interface DetailPage {
   label: string;
-  /** The page's path, e.g. "/projects/members/"; the record's id is added as ?id= */
+  /** The page's path, e.g. "/projects/members/"; the record's id, if any, is added as ?id= */
   path: string;
   /**
    * Pages under this one, shown indented below it while any of them (or this page) is open. The
@@ -32,7 +32,8 @@ interface DetailFrameProps {
   /** The record's name */
   title: ReactNode;
   pages: DetailPage[];
-  id: number;
+  /** Added to every page link as ?id=; left out for pages whose path names the record (e.g. /users/me/) */
+  id?: number;
   /** Shown above the page, e.g. a deleted warning */
   banner?: ReactNode;
   children: ReactNode;
@@ -48,12 +49,13 @@ const normalize = (path: string) => path.replace(/\/+$/, "");
 const DetailFrame = ({ section, title, pages, id, banner, children }: DetailFrameProps) => {
   const pathname = normalize(usePathname());
   const isCurrent = (page: DetailPage) => normalize(page.path) === pathname;
+  const href = (page: DetailPage) => (id === undefined ? page.path : `${page.path}?id=${id}`);
 
   const item = (page: DetailPage, nested: boolean) => (
     <ListItemButton
       key={`${page.label}-${page.path}`}
       component={Link}
-      href={`${page.path}?id=${id}`}
+      href={href(page)}
       selected={isCurrent(page)}
       aria-current={isCurrent(page) ? "page" : undefined}
       sx={{ borderRadius: 1, ...(nested && { pl: 4 }) }}
@@ -78,7 +80,7 @@ const DetailFrame = ({ section, title, pages, id, banner, children }: DetailFram
             return (
               <Box key={`${page.label}-${page.path}`}>
                 {/* The child that shares this path is the one highlighted, so the parent only links */}
-                <ListItemButton component={Link} href={`${page.path}?id=${id}`} sx={{ borderRadius: 1 }}>
+                <ListItemButton component={Link} href={href(page)} sx={{ borderRadius: 1 }}>
                   <ListItemText primary={page.label} />
                 </ListItemButton>
                 <Collapse in={open}>

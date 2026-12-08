@@ -3,11 +3,10 @@
 import { AuthGuard } from "@/src/components/AuthGuard";
 import { useAuthClient } from "@/src/components/AuthProvider";
 import ServerTable, { ServerTableColumns } from "@/src/components/Table/ServerTable";
-import { makeIconLinkCell, TruncatedTextCell } from "@/src/components/TableCells/TableCells";
+import { makeLinkedTextCell, TruncatedTextCell } from "@/src/components/TableCells/TableCells";
 import type { CellComponentProps, SortState } from "@chtc/web-components";
 import UserGroupTable from "@/src/components/UserGroupTable/UserGroupTable";
 import type { Group } from "@/types";
-import { Edit } from "@mui/icons-material";
 import { TableCell, Tooltip, Typography } from "@mui/material";
 import Link from "next/link";
 
@@ -34,19 +33,14 @@ const columns: ServerTableColumns<Group> = {
     name: "Name",
     sortable: true,
     value: (group) => (group.deleted_at ? `${group.display_name} (deleted)` : group.display_name),
+    CellComponent: makeLinkedTextCell<Group>({
+      href: (group) => `/groups/details/?id=${group.id}`,
+      ariaLabel: "Open group",
+    }),
   },
   unix_name: { id: "unix_name", name: "Unix Name", sortable: true },
   owner_group_id: { id: "owner_group_id", name: "Owner", CellComponent: OwnerCell },
   description: { id: "description", name: "Description", CellComponent: TruncatedTextCell },
-  edit: {
-    id: "edit",
-    name: "",
-    CellComponent: makeIconLinkCell<Group>({
-      href: (group) => `/groups/details/?id=${group.id}`,
-      icon: <Edit />,
-      ariaLabel: "Edit group",
-    }),
-  },
 };
 
 // Newest first

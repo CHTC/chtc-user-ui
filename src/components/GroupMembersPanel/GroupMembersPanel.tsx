@@ -23,13 +23,15 @@ interface GroupMembersPanelProps {
   canAdminister: boolean;
   /** The direct members (the default), or every user with access and how */
   view?: "direct" | "users";
+  /** A user to scroll to and highlight */
+  highlightUserId?: number | null;
 }
 
 /**
  * Members of a group through the group's own routes: the group's Members page (direct) and
  * Details page (users). The project pages use the same table through the project routes.
  */
-const GroupMembersPanel = ({ groupId, canAdminister, view = "direct" }: GroupMembersPanelProps) => {
+const GroupMembersPanel = ({ groupId, canAdminister, view = "direct", highlightUserId }: GroupMembersPanelProps) => {
   const { currentUser } = useAuthClient();
   const isStaff = !!currentUser?.is_admin;
 
@@ -64,7 +66,6 @@ const GroupMembersPanel = ({ groupId, canAdminister, view = "direct" }: GroupMem
         removeUrl: member.direct ? `/groups/${groupId}/members/users/${member.user_id}` : null,
         // User pages are staff only; group pages open for whoever administers them
         linkUsers: isStaff,
-        linkGroups: true,
       }),
     ),
   ]);
@@ -81,6 +82,7 @@ const GroupMembersPanel = ({ groupId, canAdminister, view = "direct" }: GroupMem
       addGroup={(group) => ({ url: `/groups/${groupId}/members`, body: { group_id: group.id } })}
       onChanged={refresh}
       emptyMessage={view === "direct" ? "No direct members" : "No users"}
+      highlightUserId={highlightUserId}
     />
   );
 };

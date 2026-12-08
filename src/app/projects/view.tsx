@@ -3,15 +3,21 @@
 import { AuthGuard } from "@/src/components/AuthGuard";
 import ServerTable, { ServerTableColumns } from "@/src/components/Table/ServerTable";
 import type { SortState } from "@chtc/web-components";
-import { DateCell, makeIconLinkCell, UrlCell } from "@/src/components/TableCells/TableCells";
+import { DateCell, makeLinkedTextCell, UrlCell } from "@/src/components/TableCells/TableCells";
 import type { Project } from "@/types";
-import { Edit } from "@mui/icons-material";
 
 const columns: ServerTableColumns<Project> = {
-  name: { id: "name", name: "Name", sortable: true },
+  name: {
+    id: "name",
+    name: "Name",
+    sortable: true,
+    CellComponent: makeLinkedTextCell<Project>({
+      href: (project) => `/projects/details/?id=${project.id}`,
+      ariaLabel: "Open project",
+    }),
+  },
   // The API sorts staff1 by user id, not name, so this column isn't sortable
   staff1: { id: "staff1", name: "Staff", value: (project) => project.staff1?.name ?? project.staff1?.email1 ?? "" },
-  status: { id: "status", name: "Status", sortable: true },
   url: { id: "url", name: "Project URL", CellComponent: UrlCell },
   last_contact: {
     id: "last_contact",
@@ -19,15 +25,6 @@ const columns: ServerTableColumns<Project> = {
     sortable: true,
     firstSortDirection: "desc",
     CellComponent: DateCell,
-  },
-  edit: {
-    id: "edit",
-    name: "",
-    CellComponent: makeIconLinkCell<Project>({
-      href: (project) => `/projects/details/?id=${project.id}`,
-      icon: <Edit />,
-      ariaLabel: "Edit project",
-    }),
   },
 };
 

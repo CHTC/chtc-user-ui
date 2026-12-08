@@ -140,7 +140,6 @@ const UserProjectTable = ({ userId, adminView = false, editable = adminView }: U
         firstSortDirection: "desc",
         CellComponent: makePrimaryProjectCell({ userId, adminView: editable, onChange: refresh }),
       },
-      project_status: { id: "project_status", name: "Status", sortable: true },
       project_last_contact: {
         id: "project_last_contact",
         name: "Last Contact",
@@ -166,7 +165,7 @@ const UserProjectTable = ({ userId, adminView = false, editable = adminView }: U
       columns={columns}
       defaultSort={defaultSort}
       tiebreakers={tiebreakers}
-      defaultPageSize={5}
+      defaultPageSize={10}
       urlPrefix="projects."
       searchLabel="Search by Project Name"
       searchFields={searchFields}
