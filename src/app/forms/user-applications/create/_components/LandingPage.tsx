@@ -116,7 +116,8 @@ export default function LandingPage() {
         <Button
           variant="contained"
           size="large"
-          component={MuiLink}
+          // A plain anchor, not MuiLink: the theme renders MuiLink as next/link, which adds a
+          // trailing slash (/api/login/) that the API redirects to a /login page that doesn't exist
           href="/api/login?next=/forms/user-applications/create/"
           sx={{ px: 5,  textTransform: 'none' }}
         >
