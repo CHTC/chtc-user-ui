@@ -331,7 +331,8 @@ export function UserApplicationCreateForm({
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!isLastStep) return;
-    if (submitValidationMessage) return;
+    // computingType is checked by the validation too; this tells TypeScript
+    if (submitValidationMessage || computingType === null) return;
 
     await onSubmit({
       email: needsEmail ? email.trim() || null : undefined,
@@ -343,7 +344,7 @@ export function UserApplicationCreateForm({
       mentor_name: mentorName.trim() || null,
       mentor_email: mentorEmail.trim() || null,
       marketing_attribution: marketingAttribution.join(", "),
-      how_chtc_can_help: howChtcCanHelp.trim() || null,
+      how_chtc_can_help: howChtcCanHelp.trim(),
       research_computing_area: researchComputingArea.join(", "),
       software_link: softwareLink.trim() || null,
       computing_type: computingType,

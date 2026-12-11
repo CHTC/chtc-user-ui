@@ -1,10 +1,9 @@
 "use client";
 
 import { AuthGuard } from "@/src/components/AuthGuard";
-import { apiFetch } from "@/src/components/AuthProvider";
+import { createProject, type ProjectPost } from "@/src/api";
 import { ProjectForm } from "@/src/components/Forms/ProjectForm/ProjectForm";
-import { ApiError } from "@/src/utils/formErrors";
-import type { ProjectCreateUpdate } from "@/types";
+import { ApiError, apiErrorFromBody } from "@/src/utils/formErrors";
 import { Box, Breadcrumbs, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -14,28 +13,16 @@ function View() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | ApiError | null>(null);
 
-  const handleSubmit = async (payload: ProjectCreateUpdate) => {
+  const handleSubmit = async (payload: ProjectPost) => {
     setError(null);
     setIsSubmitting(true);
     try {
-      const projectResponse = await apiFetch("/projects", {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
-
-      if (!projectResponse.ok) {
-        // Try to parse structured error response
-        try {
-          const errorData = await projectResponse.json();
-          setError(errorData as ApiError);
-        } catch {
-          // Fallback to status text if JSON parsing fails
-          setError(`Failed to create project: ${projectResponse.statusText}`);
-        }
+      const { data: project, error, response } = await createProject({ body: payload });
+      if (error !== undefined || project === undefined) {
+        setError(apiErrorFromBody(error, response, "Failed to create project"));
         return;
       }
 
-      const project = await projectResponse.json();
       router.push(`/projects/edit?id=${project.id}`);
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : "Failed to create project";

@@ -1,9 +1,9 @@
 "use client";
 
 import { AuthGuard } from "@/src/components/AuthGuard";
-import { apiFetch } from "@/src/components/AuthProvider";
+import { getUser, updateUser } from "@/src/api";
 import { UserForm } from "@/src/components/Forms/UserForm/UserForm";
-import { ApiError } from "@/src/utils/formErrors";
+import { ApiError, apiData, apiErrorFromBody } from "@/src/utils/formErrors";
 import { Box, Skeleton, Typography } from "@mui/material";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -13,7 +13,7 @@ import useSWR from "swr";
 import UserGroupTable from "@/src/components/UserGroupTable/UserGroupTable";
 import UserProjectTable from "@/src/components/UserProjectTable/UserProjectTable";
 import { useRevalidateUserAndGroups, userKey } from "@/src/utils/userCache";
-import {GroupCreateUpdate, User, UserCreate, UserUpdate} from "@/types";
+import type { UserCreate, UserUpdate } from "@/types";
 import usePageTitle from "@/src/utils/usePageTitle";
 import {useAlert} from "@/src/components/AlertProvider";
 
@@ -30,20 +30,9 @@ function View() {
     setError(null);
     setIsSubmitting(true);
     try {
-      const response = await apiFetch(`/users/${id}`, {
-        method: "PATCH",
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        // Try to parse structured error response
-        try {
-          const errorData = await response.json();
-          setError(errorData as ApiError);
-        } catch {
-          // Fallback to status text if JSON parsing fails
-          setError(`Failed to update user: ${response.statusText}`);
-        }
+      const { error, response } = await updateUser({ path: { user_id: id }, body: payload });
+      if (error !== undefined) {
+        setError(apiErrorFromBody(error, response, "Failed to update user"));
         return;
       }
 
@@ -70,11 +59,7 @@ function View() {
 // Fetcher function for SWR
 const userFetcher = async (id: number | null) => {
   if (!id) return null;
-  const response = await apiFetch(`/users/${id}`);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch user with id ${id}: ${response.statusText}`);
-  }
-  return response.json();
+  return apiData(getUser({ path: { user_id: id } }), `Failed to fetch user with id ${id}`);
 };
 
 const UserFormSuspense = ({
@@ -92,7 +77,7 @@ const UserFormSuspense = ({
   ) => Promise<void>;
   adminView?: boolean;
 }) => {
-  const { data: user } = useSWR(id ? userKey(id) : null, () => userFetcher(id) as Promise<User>, {
+  const { data: user } = useSWR(id ? userKey(id) : null, () => userFetcher(id), {
     suspense: true,
   });
   // Submit node changes are stored as group memberships, so refresh the group table too.

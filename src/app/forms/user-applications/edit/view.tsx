@@ -1,9 +1,10 @@
 "use client";
 
 import { AuthGuard } from "@/src/components/AuthGuard";
-import {apiFetch} from "@/src/components/AuthProvider";
+import { updateFormStatus } from "@/src/api";
+import { apiFetch } from "@/src/components/AuthProvider";
 import UserApplicationEditForm from "@/src/components/Forms/UserApplicationForm/UserApplicationEditForm";
-import type { ApiError } from "@/src/components/Forms/UserForm/UserForm";
+import { ApiError, apiErrorFromBody } from "@/src/utils/formErrors";
 import usePageTitle from "@/src/utils/usePageTitle";
 import { useRevalidateUserAndGroups } from "@/src/utils/userCache";
 import type { UserForm, UserFormPatch } from "@/types";
@@ -79,18 +80,9 @@ function UserApplicationFormSuspense({ id }: { id: number }) {
     setError(null);
     setIsSubmitting(true);
     try {
-      const response = await apiFetch(`/forms/user-applications/${id}`, {
-        method: "PATCH",
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        try {
-          const errorData = await response.json();
-          setError(errorData as ApiError);
-        } catch {
-          setError(`Failed to update user application: ${response.statusText}`);
-        }
+      const { error, response } = await updateFormStatus({ path: { form_id: id }, body: payload });
+      if (error !== undefined) {
+        setError(apiErrorFromBody(error, response, "Failed to update user application"));
         return;
       }
 

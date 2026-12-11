@@ -6,7 +6,8 @@ import CollegeDepartmentAutocomplete from "@/src/components/CollegeDepartmentAut
 import FieldOfScienceAutocomplete from "@/src/components/FieldOfScienceAutocomplete/FieldOfScienceAutocomplete";
 import { ApiError } from "@/src/utils/formErrors";
 import { useFormState } from "@/src/utils/useFormState";
-import { CollegeAndDepartment, FieldsOfScience, FormMode, Project, ProjectCreateUpdate, User } from "@/types";
+import type { ProjectPost, UserGet } from "@/src/api";
+import { CollegeAndDepartment, FieldsOfScience, FormMode, Project } from "@/types";
 import { Box, Button, FormControl, InputLabel, MenuItem, Select, Stack, TextField } from "@mui/material";
 import React from "react";
 
@@ -16,8 +17,8 @@ export interface ProjectFormValues {
   description: string;
   accounting_group: string;
   pi: string; // stringified user ID
-  staff1: User | null;
-  staff2: User | null;
+  staff1: UserGet | null;
+  staff2: UserGet | null;
   college_and_department: CollegeAndDepartment | null;
   field_of_science: FieldsOfScience | null;
   status: string;
@@ -38,7 +39,7 @@ export interface ProjectFormProps {
    * Called with cleaned form values converted to API payload shape.
    * For create, treat it as GroupCreate; for edit, as GroupUpdate.
    */
-  onSubmit: (payload: ProjectCreateUpdate) => Promise<void> | void;
+  onSubmit: (payload: ProjectPost) => Promise<void> | void;
   isSubmitting?: boolean;
   error?: string | ApiError | null;
 }
@@ -92,7 +93,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const payload: ProjectCreateUpdate = {
+    const payload: ProjectPost = {
       name: values.name.trim(),
       display_name: values.display_name.trim() || null,
       description: values.description || null,
@@ -104,7 +105,6 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
       fos_id: values.field_of_science?.fos_id ?? null,
       status: values.status || null,
       url: values.url || null,
-      date: values.date || null,
       ticket: values.ticket ? Number(values.ticket) : null,
       last_contact: values.last_contact || null,
     };

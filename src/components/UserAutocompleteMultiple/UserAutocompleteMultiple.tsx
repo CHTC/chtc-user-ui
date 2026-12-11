@@ -1,10 +1,10 @@
 import { GenericAutocomplete } from "@/src/components/GenericAutocomplete/GenericAutocomplete";
-import { User } from "@/types";
+import type { UserGet } from "@/src/api";
 
 interface UserAutoCompleteProps {
-  value: User[];
+  value: UserGet[];
   dataUrl: string;
-  onSelect: (user: User[]) => void;
+  onSelect: (user: UserGet[]) => void;
   defaultFilter?: Record<string, string>;
   disabled?: boolean;
 }
@@ -17,7 +17,7 @@ const UserAutocompleteMultiple = ({
   disabled = false 
 }: UserAutoCompleteProps) => {
   return (
-    <GenericAutocomplete<User>
+    <GenericAutocomplete<UserGet>
       multiple
       endpoint={dataUrl}
       label="Select Users"

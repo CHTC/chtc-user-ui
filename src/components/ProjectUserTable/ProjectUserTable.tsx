@@ -1,4 +1,4 @@
-import { apiFetch } from "@/src/components/AuthProvider";
+import { addUserToProject, getUserProjects } from "@/src/api";
 import makeDeleteCell from "@/src/components/Table/DeleteCell/makeDeleteCell";
 import ServerTable, {
   ServerTableColumns,
@@ -108,15 +108,11 @@ const ProjectUserTable = ({ projectId }: ProjectUserTableProps) => {
     setIsSubmitting(true);
     setError(null);
     try {
-      const response = await apiFetch(`/projects/${projectId}/users`, {
-        method: "POST",
-        body: JSON.stringify({
-          user_id: userId,
-          role,
-          is_primary: isPrimary,
-        }),
+      const { error } = await addUserToProject({
+        path: { project_id: projectId },
+        body: { user_id: userId, role: role || null, is_primary: isPrimary },
       });
-      if (!response.ok) {
+      if (error !== undefined) {
         setOldPrimary(null);
         setError("Failed to add user to project");
         return;
@@ -138,12 +134,11 @@ const ProjectUserTable = ({ projectId }: ProjectUserTableProps) => {
       setIsSubmitting(true);
       setError(null);
       try {
-        const response = await apiFetch(`/users/${selectedUser.id}/projects`);
-        if (!response.ok) {
+        const { data: projects } = await getUserProjects({ path: { user_id: selectedUser.id } });
+        if (projects === undefined) {
           setError("Failed to check the user's current primary project");
           return;
         }
-        const projects: JoinedProjectView[] = await response.json();
         const current = projects.find((p) => p.is_primary && p.project_id !== projectId);
         if (current) {
           setOldPrimary(current);

@@ -5,7 +5,8 @@ import UserAutocompleteMultiple from "@/src/components/UserAutocompleteMultiple/
 import { ApiError } from "@/src/utils/formErrors";
 import { useFormState } from "@/src/utils/useFormState";
 import { useProject } from "@/src/utils/useProject";
-import type { NoteCreate, User } from "@/types";
+import type { ProjectNotePost, UserGet } from "@/src/api";
+import type { Note } from "@/types";
 import { Box, Button, Stack, TextField } from "@mui/material";
 import React from "react";
 
@@ -14,28 +15,25 @@ export type NoteFormMode = "create" | "edit";
 export interface NoteFormValues {
   ticket: string;
   note: string;
-  author: User | null;
+  author: UserGet | null;
   date: string;
-  users: User[]; // selected users in the UI
+  users: UserGet[]; // selected users in the UI
 }
 
 export interface NoteFormProps {
   mode: NoteFormMode;
   projectId?: number;
-  /**
-   * Initial values for the form. Can come from either a NoteCreate payload
-   * (e.g. when editing unsaved data) or a Note API response mapped into this shape.
-   */
-  initialValues?: Partial<NoteFormValues>;
+  /** Initial values for the form, from the note being edited. */
+  initialValues?: Partial<Note>;
   /**
    * Called with cleaned form values converted to API payload shape.
    */
-  onSubmit: (payload: NoteCreate) => Promise<void> | void;
+  onSubmit: (payload: ProjectNotePost) => Promise<void> | void;
   isSubmitting?: boolean;
   error?: string | ApiError | null;
 }
 
-function normalizeInitialValues(initial?: Partial<NoteFormValues>): NoteFormValues {
+function normalizeInitialValues(initial?: Partial<Note>): NoteFormValues {
   return {
     author: initial?.author ?? null,
     date: initial?.date ?? "",
@@ -68,9 +66,9 @@ export const NoteForm: React.FC<NoteFormProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const payload: NoteCreate = {
+    const payload: ProjectNotePost = {
       ticket: values.ticket || null,
-      note: values.note || null,
+      note: values.note,
       users: values.users.map((u) => u.id),
     };
 

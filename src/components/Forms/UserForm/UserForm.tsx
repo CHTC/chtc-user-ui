@@ -1,11 +1,11 @@
 "use client";
 
-import { apiFetch } from "@/src/components/AuthProvider";
+import { getSubmitNodes } from "@/src/api";
 import FormErrorAlert from "@/src/components/FormErrorAlert/FormErrorAlert";
 import ProjectAutocomplete from "@/src/components/ProjectAutocomplete/ProjectAutocomplete";
-import { ApiError } from "@/src/utils/formErrors";
+import { ApiError, apiData } from "@/src/utils/formErrors";
 import type { PositionEnum, RoleEnum, UserCreate, UserUpdate } from "@/types";
-import { Project, SubmitNode, UserSubmitGet } from "@/types";
+import { Project, UserSubmitGet } from "@/types";
 import {
   Box,
   Button,
@@ -167,7 +167,7 @@ export const UserForm: React.FC<UserFormProps> = ({ mode, initialValues, onSubmi
 
     if (mode === "create") {
       const payload: UserCreate = {
-        name: values.name || null,
+        name: values.name,
         email1: values.email1,
         email2: values.email2 || null,
         netid: values.netid || null,
@@ -224,10 +224,7 @@ export const UserForm: React.FC<UserFormProps> = ({ mode, initialValues, onSubmi
     await onSubmit(updatePayload);
   };
 
-  const { data: submitNodes } = useSWR<SubmitNode[]>("/submit_nodes", async () => {
-    const response = await apiFetch("/submit_nodes");
-    return response.json();
-  });
+  const { data: submitNodes } = useSWR("/submit_nodes", () => apiData(getSubmitNodes(), "Failed to load submit nodes"));
 
   const validSubmitNodes = submitNodes?.filter((node) => node.group_id !== null);
 

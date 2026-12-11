@@ -43,7 +43,7 @@ const columns: ServerTableColumns<UserForm> = {
     id: "position",
     name: "Position",
     sortable: true,
-    value: (application) => formatPosition(application.position),
+    value: (application) => (application.position ? formatPosition(application.position) : ""),
   },
   created_at: {
     id: "created_at",

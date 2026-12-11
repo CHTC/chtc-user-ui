@@ -1,5 +1,6 @@
 "use client";
 
+import { getCurrentUser, logoutUser } from "@/src/api";
 import type { User } from "@/types";
 import { API_BASE_URL, csrfFetch } from "@/src/utils/apiClient";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
@@ -15,7 +16,7 @@ export type LoginResult =
     };
 
 export type ApiClient = {
-  logout: () => Promise<{ message: string }>;
+  logout: () => Promise<void>;
 };
 
 type AuthContextValue = {
@@ -52,10 +53,9 @@ export function AuthClientProvider({ children }: { children: React.ReactNode }) 
   const checkAuth = async () => {
     setLoading(true);
     try {
-      const response = await apiFetch("/me");
-      setIsAuthenticated(response.ok);
-      if (response.ok) {
-        const userData = await response.json();
+      const { data: userData } = await getCurrentUser();
+      setIsAuthenticated(userData !== undefined);
+      if (userData !== undefined) {
         setCurrentUser(userData);
       }
     } catch {
@@ -70,11 +70,10 @@ export function AuthClientProvider({ children }: { children: React.ReactNode }) 
   }, []);
 
   const client: ApiClient = {
-    logout: useCallback(async (): Promise<{ message: string }> => {
-      const response = await apiFetch("/logout", { method: "POST" });
-      if (!response.ok) throw new Error(`Logout failed: ${response.statusText}`);
+    logout: useCallback(async (): Promise<void> => {
+      const { error, response } = await logoutUser();
+      if (error !== undefined) throw new Error(`Logout failed: ${response?.statusText ?? "no response"}`);
       setIsAuthenticated(false);
-      return response.json();
     }, []),
   };
 

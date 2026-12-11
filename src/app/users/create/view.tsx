@@ -1,9 +1,9 @@
 "use client";
 
 import { AuthGuard } from "@/src/components/AuthGuard";
-import { apiFetch } from "@/src/components/AuthProvider";
+import { createUser } from "@/src/api";
 import { UserForm } from "@/src/components/Forms/UserForm/UserForm";
-import { ApiError } from "@/src/utils/formErrors";
+import { ApiError, apiErrorFromBody } from "@/src/utils/formErrors";
 import type { UserCreate, UserUpdate } from "@/types";
 import { Box, Breadcrumbs, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
@@ -18,24 +18,14 @@ function View() {
     setError(null);
     setIsSubmitting(true);
     try {
-      const userResponse = await apiFetch("/users", {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
-
-      if (!userResponse.ok) {
-        // Try to parse structured error response
-        try {
-          const errorData = await userResponse.json();
-          setError(errorData as ApiError);
-        } catch {
-          // Fallback to status text if JSON parsing fails
-          setError(`Failed to create user: ${userResponse.statusText}`);
-        }
+      // The form only builds a UserCreate in create mode
+      if (!("primary_project_id" in payload)) return;
+      const { data: user, error, response } = await createUser({ body: payload });
+      if (error !== undefined || user === undefined) {
+        setError(apiErrorFromBody(error, response, "Failed to create user"));
         return;
       }
 
-      const user = await userResponse.json();
       router.push(`/users/edit?id=${user.id}`);
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : "Failed to create user";

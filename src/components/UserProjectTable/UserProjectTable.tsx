@@ -50,7 +50,7 @@ function makePrimaryProjectCell({ userId, adminView, onChange }: { userId: numbe
               color="error"
               ariaLabel={`Make ${project.project_name} the primary project`}
               onSuccess={() => {
-                showAlert("UPDATE_PRIMARY_PROJECT_SUCCESS", project.project_name);
+                showAlert("UPDATE_PRIMARY_PROJECT_SUCCESS", project.project_name ?? "");
                 onChange();
               }}
               onError={(detail) => showAlert("UPDATE_PRIMARY_PROJECT_ERROR", detail)}

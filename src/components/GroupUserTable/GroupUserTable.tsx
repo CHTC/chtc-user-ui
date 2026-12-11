@@ -1,4 +1,4 @@
-import { apiFetch } from "@/src/components/AuthProvider";
+import { addUserToGroup } from "@/src/api";
 import makeDeleteCell from "@/src/components/Table/DeleteCell/makeDeleteCell";
 import ServerTable, { ServerTableColumns, useServerTableRefresh } from "@/src/components/Table/ServerTable";
 import type { SortState } from "@chtc/web-components";
@@ -77,10 +77,7 @@ const GroupUserTable = ({ groupId }: GroupUserTableProps) => {
           <UserAutocomplete
             onSelect={async (user: User | null) => {
               if (!user) return;
-              await apiFetch(`/groups/${groupId}/users`, {
-                method: "POST",
-                body: JSON.stringify({ user_id: user.id }),
-              });
+              await addUserToGroup({ path: { group_id: groupId }, body: { user_id: user.id } });
               refresh();
             }}
           />
