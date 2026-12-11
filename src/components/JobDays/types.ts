@@ -18,8 +18,12 @@ export type SparseBins = [number, number][];
 
 /** One cluster's window-long series at 4-hour resolution. */
 export interface ClusterSeries {
-  /** Anonymized cluster label (matches the labels on the other pages). */
-  cluster: number;
+  /**
+   * Cluster label (matches the labels on the other pages). Null when the
+   * payload was asked for without per-cluster detail: the one series then
+   * covers every job (see StackedBarData.byCluster).
+   */
+  cluster: number | null;
   /**
    * Batch this cluster belongs to, as a published batch id. Absent on data baked
    * before batch grouping existed.
@@ -63,6 +67,12 @@ export interface StackedBarData {
   days: string[];
   binHours: number;
   binsPerDay: number;
+  /**
+   * False when the API summed every cluster into one series, because the owner
+   * has too many clusters for per-cluster detail to be affordable. `batches` is
+   * then empty. Absent on payloads from before the API could do that.
+   */
+  byCluster?: boolean;
   series: ClusterSeries[];
   /**
    * Batch groups: one batch usually spans several clusters. Absent on data baked

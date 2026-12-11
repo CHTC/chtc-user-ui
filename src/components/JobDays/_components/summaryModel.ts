@@ -188,7 +188,8 @@ export function buildLiveNow(dayData: DayData, filter: ClusterFilter): LiveNow {
   if (lastDay) {
     const firstQueued = new Map(dayData.clusters.map((c) => [c.id, c.firstQueued]));
     for (const cohort of dayData.cohorts) {
-      if (!inFilter(filter, cohort.cluster)) continue;
+      // A summed payload names no cluster, so none can be the oldest.
+      if (cohort.cluster === null || !inFilter(filter, cohort.cluster)) continue;
       const counts = cohort.asOf[lastDay];
       if (!counts || counts[0] + counts[1] === 0) continue;
       const since = firstQueued.get(cohort.cluster) ?? cohort.day;

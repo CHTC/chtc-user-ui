@@ -5,8 +5,9 @@
 // the calendar hangs off -- a row's calendar icon opens that user at
 // /users/jobs/calendar/?user=<owner>.
 //
-// Every figure is a sum or a count, which is what lets the API assemble a range
-// out of its individual days and cache each one. A job counts on the day it
+// Every figure is a sum or a count -- the clusters column a count of the union of
+// each day's clusters -- which is what lets the API assemble a range out of its
+// individual days and cache each one. A job counts on the day it
 // finished, so consecutive ranges tile without counting anything twice.
 
 /**
@@ -21,6 +22,11 @@ export interface UserRangeRow {
   /** HTCondor's Owner, which is the netid. */
   owner: string;
   jobs: number;
+  /**
+   * Distinct clusters with a job that finished in the range. Not a sum of days:
+   * a cluster that finished jobs on several days counts once.
+   */
+  clusters: number;
   /** Slot time (wall clock x cores provisioned) over the range, in hours. */
   coreHours: number;
   removed: number;

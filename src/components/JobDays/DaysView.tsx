@@ -95,6 +95,12 @@ interface DaysViewProps {
    * month; this view keeps drawing what it has meanwhile.
    */
   onVisibleMonthChange?: (monthStart: Date) => void;
+  /**
+   * How many clusters the month on screen holds, and the API's limit for
+   * per-cluster detail. Only read to explain why the pickers are gone when the
+   * data came back summed; null when not known.
+   */
+  clusterCount?: { clusters: number; limit: number } | null;
 }
 
 /**
@@ -108,6 +114,33 @@ interface DaysViewProps {
  * a job is Active from the moment it is placed and leaves only by completing or
  * being removed.
  */
+/**
+ * Stands where the cluster and batch pickers would, when the API summed every
+ * cluster together. Says why, so the missing pickers read as a decision rather
+ * than a fault.
+ */
+function SummedNotice({ count }: { count: { clusters: number; limit: number } | null }) {
+  return (
+    <Box sx={{ maxWidth: 420 }}>
+      <Typography
+        variant="overline"
+        component="p"
+        sx={{ color: "text.secondary", display: "block", lineHeight: 1.6 }}
+      >
+        Cluster
+      </Typography>
+      <Typography variant="body2" sx={{ mt: 0.5 }}>
+        All clusters together
+      </Typography>
+      <Typography variant="caption" component="p" sx={{ color: "text.secondary" }}>
+        {count
+          ? `This month has ${count.clusters.toLocaleString()} clusters, more than the ${count.limit.toLocaleString()} that can be shown one at a time, so every job is counted together.`
+          : "This month has too many clusters to show one at a time, so every job is counted together."}
+      </Typography>
+    </Box>
+  );
+}
+
 /**
  * One row of the cluster picker, as both a menu row and the closed control's
  * own face. The same component for both so the arrows are usable without
@@ -155,6 +188,7 @@ export default function DaysView({
   dayData,
   variant = "v1",
   onVisibleMonthChange,
+  clusterCount = null,
 }: DaysViewProps) {
   const asOf = asOfDay(dayData);
   // Each version has its own guide, dismissed separately: a reader who has
@@ -283,7 +317,11 @@ export default function DaysView({
     writeBarsParam(ordered);
   };
 
-  const batchGrouping = canGroupByBatch(data.batches);
+  // False when the API summed every cluster together because there were too
+  // many: there is then nothing to pick between, and every model below sees
+  // one series of all the jobs.
+  const byCluster = data.byCluster !== false && dayData.byCluster !== false;
+  const batchGrouping = byCluster && canGroupByBatch(data.batches);
   // Where each cluster stands as of the last day of the window: what it still
   // has open, what has settled, and when it was submitted. The picker is
   // ordered and coloured by this, so a cluster with work left is at the top
@@ -335,8 +373,8 @@ export default function DaysView({
   // Every model below filters on cluster labels, whichever grouping is in force:
   // a batch is exactly the sum of its clusters. See grouping.ts.
   const filter = useMemo(
-    () => clusterFilterFor(data.series, data.batches, groupBy, selection),
-    [data.series, data.batches, groupBy, selection],
+    () => (byCluster ? clusterFilterFor(data.series, data.batches, groupBy, selection) : null),
+    [byCluster, data.series, data.batches, groupBy, selection],
   );
 
   // One view whatever is selected: how many jobs completed per bin, with the
@@ -408,7 +446,7 @@ export default function DaysView({
       : `${formatDayShort(r.start)} – ${formatDayShort(r.end)} · ${days} days`;
   };
 
-  const scopeLabel = selectionLabel(options, groupBy, selection);
+  const scopeLabel = byCluster ? selectionLabel(options, groupBy, selection) : "all clusters";
 
   return (
     <Box component="main" sx={{py: {xs: 2, md: 4}}}>
@@ -434,68 +472,72 @@ export default function DaysView({
             spacing={2}
             alignItems={{ xs: "stretch", sm: "flex-end" }}
           >
-            <Box>
-              <Typography
-                variant="overline"
-                component="label"
-                htmlFor="days-group-select"
-                sx={{ color: "text.secondary", display: "block", lineHeight: 1.6 }}
-              >
-                {GROUP_BY_LABELS[groupBy]}
-              </Typography>
-              <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
-                <IconButton
-                  size="small"
-                  onClick={() => step(-1)}
-                  disabled={walkAt <= 0}
-                  aria-label={`Previous ${GROUP_BY_LABELS[groupBy].toLowerCase()}`}
+            {byCluster ? (
+              <Box>
+                <Typography
+                  variant="overline"
+                  component="label"
+                  htmlFor="days-group-select"
+                  sx={{ color: "text.secondary", display: "block", lineHeight: 1.6 }}
                 >
-                  <ChevronLeft fontSize="small" />
-                </IconButton>
-                <VirtualSelect
-                  id="days-group-select"
-                  value={selection}
-                  values={walk}
-                  onChange={selectGroup}
-                  sx={{ minWidth: 320 }}
-                  renderOption={renderGroup}
-                  getLabel={groupLabel}
-                />
-                <IconButton
-                  size="small"
-                  onClick={() => step(1)}
-                  disabled={walkAt < 0 || walkAt >= walk.length - 1}
-                  aria-label={`Next ${GROUP_BY_LABELS[groupBy].toLowerCase()}`}
-                >
-                  <ChevronRight fontSize="small" />
-                </IconButton>
-
-                {/*
-                  Only offered where it does something: data baked before batch
-                  support carries no batches, and a single batch covering everything
-                  is not a grouping.
-                */}
-                {batchGrouping && (
-                  <ToggleButtonGroup
+                  {GROUP_BY_LABELS[groupBy]}
+                </Typography>
+                <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
+                  <IconButton
                     size="small"
-                    exclusive
-                    value={groupBy}
-                    onChange={(_, next: GroupBy | null) => selectGroupBy(next)}
-                    aria-label="Group jobs by"
+                    onClick={() => step(-1)}
+                    disabled={walkAt <= 0}
+                    aria-label={`Previous ${GROUP_BY_LABELS[groupBy].toLowerCase()}`}
                   >
-                    {(["cluster", "batch"] as GroupBy[]).map((option) => (
-                      <ToggleButton
-                        key={option}
-                        value={option}
-                        aria-label={`Group by ${GROUP_BY_LABELS[option].toLowerCase()}`}
-                      >
-                        {GROUP_BY_LABELS[option]}
-                      </ToggleButton>
-                    ))}
-                  </ToggleButtonGroup>
-                )}
-              </Stack>
-            </Box>
+                    <ChevronLeft fontSize="small" />
+                  </IconButton>
+                  <VirtualSelect
+                    id="days-group-select"
+                    value={selection}
+                    values={walk}
+                    onChange={selectGroup}
+                    sx={{ minWidth: 320 }}
+                    renderOption={renderGroup}
+                    getLabel={groupLabel}
+                  />
+                  <IconButton
+                    size="small"
+                    onClick={() => step(1)}
+                    disabled={walkAt < 0 || walkAt >= walk.length - 1}
+                    aria-label={`Next ${GROUP_BY_LABELS[groupBy].toLowerCase()}`}
+                  >
+                    <ChevronRight fontSize="small" />
+                  </IconButton>
+
+                  {/*
+                    Only offered where it does something: data baked before batch
+                    support carries no batches, and a single batch covering everything
+                    is not a grouping.
+                  */}
+                  {batchGrouping && (
+                    <ToggleButtonGroup
+                      size="small"
+                      exclusive
+                      value={groupBy}
+                      onChange={(_, next: GroupBy | null) => selectGroupBy(next)}
+                      aria-label="Group jobs by"
+                    >
+                      {(["cluster", "batch"] as GroupBy[]).map((option) => (
+                        <ToggleButton
+                          key={option}
+                          value={option}
+                          aria-label={`Group by ${GROUP_BY_LABELS[option].toLowerCase()}`}
+                        >
+                          {GROUP_BY_LABELS[option]}
+                        </ToggleButton>
+                      ))}
+                    </ToggleButtonGroup>
+                  )}
+                </Stack>
+              </Box>
+            ) : (
+              <SummedNotice count={clusterCount} />
+            )}
 
             {/*
               Which states the bars stack. Multi-select: any mix is a sensible
@@ -655,6 +697,7 @@ export default function DaysView({
           selection={selection}
           onSelectionChange={selectGroup}
           batches={data.batches}
+          byCluster={byCluster}
           asOf={asOf}
           bars={bars}
           open={openDay !== null}

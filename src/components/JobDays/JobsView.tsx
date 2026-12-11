@@ -21,6 +21,7 @@ import useSWR from "swr";
 
 import DaysView from "./DaysView";
 import {
+  addDays,
   defaultRange,
   mergeDaySummaries,
   mergeSeries,
@@ -30,7 +31,7 @@ import {
   weekChunks,
   type DayRange,
 } from "./_components/chunks";
-import type { DayData } from "./_components/dayCards";
+import { parseDayKey, type DayData } from "./_components/dayCards";
 import type { CalendarVersion } from "./_components/VersionSwitch";
 import type { StackedBarData } from "./types";
 
@@ -70,19 +71,31 @@ class JobsApiError extends Error {
   }
 }
 
-function withParams(endpoint: string, owner: string | null, range: DayRange | null): string {
+function withParams(
+  endpoint: string,
+  owner: string | null,
+  range: DayRange | null,
+  byCluster = true,
+): string {
   const params = new URLSearchParams();
   if (owner) params.set("owner", owner);
   if (range) {
     params.set("start", range.start);
     params.set("end", range.end);
   }
+  // Only said when off, so a per-cluster request is the same URL it always was.
+  if (!byCluster) params.set("by_cluster", "false");
   const query = params.toString();
   return query ? `${endpoint}?${query}` : endpoint;
 }
 
-async function getJson<T>(endpoint: string, owner: string | null, range: DayRange | null): Promise<T> {
-  const response = await apiFetch(withParams(endpoint, owner, range));
+async function getJson<T>(
+  endpoint: string,
+  owner: string | null,
+  range: DayRange | null,
+  byCluster = true,
+): Promise<T> {
+  const response = await apiFetch(withParams(endpoint, owner, range, byCluster));
   if (!response.ok) {
     // The API's `detail` strings are written to be read by a person; prefer them
     // to statusText, which says nothing useful about why the request failed.
@@ -104,12 +117,18 @@ async function getJson<T>(endpoint: string, owner: string | null, range: DayRang
  */
 const settledWeeks = new Map<string, Promise<unknown>>();
 
-function fetchWeek<T>(endpoint: string, owner: string | null, week: DayRange, today: string): Promise<T> {
+function fetchWeek<T>(
+  endpoint: string,
+  owner: string | null,
+  week: DayRange,
+  today: string,
+  byCluster: boolean,
+): Promise<T> {
   const settled = week.end <= today;
-  const key = `${endpoint}|${owner ?? ""}|${week.start}|${week.end}`;
+  const key = `${endpoint}|${owner ?? ""}|${week.start}|${week.end}|${byCluster}`;
   const held = settled ? (settledWeeks.get(key) as Promise<T> | undefined) : undefined;
   if (held) return held;
-  const pending = getJson<T>(endpoint, owner, week);
+  const pending = getJson<T>(endpoint, owner, week, byCluster);
   if (settled) {
     settledWeeks.set(key, pending);
     pending.catch(() => settledWeeks.delete(key));
@@ -123,11 +142,37 @@ async function fetchRange<T>(
   owner: string | null,
   weeks: DayRange[],
   today: string,
+  byCluster: boolean,
   merge: (parts: T[]) => T,
 ): Promise<T | null> {
   if (weeks.length === 0) return null;
-  const parts = await Promise.all(weeks.map((week) => fetchWeek<T>(endpoint, owner, week, today)));
+  const parts = await Promise.all(
+    weeks.map((week) => fetchWeek<T>(endpoint, owner, week, today, byCluster)),
+  );
   return merge(parts);
+}
+
+/** What /jobs/cluster-count answers. */
+export interface ClusterCount {
+  clusters: number;
+  /** Above this many, the payloads are asked for without per-cluster detail. */
+  limit: number;
+}
+
+/** The first of the month holding `day`. */
+function monthOf(day: string): Date {
+  const date = parseDayKey(day);
+  return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
+/**
+ * What is loaded, and how it was asked for. The two go together: weeks asked
+ * for with and without per-cluster detail have different shapes and cannot be
+ * merged, so a change of mode replaces the range rather than widening it.
+ */
+interface Loaded {
+  range: DayRange;
+  byCluster: boolean;
 }
 
 /**
@@ -348,42 +393,100 @@ export default function JobsView({ owner = null, range = null, variant = "v1" }:
     [range?.start, range?.end, today],
   );
 
-  // What is loaded so far: the requested window, widened as the reader pages.
-  // Reset whenever the question changes -- a different owner or a different
-  // window is a different page, not an extension of this one.
-  const [loaded, setLoaded] = useState<DayRange>(requested);
-  useEffect(() => {
-    setLoaded(requested);
-  }, [owner, requested]);
+  // The month the calendar is showing. It opens on the month of the window's
+  // last day, as DaysView does, and follows the reader as they page.
+  const openingMonth = useMemo(() => {
+    const last = addDays(requested.end, -1);
+    return monthOf(last < today ? last : today);
+  }, [requested, today]);
+  const [month, setMonth] = useState<Date>(openingMonth);
 
-  const weeks = useMemo(() => weekChunks(loaded, today), [loaded, today]);
+  // What is loaded so far, and whether per cluster. Null until the month's
+  // cluster count has said which. Reset whenever the question changes -- a
+  // different owner or a different window is a different page, not an
+  // extension of this one.
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  useEffect(() => {
+    setMonth(openingMonth);
+    setLoaded(null);
+  }, [owner, requested, openingMonth]);
+
+  // How many clusters the month on screen holds, which decides whether the
+  // weeks are asked for per cluster. Past the API's limit, everything per
+  // cluster -- the rows htcondordb sends, the payloads, the merge here -- grows
+  // until the page crawls, so the jobs are summed instead and the cluster and
+  // batch pickers go away.
+  const monthWindow = useMemo(() => monthRange(month, today), [month, today]);
+  const count = useSWR<ClusterCount, unknown>(
+    monthWindow ? ["/jobs/cluster-count", owner, monthWindow.start, monthWindow.end] : null,
+    () => getJson<ClusterCount>("/jobs/cluster-count", owner, monthWindow),
+  );
+  // A failed count falls back to summing: it costs the reader the pickers,
+  // where guessing the other way could cost them the page.
+  const byCluster =
+    count.data !== undefined
+      ? count.data.clusters <= count.data.limit
+      : count.error !== undefined
+        ? false
+        : undefined;
+
+  // Settle what to load once the count is in. Keyed on the answer itself, not
+  // just the mode, so a new owner whose mode matches the last one's still loads.
+  useEffect(() => {
+    if (byCluster === undefined) return;
+    setLoaded((current) => {
+      // The first load is the window that was asked for.
+      if (!current) return { range: requested, byCluster };
+      // A new mode starts over on the month on screen: the weeks already
+      // loaded cannot be merged with weeks of the other shape.
+      if (current.byCluster !== byCluster) {
+        return { range: monthWindow ?? current.range, byCluster };
+      }
+      // Same mode: widen to cover the month, if it is not covered already.
+      const next = unionRange(current.range, monthWindow);
+      return next && (next.start !== current.range.start || next.end !== current.range.end)
+        ? { range: next, byCluster }
+        : current;
+    });
+    // The question too: a new window in the same month gets the same count
+    // back, and must still replace what the reset above cleared. This runs
+    // after the reset in the same commit, so it sees the cleared state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- monthWindow follows from the count's key
+  }, [count.data, count.error, byCluster, owner, requested]);
+
+  const weeks = useMemo(() => (loaded ? weekChunks(loaded.range, today) : []), [loaded, today]);
+  const detail = loaded?.byCluster ?? true;
 
   // The weeks are the key, not just the request: a widened range asks a
   // different question and gets a new merge. keepPreviousData holds the page up
-  // while the extra weeks arrive.
-  const key = [owner, ...weeks.map((week) => `${week.start}/${week.end}`)];
+  // while the extra weeks arrive. No key until the count has decided the mode.
+  const key = loaded
+    ? [owner, detail, ...weeks.map((week) => `${week.start}/${week.end}`)]
+    : null;
   const series = useSWR<StackedBarData | null, unknown>(
-    ["/jobs/series", ...key],
-    () => fetchRange<StackedBarData>("/jobs/series", owner, weeks, today, mergeSeries),
+    key && ["/jobs/series", ...key],
+    () => fetchRange<StackedBarData>("/jobs/series", owner, weeks, today, detail, mergeSeries),
     { keepPreviousData: true },
   );
   const dayData = useSWR<DayData | null, unknown>(
-    ["/jobs/day-summary", ...key],
-    () => fetchRange<DayData>("/jobs/day-summary", owner, weeks, today, mergeDaySummaries),
+    key && ["/jobs/day-summary", ...key],
+    () => fetchRange<DayData>("/jobs/day-summary", owner, weeks, today, detail, mergeDaySummaries),
     { keepPreviousData: true },
   );
 
-  // Called by the calendar when the reader pages to a month: widen the loaded
-  // range to cover it. A month already inside it changes nothing.
+  // Called by the calendar when the reader pages to a month. The month's
+  // cluster count comes back, and the effect above widens or replaces what is
+  // loaded to suit it.
   const showMonth = useCallback((monthStart: Date) => {
-    const needed = monthRange(monthStart, todayKey());
-    setLoaded((current) => {
-      const next = unionRange(current, needed);
-      return next && (next.start !== current.start || next.end !== current.end) ? next : current;
-    });
+    setMonth((current) =>
+      current.getFullYear() === monthStart.getFullYear() && current.getMonth() === monthStart.getMonth()
+        ? current
+        : monthStart,
+    );
   }, []);
 
   const retry = () => {
+    void count.mutate();
     void series.mutate();
     void dayData.mutate();
   };
@@ -402,7 +505,7 @@ export default function JobsView({ owner = null, range = null, variant = "v1" }:
   const condorQ = series.data.sources.condorQ;
   const queueErrors = condorQ.errors ?? [];
   const noSubmitNode = condorQ.schedd === NO_SUBMIT_NODE;
-  const extending = series.isValidating || dayData.isValidating;
+  const extending = series.isValidating || dayData.isValidating || count.isValidating;
 
   // A user with no jobs in the window gets a perfectly valid, entirely empty
   // payload. DaysView would render a blank calendar and a summary of nothing,
@@ -435,6 +538,7 @@ export default function JobsView({ owner = null, range = null, variant = "v1" }:
           dayData={dayData.data}
           variant={variant}
           onVisibleMonthChange={showMonth}
+          clusterCount={count.data ?? null}
         />
       )}
       {!noSubmitNode && <DegradedQueueAlert errors={queueErrors} />}

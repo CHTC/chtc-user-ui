@@ -60,6 +60,11 @@ interface DayDialogProps {
   onSelectionChange: (selection: string) => void;
   /** Batch membership, for grouping this day's clusters into batches. */
   batches?: BatchInfo[];
+  /**
+   * False when the data sums every cluster together: there is then no picker,
+   * and the dialog describes every job. Defaults to true.
+   */
+  byCluster?: boolean;
   /** The day everything is read as of. */
   asOf: string;
   /** Which states the page's bars stack; the dialog's chart matches. */
@@ -96,6 +101,7 @@ export default function DayDialog({
   selection,
   onSelectionChange,
   batches,
+  byCluster = true,
   asOf,
   bars,
   open,
@@ -104,8 +110,8 @@ export default function DayDialog({
   // Every cluster that was part of this day, with what it placed, what it was
   // already carrying, and what left the queue.
   const dayClusters = useMemo<DayClusterRole[]>(
-    () => (day ? buildDayClusterRoles(dayData, day) : []),
-    [dayData, day],
+    () => (day && byCluster ? buildDayClusterRoles(dayData, day) : []),
+    [dayData, day, byCluster],
   );
 
   // The same day's clusters under the page's grouping, split into the picker's
@@ -125,9 +131,10 @@ export default function DayDialog({
   // A page-level selection that plays no part in this day falls back to everything
   // rather than presenting an empty breakdown.
   const effective =
-    selection !== ALL_GROUPS &&
+    !byCluster ||
+    (selection !== ALL_GROUPS &&
     !placedGroups.some((g) => g.id === selection) &&
-    !activeGroups.some((g) => g.id === selection)
+    !activeGroups.some((g) => g.id === selection))
       ? ALL_GROUPS
       : selection;
 
@@ -186,63 +193,67 @@ export default function DayDialog({
 
           <DialogContent dividers>
             <Stack spacing={3}>
-              <Box>
-                <Typography
-                  variant="overline"
-                  component="label"
-                  htmlFor="days-day-group-select"
-                  sx={{ color: "text.secondary", display: "block", lineHeight: 1.6 }}
-                >
-                  {GROUP_BY_LABELS[groupBy]}
-                </Typography>
-                {/* The bins are flattened into one list of children rather
-                    than wrapped per section: a Select resolves its value by
-                    looking through its own children, and anything nested in a
-                    fragment is invisible to that lookup. */}
-                <Select
-                  id="days-day-group-select"
-                  size="small"
-                  value={effective}
-                  onChange={(event) => onSelectionChange(String(event.target.value))}
-                  sx={{ mt: 0.5, minWidth: 260 }}
-                  MenuProps={{ sx: { maxHeight: 420 } }}
-                >
-                  <MenuItem value={ALL_GROUPS}>
-                    {groupBy === "batch"
-                      ? `All batches on this day (${listed})`
-                      : `All clusters on this day (${listed})`}
-                  </MenuItem>
-                  {placedGroups.length > 0 && (
-                    <ListSubheader key="placed-header" sx={SUBHEADER}>
-                      Placed this day ({placedGroups.length})
-                    </ListSubheader>
-                  )}
-                  {placedGroups.map((group) => (
-                    <MenuItem key={group.id} value={group.id}>
-                      {placedLabel(group)}
+              {/* No picker when the data sums every cluster: there is nothing
+                  to choose between. */}
+              {byCluster && (
+                <Box>
+                  <Typography
+                    variant="overline"
+                    component="label"
+                    htmlFor="days-day-group-select"
+                    sx={{ color: "text.secondary", display: "block", lineHeight: 1.6 }}
+                  >
+                    {GROUP_BY_LABELS[groupBy]}
+                  </Typography>
+                  {/* The bins are flattened into one list of children rather
+                      than wrapped per section: a Select resolves its value by
+                      looking through its own children, and anything nested in a
+                      fragment is invisible to that lookup. */}
+                  <Select
+                    id="days-day-group-select"
+                    size="small"
+                    value={effective}
+                    onChange={(event) => onSelectionChange(String(event.target.value))}
+                    sx={{ mt: 0.5, minWidth: 260 }}
+                    MenuProps={{ sx: { maxHeight: 420 } }}
+                  >
+                    <MenuItem value={ALL_GROUPS}>
+                      {groupBy === "batch"
+                        ? `All batches on this day (${listed})`
+                        : `All clusters on this day (${listed})`}
                     </MenuItem>
-                  ))}
-                  {activeGroups.length > 0 && (
-                    <ListSubheader key="active-header" sx={SUBHEADER}>
-                      Already open this day ({activeGroups.length})
-                    </ListSubheader>
-                  )}
-                  {activeGroups.map((group) => (
-                    <MenuItem key={group.id} value={group.id}>
-                      {activeLabel(group)}
-                    </MenuItem>
-                  ))}
-                </Select>
-                <Typography
-                  variant="caption"
-                  component="p"
-                  sx={{ color: "text.secondary", mt: 0.75 }}
-                >
-                  Two bins: what arrived this day, then what was already open through it.
-                  The second bin is labelled by what left the queue, and the ones where
-                  nothing did are at its top.
-                </Typography>
-              </Box>
+                    {placedGroups.length > 0 && (
+                      <ListSubheader key="placed-header" sx={SUBHEADER}>
+                        Placed this day ({placedGroups.length})
+                      </ListSubheader>
+                    )}
+                    {placedGroups.map((group) => (
+                      <MenuItem key={group.id} value={group.id}>
+                        {placedLabel(group)}
+                      </MenuItem>
+                    ))}
+                    {activeGroups.length > 0 && (
+                      <ListSubheader key="active-header" sx={SUBHEADER}>
+                        Already open this day ({activeGroups.length})
+                      </ListSubheader>
+                    )}
+                    {activeGroups.map((group) => (
+                      <MenuItem key={group.id} value={group.id}>
+                        {activeLabel(group)}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  <Typography
+                    variant="caption"
+                    component="p"
+                    sx={{ color: "text.secondary", mt: 0.75 }}
+                  >
+                    Two bins: what arrived this day, then what was already open through it.
+                    The second bin is labelled by what left the queue, and the ones where
+                    nothing did are at its top.
+                  </Typography>
+                </Box>
+              )}
 
               <Box component="section">
                 <Typography

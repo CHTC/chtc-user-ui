@@ -159,7 +159,9 @@ export function mergeSeries(parts: StackedBarData[]): StackedBarData {
     days.push(...part.days);
   }
 
-  const clusters = new Map<number, ClusterSeries & { placedBins: Map<number, number>; completedBins: Map<number, number>; removedBins: Map<number, number> }>();
+  // Keyed by null too: a payload without per-cluster detail has one series,
+  // and every week's lands on the same key.
+  const clusters = new Map<number | null, ClusterSeries & { placedBins: Map<number, number>; completedBins: Map<number, number>; removedBins: Map<number, number> }>();
   sorted.forEach((part, index) => {
     const offset = offsets[index];
     for (const series of part.series) {
@@ -202,7 +204,7 @@ export function mergeSeries(parts: StackedBarData[]): StackedBarData {
         total: entry.openingActive + placed.reduce((sum, [, count]) => sum + count, 0),
       };
     })
-    .sort((a, b) => a.cluster - b.cluster);
+    .sort((a, b) => (a.cluster ?? 0) - (b.cluster ?? 0));
 
   return {
     owner: first.owner,
@@ -210,6 +212,9 @@ export function mergeSeries(parts: StackedBarData[]): StackedBarData {
     generatedAt: sorted.reduce((acc, part) => latest(acc, part.generatedAt), first.generatedAt),
     timezone: first.timezone,
     days,
+    // Every week of one load is asked for the same way, so the first speaks
+    // for all of them.
+    byCluster: first.byCluster,
     binHours: first.binHours,
     binsPerDay,
     series,
@@ -253,7 +258,7 @@ export function mergeDaySummaries(parts: DayData[]): DayData {
   const cohorts = new Map<string, Cohort>();
   const activity: ActivityRow[] = [];
   const carry: CarryRow[] = [];
-  const cohortKey = (row: { cluster: number; day: string }) => `${row.cluster}|${row.day}`;
+  const cohortKey = (row: { cluster: number | null; day: string }) => `${row.cluster}|${row.day}`;
   // Terminal counts per cohort as of the end of the weeks merged so far.
   const settled = new Map<string, [number, number]>();
 
@@ -315,6 +320,7 @@ export function mergeDaySummaries(parts: DayData[]): DayData {
     generatedAt: sorted.reduce((acc, part) => latest(acc, part.generatedAt), first.generatedAt),
     timezone: first.timezone,
     days,
+    byCluster: first.byCluster,
     clusters: [...clusters.values()].sort((a, b) => b.total - a.total || a.id - b.id),
     batches: mergeBatches(sorted.map((part) => part.batches ?? [])),
     cohorts: [...cohorts.values()],

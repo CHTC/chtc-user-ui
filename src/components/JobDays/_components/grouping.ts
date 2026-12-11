@@ -32,7 +32,8 @@ export interface BatchInfo {
 
 /** The minimum a grouping needs to know about a cluster. */
 export interface ClusterLike {
-  cluster: number;
+  /** Null on the one series of a payload that sums every cluster. */
+  cluster: number | null;
   total: number;
   /** Batch this cluster belongs to. Absent on data baked before batches existed. */
   batch?: string;
@@ -79,11 +80,11 @@ export function groupOptions(
       total: batch.total,
     }));
   }
-  return clusters.map((entry) => ({
-    id: String(entry.cluster),
-    label: `Cluster ${entry.cluster}`,
-    total: entry.total,
-  }));
+  return clusters.flatMap((entry) =>
+    entry.cluster === null
+      ? []
+      : [{ id: String(entry.cluster), label: `Cluster ${entry.cluster}`, total: entry.total }],
+  );
 }
 
 /**
@@ -108,8 +109,8 @@ export function clusterFilterFor(
 }
 
 /** True when a baked row belongs to the selection. */
-export function inFilter(filter: ClusterFilter, cluster: number | string): boolean {
-  return !filter || filter.has(String(cluster));
+export function inFilter(filter: ClusterFilter, cluster: number | string | null): boolean {
+  return !filter || (cluster !== null && filter.has(String(cluster)));
 }
 
 /**

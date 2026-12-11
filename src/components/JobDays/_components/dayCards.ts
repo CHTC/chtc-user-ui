@@ -37,7 +37,8 @@ export interface DayFlows {
 
 /** Non-terminal jobs held at the end of one day, for one cluster. */
 export interface CarryRow {
-  cluster: number;
+  /** Null when the payload sums every cluster (DayData.byCluster false). */
+  cluster: number | null;
   day: string;
   /** Still waiting in the queue at midnight. */
   placed: number;
@@ -60,14 +61,16 @@ export interface DayCarry {
 }
 
 export interface Cohort {
-  cluster: number;
+  /** Null when the payload sums every cluster (DayData.byCluster false). */
+  cluster: number | null;
   day: string;
   queued: number;
   asOf: Record<string, StateCounts>;
 }
 
 export interface ActivityRow {
-  cluster: number;
+  /** Null when the payload sums every cluster (DayData.byCluster false). */
+  cluster: number | null;
   day: string;
   started: number;
   completed: number;
@@ -92,6 +95,12 @@ export interface DayData {
   generatedAt: string;
   timezone: string;
   days: string[];
+  /**
+   * False when the API summed every cluster together: every cohort, activity
+   * and carry row then has a null cluster and covers all jobs, and `clusters`
+   * and `batches` are empty. Absent on payloads from before the API could.
+   */
+  byCluster?: boolean;
   clusters: ClusterInfo[];
   /** Batch groups. Absent on data baked before batch grouping existed. */
   batches?: BatchInfo[];
@@ -447,6 +456,8 @@ export function buildClusterStandings(data: DayData): Map<number, ClusterStandin
   };
 
   for (const cohort of data.cohorts) {
+    // A summed payload has no clusters to stand anywhere.
+    if (cohort.cluster === null) continue;
     const reading = readingAt(cohort, data.days, asOf);
     if (!reading) continue;
     const standing = at(cohort.cluster);
@@ -525,7 +536,8 @@ export function buildDayClusterRoles(data: DayData, day: string): DayClusterRole
   };
 
   for (const cohort of data.cohorts) {
-    if (cohort.day > day) continue;
+    // A summed payload has no clusters to give roles to.
+    if (cohort.cluster === null || cohort.day > day) continue;
     const today = cohort.asOf[day];
     if (cohort.day === day) {
       if (cohort.queued > 0) at(cohort.cluster).placed += cohort.queued;
@@ -546,7 +558,7 @@ export function buildDayClusterRoles(data: DayData, day: string): DayClusterRole
   }
 
   for (const row of data.activity) {
-    if (row.day !== day) continue;
+    if (row.day !== day || row.cluster === null) continue;
     const role = at(row.cluster);
     role.completed += row.completed;
     role.removed += row.removed;

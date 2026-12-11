@@ -254,6 +254,7 @@ type SortKey = keyof Pick<
   UserRangeRow,
   | "owner"
   | "jobs"
+  | "clusters"
   | "coreHours"
   | "removedPct"
   | "held"
@@ -276,7 +277,7 @@ interface Column {
   numeric: boolean;
   /**
    * Header this column sits under. Contiguous columns sharing one are spanned by
-   * a single grouping cell, which is what keeps fifteen columns readable.
+   * a single grouping cell, which is what keeps sixteen columns readable.
    */
   group?: string;
   /**
@@ -303,6 +304,15 @@ const COLUMNS: Column[] = [
     help: "Jobs that reached a terminal state in this window.",
     numeric: true,
     render: (row) => formatCount(row.jobs),
+  },
+  {
+    key: "clusters",
+    label: "Clusters",
+    help:
+      "Distinct clusters with a job that finished in this window. Above 1,000 in a month, " +
+      "the calendar shows that month's jobs together instead of one cluster at a time.",
+    numeric: true,
+    render: (row) => formatCount(row.clusters),
   },
   {
     key: "coreHours",
