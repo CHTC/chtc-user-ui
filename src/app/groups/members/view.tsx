@@ -2,6 +2,7 @@
 
 import GroupShell from "@/src/app/groups/_components/GroupShell";
 import GroupMembersPanel from "@/src/components/GroupMembersPanel";
+import { PagedTables } from "@/src/components/Table/StaticTable";
 import type { Group } from "@/types";
 import { Alert, Typography } from "@mui/material";
 import { useSearchParams } from "next/navigation";
@@ -28,7 +29,9 @@ const Members = ({ group, id }: { group: Group; id: number }) => {
           next sync.
         </Alert>
       )}
-      <GroupMembersPanel groupId={id} canAdminister={true} highlightUserId={highlightUserId} />
+      <PagedTables pageSize={10}>
+        <GroupMembersPanel groupId={id} canAdminister={true} highlightUserId={highlightUserId} />
+      </PagedTables>
     </>
   );
 };

@@ -12,9 +12,29 @@ import { apiErrorMessage } from "@/src/utils/formErrors";
 import type { Group, GroupMembersView, User } from "@/types";
 import { Delete, Group as GroupIcon, Person } from "@mui/icons-material";
 import type { ActionConfig, CellComponentProps, ColumnConfig } from "@chtc/web-components";
-import { alpha, Box, Button, Chip, Link as MuiLink, Stack, TableCell, Typography } from "@mui/material";
+import {
+  alpha,
+  Box,
+  Button,
+  Checkbox,
+  Chip,
+  Link as MuiLink,
+  Stack,
+  TableCell,
+  Toolbar,
+  Typography,
+} from "@mui/material";
 import Link from "next/link";
-import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  type FormEvent,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 /** A row of a members table: a group added to the group directly, or a user with access */
 export interface MemberRow {
@@ -31,6 +51,10 @@ export interface MemberRow {
   label: string;
   /** The cell of the caller's extra column, when it has one */
   extra?: ReactNode;
+  /** Replaces the default Remove button, e.g. with a menu of ways to remove */
+  removeControl?: ReactNode;
+  /** User rows: the membership the row came from */
+  member?: GroupMembersView;
 }
 
 /** Where to POST to add a member, and what to send */
@@ -74,6 +98,11 @@ interface MembersTableProps {
   emptyMessage?: string;
   /** A user whose row is scrolled into view and highlighted, e.g. from an access chip elsewhere */
   highlightUserId?: number | null;
+  /**
+   * Gives the users table a checkbox per row and a toolbar above it with a select-all box and these
+   * actions, which act on the selected rows. Direct view with canAdminister only.
+   */
+  bulkActions?: (selected: MemberRow[], clearSelection: () => void) => ReactNode;
 }
 
 // Marks each row's name so a row can be found (and styled through :has) by member
@@ -97,6 +126,26 @@ const NameCell = ({ row }: MemberCellProps) => (
 const AccessCell = ({ row }: MemberCellProps) => <TableCell>{row.access}</TableCell>;
 
 const ExtraCell = ({ row }: MemberCellProps) => <TableCell>{row.extra}</TableCell>;
+
+// Read by the checkbox cells, so a change of selection does not rebuild the columns (which would
+// remount every cell and close an open Confirm)
+const SelectionContext = createContext<{ selected: Set<string>; toggle: (key: string) => void }>({
+  selected: new Set(),
+  toggle: () => {},
+});
+
+const SelectCell = ({ row }: MemberCellProps) => {
+  const { selected, toggle } = useContext(SelectionContext);
+  return (
+    <TableCell padding="checkbox">
+      <Checkbox
+        checked={selected.has(row.key)}
+        onChange={() => toggle(row.key)}
+        slotProps={{ input: { "aria-label": `Select ${row.label}` } }}
+      />
+    </TableCell>
+  );
+};
 
 /** A user with access to the group, from the group's members view */
 export const userMemberRow = (
@@ -127,6 +176,7 @@ export const userMemberRow = (
     ),
     removeUrl,
     label: name,
+    member,
   };
 };
 
@@ -218,33 +268,54 @@ const MembersTable = ({
   extraColumn,
   emptyMessage = "No members",
   highlightUserId = null,
+  bulkActions,
 }: MembersTableProps) => {
   const { showAlert } = useAlert();
   const editable = canAdminister && view === "direct";
+  const selectable = editable && !!bulkActions;
+
+  // Selected user rows by key; rows that left the table (removed members) drop out of the selection
+  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
+  const userRows = useMemo(() => rows.filter((row) => row.kind === "user"), [rows]);
+  const selectedRows = useMemo(() => userRows.filter((row) => selectedKeys.has(row.key)), [userRows, selectedKeys]);
+  const clearSelection = useCallback(() => setSelectedKeys(new Set()), []);
+  const toggle = useCallback(
+    (key: string) =>
+      setSelectedKeys((current) => {
+        const next = new Set(current);
+        if (!next.delete(key)) next.add(key);
+        return next;
+      }),
+    [],
+  );
+  const selection = useMemo(() => ({ selected: selectedKeys, toggle }), [selectedKeys, toggle]);
 
   const columns = useMemo(() => {
     const RemoveCell = ({ row }: MemberCellProps) => (
       <TableCell>
-        {row.removeUrl && (
-          // Table keys rows by index, so key the button by member to keep an open Confirm on its own row
-          <ActionButton
-            key={row.removeUrl}
-            method="DELETE"
-            icon={<Delete />}
-            color="error"
-            url={row.removeUrl}
-            onSuccess={() => {
-              showAlert("REMOVE_MEMBER_SUCCESS", row.label);
-              void onChanged();
-            }}
-            ariaLabel={`Remove ${row.label}`}
-          />
-        )}
+        {row.removeControl ??
+          (row.removeUrl && (
+            // Table keys rows by index, so key the button by member to keep an open Confirm on its own row
+            <ActionButton
+              key={row.removeUrl}
+              method="DELETE"
+              icon={<Delete />}
+              color="error"
+              url={row.removeUrl}
+              onSuccess={() => {
+                showAlert("REMOVE_MEMBER_SUCCESS", row.label);
+                void onChanged();
+              }}
+              ariaLabel={`Remove ${row.label}`}
+            />
+          ))}
       </TableCell>
     );
+    const select = selectable ? [{ id: "select", name: "", CellComponent: SelectCell }] : [];
     const remove = editable ? [{ id: "remove", name: "Remove", CellComponent: RemoveCell }] : [];
 
     const users: (ColumnConfig<MemberRow> | ActionConfig<MemberRow>)[] = [
+      ...select,
       { id: "name", name: "Name", CellComponent: NameCell },
       ...(showAccess ? [{ id: "access", name: "Access", CellComponent: AccessCell }] : []),
       { id: "netid", name: "NetID" },
@@ -256,18 +327,23 @@ const MembersTable = ({
       ...remove,
     ];
     return { users, groups };
-  }, [editable, extraColumn, onChanged, showAlert, showAccess]);
+  }, [editable, extraColumn, onChanged, showAlert, showAccess, selectable]);
 
-  // Scroll to the highlighted user once their row is on the page, and only once per user
+  // Turn to the highlighted user's page and scroll to their row, once per user
   const highlightKey = highlightUserId === null ? null : `user-${highlightUserId}`;
   const scrolledTo = useRef<string | null>(null);
-  useEffect(() => {
-    if (!highlightKey || isLoading || scrolledTo.current === highlightKey) return;
+  const highlightIndex = highlightKey && !isLoading ? userRows.findIndex((row) => row.key === highlightKey) : -1;
+  const focus =
+    highlightKey && highlightIndex >= 0 && scrolledTo.current !== highlightKey
+      ? { key: highlightKey, index: highlightIndex }
+      : null;
+  const scrollToHighlight = useCallback(() => {
+    if (!highlightKey) return;
     const row = document.querySelector(memberAttr(highlightKey))?.closest("tr");
     if (!row) return;
     scrolledTo.current = highlightKey;
     row.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [highlightKey, isLoading, rows]);
+  }, [highlightKey]);
 
   if (forbidden) {
     return <Typography color="error">You do not have access to this group</Typography>;
@@ -285,7 +361,6 @@ const MembersTable = ({
     return true;
   };
 
-  const userRows = rows.filter((row) => row.kind === "user");
   const groupRows = rows.filter((row) => row.kind === "group");
 
   const usersTable = (
@@ -314,7 +389,45 @@ const MembersTable = ({
             : undefined
         }
       >
-        <StaticTable data={userRows} columns={columns.users} isLoading={isLoading} emptyMessage={emptyMessage} />
+        {selectable && !isLoading && userRows.length > 0 && (
+          <Toolbar
+            disableGutters
+            variant="dense"
+            sx={{
+              gap: 1,
+              flexWrap: "wrap",
+              pl: "4px",
+              borderBottom: 1,
+              borderColor: "divider",
+              ...(selectedRows.length > 0 && { bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08) }),
+            }}
+          >
+            <Checkbox
+              checked={selectedRows.length === userRows.length}
+              indeterminate={selectedRows.length > 0 && selectedRows.length < userRows.length}
+              onChange={() =>
+                setSelectedKeys(
+                  selectedRows.length === userRows.length ? new Set() : new Set(userRows.map((row) => row.key)),
+                )
+              }
+              slotProps={{ input: { "aria-label": "Select all users" } }}
+            />
+            <Typography variant="body2" sx={{ flexGrow: 1 }}>
+              {selectedRows.length > 0 ? `${selectedRows.length} of ${userRows.length} selected` : "Select all"}
+            </Typography>
+            {selectedRows.length > 0 && bulkActions!(selectedRows, clearSelection)}
+          </Toolbar>
+        )}
+        <SelectionContext.Provider value={selection}>
+          <StaticTable
+            data={userRows}
+            columns={columns.users}
+            isLoading={isLoading}
+            emptyMessage={emptyMessage}
+            focus={focus}
+            onFocusShown={scrollToHighlight}
+          />
+        </SelectionContext.Provider>
       </Box>
     </>
   );

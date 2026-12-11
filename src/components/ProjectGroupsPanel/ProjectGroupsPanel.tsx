@@ -17,8 +17,7 @@ import useSWR from "swr";
  *
  * - Sub-groups: members of the project group at any depth (their users are project members).
  * - Collaborations: groups the project's managers group owns that are not sub-groups (nor the
- *   project group). The API's collaborations list includes the sub-groups the managers own, so
- *   they are filtered out here.
+ *   project group).
  * - Access: staff only, the unix groups that contain any of the above or the project group.
  *
  * Owning is membership of the owner group, so the project's managers (and PIs, who are members of
@@ -116,13 +115,7 @@ export const CollaborationsTable = ({ project }: TableProps) => {
   const { data, error, isLoading } = useSWR(collaborationsKey(project.id), () =>
     fetchJson<Group[]>(collaborationsKey(project.id)),
   );
-  const subGroups = useSubGroups(project.id);
   const { canOpen } = useCanOpen(project);
-
-  const collaborations = useMemo(() => {
-    const inProject = new Set((subGroups.data ?? []).map((row) => row.group.id));
-    return (data ?? []).filter((group) => group.id !== project.project_group_id && !inProject.has(group.id));
-  }, [data, subGroups.data, project.project_group_id]);
 
   const columns = useMemo((): ColumnConfig<Group>[] => {
     const NameCell = ({ row }: CellComponentProps<Group, keyof Group>) => (
@@ -137,12 +130,11 @@ export const CollaborationsTable = ({ project }: TableProps) => {
   }, [canOpen]);
 
   return forbiddenOr(
-    error ?? subGroups.error,
+    error,
     <StaticTable
-      data={collaborations}
+      data={data ?? []}
       columns={columns}
-      // Wait for the sub-groups too, or they would show as collaborations until they load
-      isLoading={isLoading || subGroups.isLoading}
+      isLoading={isLoading}
       emptyMessage="No collaborations"
     />,
   );

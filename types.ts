@@ -169,6 +169,29 @@ export interface GroupPaths {
   path_names: MembershipPathNames[];
 }
 
+/**
+ * Body of POST /projects/{id}/sub_groups and /projects/{id}/collaborations (staff only). The
+ * project's managers group owns the new group; user_ids and group_ids become its first members.
+ */
+export interface ProjectGroupCreate {
+  display_name: string;
+  unix_name?: string | null;
+  unix_gid?: number | null;
+  description?: string | null;
+  user_ids?: number[];
+  group_ids?: number[];
+}
+
+/**
+ * Returned by DELETE /groups/{id}/members/users/{user_id}/recursive: the groups the user left, and
+ * the paths by which the user still reaches the group through groups the caller does not administer
+ */
+export interface GroupUserRemoval {
+  removed_from: Group[];
+  remaining_paths: MembershipPath[];
+  remaining_path_names: MembershipPathNames[];
+}
+
 /** Returned by GET /groups/{id}/member_of: each path runs from the containing group down to this group */
 export interface GroupMemberOf {
   group: Group;

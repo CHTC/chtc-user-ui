@@ -20,6 +20,11 @@ export const AlertMessages = {
   },
   ADD_MEMBER_SUCCESS: { message: (name: string) => `Added ${name}`, severity: "success" },
   REMOVE_MEMBER_SUCCESS: { message: (name: string) => `Removed ${name}`, severity: "success" },
+  CREATE_GROUP_SUCCESS: { message: (groupName: string) => `Created group ${groupName}`, severity: "success" },
+  ADD_PROJECT_GROUP_SUCCESS: {
+    message: (groupName: string, kind: string) => `Made ${groupName} a project ${kind}`,
+    severity: "success",
+  },
   ALLOCATE_GID_SUCCESS: { message: (gid: number) => `Allocated unix GID ${gid}`, severity: "success" },
   DELETE_PROJECT_SUCCESS: { message: (projectName: string) => `Deleted project ${projectName}`, severity: "success" },
   DELETE_GROUP_SUCCESS: { message: (groupName: string) => `Deleted group ${groupName}`, severity: "success" },

@@ -222,10 +222,13 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
       payload.accounting_group = values.accounting_group.trim();
       payload.staff1 = values.staff1?.id ?? null;
       payload.staff2 = values.staff2?.id ?? null;
-      // Leaving a group blank on create asks the API to generate all three groups
-      if (values.pi_group?.id) payload.pi_group_id = values.pi_group.id;
-      if (values.project_group?.id) payload.project_group_id = values.project_group.id;
-      if (mode === "create" && values.pi_ids.length > 0) payload.pi_ids = values.pi_ids.map((u) => u.id);
+      if (mode === "create") {
+        // Leaving a group blank asks the API to generate all three groups. A project's groups are
+        // fixed once it exists, and the API rejects them in an update.
+        if (values.pi_group?.id) payload.pi_group_id = values.pi_group.id;
+        if (values.project_group?.id) payload.project_group_id = values.project_group.id;
+        if (values.pi_ids.length > 0) payload.pi_ids = values.pi_ids.map((u) => u.id);
+      }
     }
 
     await onSubmit(payload);
@@ -334,8 +337,12 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
             label="PI Group"
             value={values.pi_group}
             onSelect={(group) => handleChange("pi_group", group)}
-            helperText={mode === "create" ? "Leave blank to generate the PI, managers and project groups" : undefined}
-            disabled={isSubmitting || !isStaff}
+            helperText={
+              mode === "create"
+                ? "Leave blank to generate the PI, managers and project groups"
+                : "A project's groups cannot be changed"
+            }
+            disabled={isSubmitting || !isStaff || mode !== "create"}
           />
         </Grid>
         <Grid size={half}>
@@ -343,8 +350,12 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
             label="Project Group"
             value={values.project_group}
             onSelect={(group) => handleChange("project_group", group)}
-            helperText={mode === "create" ? "Leave blank to generate the PI, managers and project groups" : undefined}
-            disabled={isSubmitting || !isStaff}
+            helperText={
+              mode === "create"
+                ? "Leave blank to generate the PI, managers and project groups"
+                : "A project's groups cannot be changed"
+            }
+            disabled={isSubmitting || !isStaff || mode !== "create"}
           />
         </Grid>
 

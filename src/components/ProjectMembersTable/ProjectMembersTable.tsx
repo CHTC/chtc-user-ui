@@ -8,6 +8,7 @@ import MembersTable, {
   sortMemberRows,
   userMemberRow,
 } from "@/src/components/MembersTable/MembersTable";
+import { MemberBulkActions, MemberRemoveMenu, needsRemoveMenu } from "@/src/components/MembersTable/MemberActions";
 import { fetchJson, ForbiddenError } from "@/src/utils/fetchList";
 import { useReadableGroup } from "@/src/utils/groupCache";
 import type { GroupMember, GroupMembersView, JoinedProjectView, Project } from "@/types";
@@ -28,6 +29,8 @@ interface ProjectMembersTableProps {
 const ALL_ROWS = "page_size=10000";
 
 const PRIMARY_COLUMN = { id: "primary", name: "Primary" };
+
+const PROJECT_LABEL = "the project";
 
 /**
  * The project group's members: on the direct view (the Members page) the groups (staff only) and
@@ -64,6 +67,9 @@ const ProjectMembersTable = ({ projectId, project, view = "direct" }: ProjectMem
   const refresh = useCallback(async () => {
     await Promise.all([mutateMembers(), mutateGroups(), mutateUsers()]);
   }, [mutateMembers, mutateGroups, mutateUsers]);
+
+  const directRemoveUrl = (userId: number) => `/projects/${projectId}/users/${userId}`;
+  const recursiveRemoveUrl = (userId: number) => `/groups/${groupId}/members/users/${userId}/recursive`;
 
   if (!groupId) {
     return <Typography color="text.secondary">This project has no project group, so it has no members.</Typography>;
@@ -117,13 +123,28 @@ const ProjectMembersTable = ({ projectId, project, view = "direct" }: ProjectMem
           linkGroups: isStaff,
         }),
       ),
-    ...memberUsers.map((member) => ({
-      ...userMemberRow(member, {
-        removeUrl: member.direct ? `/projects/${projectId}/users/${member.user_id}` : null,
+    ...memberUsers.map((member) => {
+      const row = userMemberRow(member, {
+        removeUrl: member.direct ? directRemoveUrl(member.user_id) : null,
         linkUsers: isStaff,
-      }),
-      extra: primaryCell(member),
-    })),
+      });
+      return {
+        ...row,
+        extra: primaryCell(member),
+        // A user who is also in a sub-group can be removed from it too, through a menu
+        removeControl: needsRemoveMenu(row) ? (
+          // Table keys rows by index, so key the menu by user to keep its dialog on its own row
+          <MemberRemoveMenu
+            key={member.user_id}
+            row={row}
+            fromLabel={PROJECT_LABEL}
+            directUrl={row.removeUrl}
+            recursiveUrl={recursiveRemoveUrl(member.user_id)}
+            onChanged={refresh}
+          />
+        ) : undefined,
+      };
+    }),
   ]);
 
   return (
@@ -148,6 +169,18 @@ const ProjectMembersTable = ({ projectId, project, view = "direct" }: ProjectMem
         onChanged={refresh}
         extraColumn={PRIMARY_COLUMN}
         emptyMessage="No members"
+        bulkActions={(selected, clearSelection) => (
+          <MemberBulkActions
+            selected={selected}
+            clearSelection={clearSelection}
+            onChanged={refresh}
+            fromLabel={PROJECT_LABEL}
+            directUrl={directRemoveUrl}
+            recursiveUrl={recursiveRemoveUrl}
+            canCreateGroups={isStaff}
+            project={project}
+          />
+        )}
       />
     </>
   );
