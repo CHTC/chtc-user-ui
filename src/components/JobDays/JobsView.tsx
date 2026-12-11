@@ -159,6 +159,13 @@ export interface ClusterCount {
   limit: number;
 }
 
+/** A range cut off at the end of today, or null when it lies wholly ahead. */
+function clipRange(range: DayRange, today: string): DayRange | null {
+  const limit = addDays(today, 1);
+  const end = range.end < limit ? range.end : limit;
+  return range.start < end ? { start: range.start, end } : null;
+}
+
 /** The first of the month holding `day`. */
 function monthOf(day: string): Date {
   const date = parseDayKey(day);
@@ -393,30 +400,37 @@ export default function JobsView({ owner = null, range = null, variant = "v1" }:
     [range?.start, range?.end, today],
   );
 
-  // The month the calendar is showing. It opens on the month of the window's
-  // last day, as DaysView does, and follows the reader as they page.
+  // The month the calendar opens on: the month of the window's last day, as
+  // DaysView does.
   const openingMonth = useMemo(() => {
     const last = addDays(requested.end, -1);
     return monthOf(last < today ? last : today);
   }, [requested, today]);
-  const [month, setMonth] = useState<Date>(openingMonth);
+  // The month the reader has paged to, or null until they page. Before then
+  // what loads is the requested window, which reaches back into the previous
+  // month, so that is what has to be counted -- counting only the opening
+  // month let a light December send a heavy November per cluster.
+  const [month, setMonth] = useState<Date | null>(null);
 
-  // What is loaded so far, and whether per cluster. Null until the month's
-  // cluster count has said which. Reset whenever the question changes -- a
-  // different owner or a different window is a different page, not an
-  // extension of this one.
+  // What is loaded so far, and whether per cluster. Null until the count has
+  // said which. Reset whenever the question changes -- a different owner or a
+  // different window is a different page, not an extension of this one.
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   useEffect(() => {
-    setMonth(openingMonth);
+    setMonth(null);
     setLoaded(null);
-  }, [owner, requested, openingMonth]);
+  }, [owner, requested]);
 
-  // How many clusters the month on screen holds, which decides whether the
-  // weeks are asked for per cluster. Past the API's limit, everything per
-  // cluster -- the rows htcondordb sends, the payloads, the merge here -- grows
-  // until the page crawls, so the jobs are summed instead and the cluster and
-  // batch pickers go away.
-  const monthWindow = useMemo(() => monthRange(month, today), [month, today]);
+  // How many clusters the range about to load holds, which decides whether its
+  // weeks are asked for per cluster: the requested window first, then each
+  // month the reader pages to. Past the API's limit, everything per cluster --
+  // the rows htcondordb sends, the payloads, the merge here -- grows until the
+  // page crawls, so the jobs are summed instead and the cluster and batch
+  // pickers go away.
+  const monthWindow = useMemo(
+    () => (month ? monthRange(month, today) : clipRange(requested, today)),
+    [month, requested, today],
+  );
   const count = useSWR<ClusterCount, unknown>(
     monthWindow ? ["/jobs/cluster-count", owner, monthWindow.start, monthWindow.end] : null,
     () => getJson<ClusterCount>("/jobs/cluster-count", owner, monthWindow),
@@ -474,16 +488,30 @@ export default function JobsView({ owner = null, range = null, variant = "v1" }:
     { keepPreviousData: true },
   );
 
+  // A per-cluster load the API refused for having too many clusters -- a range
+  // the count did not cover, or one that crossed the limit since -- is asked
+  // for again summed. The API refuses before doing the expensive work, so this
+  // costs a round trip, not the server.
+  const refused = [series.error, dayData.error].some(
+    (failure) => failure instanceof JobsApiError && failure.status === 507,
+  );
+  useEffect(() => {
+    if (!refused) return;
+    setLoaded((current) => (current && current.byCluster ? { ...current, byCluster: false } : current));
+  }, [refused]);
+
   // Called by the calendar when the reader pages to a month. The month's
   // cluster count comes back, and the effect above widens or replaces what is
-  // loaded to suit it.
-  const showMonth = useCallback((monthStart: Date) => {
-    setMonth((current) =>
-      current.getFullYear() === monthStart.getFullYear() && current.getMonth() === monthStart.getMonth()
-        ? current
-        : monthStart,
-    );
-  }, []);
+  // loaded to suit it. Landing back on the opening month before paging
+  // anywhere (a deep link does) changes nothing: the window already covers it.
+  const showMonth = useCallback(
+    (monthStart: Date) => {
+      const same = (a: Date) =>
+        a.getFullYear() === monthStart.getFullYear() && a.getMonth() === monthStart.getMonth();
+      setMonth((current) => (current ? (same(current) ? current : monthStart) : same(openingMonth) ? null : monthStart));
+    },
+    [openingMonth],
+  );
 
   const retry = () => {
     void count.mutate();
@@ -491,7 +519,8 @@ export default function JobsView({ owner = null, range = null, variant = "v1" }:
     void dayData.mutate();
   };
 
-  const error = series.error ?? dayData.error;
+  // A refusal is not shown: it is already being asked for again, summed.
+  const error = refused ? undefined : (series.error ?? dayData.error);
   const haveData = !!series.data && !!dayData.data;
 
   // Nothing to stand behind yet: an error is the whole page.
@@ -538,7 +567,7 @@ export default function JobsView({ owner = null, range = null, variant = "v1" }:
           dayData={dayData.data}
           variant={variant}
           onVisibleMonthChange={showMonth}
-          clusterCount={count.data ?? null}
+          clusterCount={count.data && count.data.clusters > count.data.limit ? count.data : null}
         />
       )}
       {!noSubmitNode && <DegradedQueueAlert errors={queueErrors} />}
