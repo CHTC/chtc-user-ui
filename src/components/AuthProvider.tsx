@@ -13,6 +13,7 @@ import type {
   UserCreate,
   UserProjectCreate,
 } from "@/types";
+import { API_BASE_URL, csrfFetch } from "@/src/utils/apiClient";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 export type LoginResult =
@@ -69,39 +70,15 @@ type AuthContextValue = {
 
 const AuthClientContext = createContext<AuthContextValue | null>(null);
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "/api";
-
-// Get CSRF token from cookie
-function getCsrfToken(): string | null {
-  if (typeof document === "undefined") return null;
-  const match = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]*)/);
-  return match ? match[1] : null;
-}
-
-// Simple fetch wrapper with credentials and CSRF token
+/**
+ * Fetch wrapper with credentials and the CSRF token, for requests the generated client in src/api can't make,
+ * such as table queries whose filters aren't in the OpenAPI spec.
+ */
 export async function apiFetch(endpoint: string, options: RequestInit = {}): Promise<Response> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
+  const headers = new Headers(options.headers);
+  if (!headers.has("Content-Type")) headers.set("Content-Type", "application/json");
 
-  // Merge any existing headers
-  if (options.headers) {
-    const existingHeaders = new Headers(options.headers);
-    existingHeaders.forEach((value, key) => {
-      headers[key] = value;
-    });
-  }
-
-  // Add CSRF token for state-changing requests
-  const method = options.method?.toUpperCase() || "GET";
-  if (["POST", "PUT", "DELETE", "PATCH"].includes(method)) {
-    const csrfToken = getCsrfToken();
-    if (csrfToken) {
-      headers["X-CSRF-Token"] = csrfToken;
-    }
-  }
-
-  return fetch(`${API_BASE_URL}${endpoint}`, {
+  return csrfFetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
     credentials: "include",
     headers,
