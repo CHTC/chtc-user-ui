@@ -1,3 +1,4 @@
+import { apiError, apiErrorText } from "@/src/utils/formErrors";
 import { addUserToProject, getUserProjects, type JoinedProjectView, type RoleEnum, type UserGetFull } from "@/src/api";
 import makeDeleteCell from "@/src/components/Table/DeleteCell/makeDeleteCell";
 import ServerTable, {
@@ -107,21 +108,19 @@ const ProjectUserTable = ({ projectId }: ProjectUserTableProps) => {
     setIsSubmitting(true);
     setError(null);
     try {
-      const { error } = await addUserToProject({
+      await addUserToProject({
         path: { project_id: projectId },
         body: { user_id: userId, role: role || null, is_primary: isPrimary },
       });
-      if (error !== undefined) {
-        setOldPrimary(null);
-        setError("Failed to add user to project");
-        return;
-      }
       setSelectedUser(null);
       setRole("");
       setIsPrimary(false);
       setOldPrimary(null);
       setShowAddForm(false);
       refresh();
+    } catch (e: unknown) {
+      setOldPrimary(null);
+      setError(apiErrorText(apiError(e, "Failed to add user to project"), "Failed to add user to project"));
     } finally {
       setIsSubmitting(false);
     }
@@ -134,15 +133,15 @@ const ProjectUserTable = ({ projectId }: ProjectUserTableProps) => {
       setError(null);
       try {
         const { data: projects } = await getUserProjects({ path: { user_id: selectedUser.id } });
-        if (projects === undefined) {
-          setError("Failed to check the user's current primary project");
-          return;
-        }
         const current = projects.find((p) => p.is_primary && p.project_id !== projectId);
         if (current) {
           setOldPrimary(current);
           return;
         }
+      } catch (e: unknown) {
+        const message = "Failed to check the user's current primary project";
+        setError(apiErrorText(apiError(e, message), message));
+        return;
       } finally {
         setIsSubmitting(false);
       }

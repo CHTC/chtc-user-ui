@@ -3,7 +3,7 @@
 import { addNoteToProject, type ProjectNotePost } from "@/src/api";
 import { useAuthClient } from "@/src/components/AuthProvider";
 import { NoteForm } from "@/src/components/Forms/NoteForm/NoteForm";
-import { apiErrorFromBody, apiErrorText } from "@/src/utils/formErrors";
+import { apiError, apiErrorText } from "@/src/utils/formErrors";
 import { Box, Breadcrumbs, Skeleton, Typography } from "@mui/material";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -20,15 +20,10 @@ const CreateNoteSuspense = ({ projectId }: { projectId: number }) => {
     setError(null);
     setIsSubmitting(true);
     try {
-      const { data: note, error, response } = await addNoteToProject({ path: { project_id: projectId }, body: payload });
-      if (error !== undefined || note === undefined) {
-        setError(apiErrorText(apiErrorFromBody(error, response, "Failed to create note"), response, "Failed to create note"));
-        return;
-      }
+      const { data: note } = await addNoteToProject({ path: { project_id: projectId }, body: payload });
       router.push(`/projects/notes/edit?noteId=${note.id}&projectId=${projectId}`);
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "Failed to create note";
-      setError(message);
+      setError(apiErrorText(apiError(e, "Failed to create note"), "Failed to create note"));
     } finally {
       setIsSubmitting(false);
     }

@@ -2,6 +2,7 @@
 
 import { getCurrentUser, logoutUser, type UserGetFull } from "@/src/api";
 import { API_BASE_URL, csrfFetch } from "@/src/utils/apiClient";
+import { apiData } from "@/src/utils/formErrors";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 export type LoginResult =
@@ -53,10 +54,8 @@ export function AuthClientProvider({ children }: { children: React.ReactNode }) 
     setLoading(true);
     try {
       const { data: userData } = await getCurrentUser();
-      setIsAuthenticated(userData !== undefined);
-      if (userData !== undefined) {
-        setCurrentUser(userData);
-      }
+      setIsAuthenticated(true);
+      setCurrentUser(userData);
     } catch {
       setIsAuthenticated(false);
     }
@@ -70,8 +69,7 @@ export function AuthClientProvider({ children }: { children: React.ReactNode }) 
 
   const client: ApiClient = {
     logout: useCallback(async (): Promise<void> => {
-      const { error, response } = await logoutUser();
-      if (error !== undefined) throw new Error(`Logout failed: ${response?.statusText ?? "no response"}`);
+      await apiData(logoutUser(), "Logout failed");
       setIsAuthenticated(false);
     }, []),
   };

@@ -21,12 +21,12 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 /**
  * Get Routes
  */
-export const getRoutes = <ThrowOnError extends boolean = false>(options?: Options<GetRoutesData, ThrowOnError>): RequestResult<GetRoutesResponses, GetRoutesErrors, ThrowOnError> => (options?.client ?? client).get<GetRoutesResponses, GetRoutesErrors, ThrowOnError>({ url: '/routes', ...options });
+export const getRoutes = <ThrowOnError extends boolean = true>(options?: Options<GetRoutesData, ThrowOnError>): RequestResult<GetRoutesResponses, GetRoutesErrors, ThrowOnError> => (options?.client ?? client).get<GetRoutesResponses, GetRoutesErrors, ThrowOnError>({ url: '/routes', ...options });
 
 /**
  * Get Forms
  */
-export const getForms = <ThrowOnError extends boolean = false>(options?: Options<GetFormsData, ThrowOnError>): RequestResult<GetFormsResponses, GetFormsErrors, ThrowOnError> => (options?.client ?? client).get<GetFormsResponses, GetFormsErrors, ThrowOnError>({
+export const getForms = <ThrowOnError extends boolean = true>(options?: Options<GetFormsData, ThrowOnError>): RequestResult<GetFormsResponses, GetFormsErrors, ThrowOnError> => (options?.client ?? client).get<GetFormsResponses, GetFormsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/forms',
     ...options
@@ -35,7 +35,7 @@ export const getForms = <ThrowOnError extends boolean = false>(options?: Options
 /**
  * Get User Applications
  */
-export const getUserApplications = <ThrowOnError extends boolean = false>(options?: Options<GetUserApplicationsData, ThrowOnError>): RequestResult<GetUserApplicationsResponses, GetUserApplicationsErrors, ThrowOnError> => (options?.client ?? client).get<GetUserApplicationsResponses, GetUserApplicationsErrors, ThrowOnError>({
+export const getUserApplications = <ThrowOnError extends boolean = true>(options?: Options<GetUserApplicationsData, ThrowOnError>): RequestResult<GetUserApplicationsResponses, GetUserApplicationsErrors, ThrowOnError> => (options?.client ?? client).get<GetUserApplicationsResponses, GetUserApplicationsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/forms/user-applications',
     ...options
@@ -44,7 +44,7 @@ export const getUserApplications = <ThrowOnError extends boolean = false>(option
 /**
  * Create User Form
  */
-export const createUserForm = <ThrowOnError extends boolean = false>(options: Options<CreateUserFormData, ThrowOnError>): RequestResult<CreateUserFormResponses, CreateUserFormErrors, ThrowOnError> => (options.client ?? client).post<CreateUserFormResponses, CreateUserFormErrors, ThrowOnError>({
+export const createUserForm = <ThrowOnError extends boolean = true>(options: Options<CreateUserFormData, ThrowOnError>): RequestResult<CreateUserFormResponses, CreateUserFormErrors, ThrowOnError> => (options.client ?? client).post<CreateUserFormResponses, CreateUserFormErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/forms/user-applications',
     ...options,
@@ -57,7 +57,7 @@ export const createUserForm = <ThrowOnError extends boolean = false>(options: Op
 /**
  * Update Form Status
  */
-export const updateFormStatus = <ThrowOnError extends boolean = false>(options: Options<UpdateFormStatusData, ThrowOnError>): RequestResult<UpdateFormStatusResponses, UpdateFormStatusErrors, ThrowOnError> => (options.client ?? client).patch<UpdateFormStatusResponses, UpdateFormStatusErrors, ThrowOnError>({
+export const updateFormStatus = <ThrowOnError extends boolean = true>(options: Options<UpdateFormStatusData, ThrowOnError>): RequestResult<UpdateFormStatusResponses, UpdateFormStatusErrors, ThrowOnError> => (options.client ?? client).patch<UpdateFormStatusResponses, UpdateFormStatusErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/forms/user-applications/{form_id}',
     ...options,
@@ -70,7 +70,7 @@ export const updateFormStatus = <ThrowOnError extends boolean = false>(options: 
 /**
  * Get Groups
  */
-export const getGroups = <ThrowOnError extends boolean = false>(options?: Options<GetGroupsData, ThrowOnError>): RequestResult<GetGroupsResponses, GetGroupsErrors, ThrowOnError> => (options?.client ?? client).get<GetGroupsResponses, GetGroupsErrors, ThrowOnError>({
+export const getGroups = <ThrowOnError extends boolean = true>(options?: Options<GetGroupsData, ThrowOnError>): RequestResult<GetGroupsResponses, GetGroupsErrors, ThrowOnError> => (options?.client ?? client).get<GetGroupsResponses, GetGroupsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/groups',
     ...options
@@ -79,7 +79,7 @@ export const getGroups = <ThrowOnError extends boolean = false>(options?: Option
 /**
  * Create Group
  */
-export const createGroup = <ThrowOnError extends boolean = false>(options: Options<CreateGroupData, ThrowOnError>): RequestResult<CreateGroupResponses, CreateGroupErrors, ThrowOnError> => (options.client ?? client).post<CreateGroupResponses, CreateGroupErrors, ThrowOnError>({
+export const createGroup = <ThrowOnError extends boolean = true>(options: Options<CreateGroupData, ThrowOnError>): RequestResult<CreateGroupResponses, CreateGroupErrors, ThrowOnError> => (options.client ?? client).post<CreateGroupResponses, CreateGroupErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/groups',
     ...options,
@@ -92,7 +92,7 @@ export const createGroup = <ThrowOnError extends boolean = false>(options: Optio
 /**
  * Delete Group
  */
-export const deleteGroup = <ThrowOnError extends boolean = false>(options: Options<DeleteGroupData, ThrowOnError>): RequestResult<DeleteGroupResponses, DeleteGroupErrors, ThrowOnError> => (options.client ?? client).delete<DeleteGroupResponses, DeleteGroupErrors, ThrowOnError>({
+export const deleteGroup = <ThrowOnError extends boolean = true>(options: Options<DeleteGroupData, ThrowOnError>): RequestResult<DeleteGroupResponses, DeleteGroupErrors, ThrowOnError> => (options.client ?? client).delete<DeleteGroupResponses, DeleteGroupErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/groups/{group_id}',
     ...options
@@ -101,7 +101,7 @@ export const deleteGroup = <ThrowOnError extends boolean = false>(options: Optio
 /**
  * Get Group
  */
-export const getGroup = <ThrowOnError extends boolean = false>(options: Options<GetGroupData, ThrowOnError>): RequestResult<GetGroupResponses, GetGroupErrors, ThrowOnError> => (options.client ?? client).get<GetGroupResponses, GetGroupErrors, ThrowOnError>({
+export const getGroup = <ThrowOnError extends boolean = true>(options: Options<GetGroupData, ThrowOnError>): RequestResult<GetGroupResponses, GetGroupErrors, ThrowOnError> => (options.client ?? client).get<GetGroupResponses, GetGroupErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/groups/{group_id}',
     ...options
@@ -110,7 +110,7 @@ export const getGroup = <ThrowOnError extends boolean = false>(options: Options<
 /**
  * Update Group
  */
-export const updateGroup = <ThrowOnError extends boolean = false>(options: Options<UpdateGroupData, ThrowOnError>): RequestResult<UpdateGroupResponses, UpdateGroupErrors, ThrowOnError> => (options.client ?? client).put<UpdateGroupResponses, UpdateGroupErrors, ThrowOnError>({
+export const updateGroup = <ThrowOnError extends boolean = true>(options: Options<UpdateGroupData, ThrowOnError>): RequestResult<UpdateGroupResponses, UpdateGroupErrors, ThrowOnError> => (options.client ?? client).put<UpdateGroupResponses, UpdateGroupErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/groups/{group_id}',
     ...options,
@@ -125,7 +125,7 @@ export const updateGroup = <ThrowOnError extends boolean = false>(options: Optio
  *
  * Get users associated with a group
  */
-export const getGroupUsers = <ThrowOnError extends boolean = false>(options: Options<GetGroupUsersData, ThrowOnError>): RequestResult<GetGroupUsersResponses, GetGroupUsersErrors, ThrowOnError> => (options.client ?? client).get<GetGroupUsersResponses, GetGroupUsersErrors, ThrowOnError>({
+export const getGroupUsers = <ThrowOnError extends boolean = true>(options: Options<GetGroupUsersData, ThrowOnError>): RequestResult<GetGroupUsersResponses, GetGroupUsersErrors, ThrowOnError> => (options.client ?? client).get<GetGroupUsersResponses, GetGroupUsersErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/groups/{group_id}/users',
     ...options
@@ -136,7 +136,7 @@ export const getGroupUsers = <ThrowOnError extends boolean = false>(options: Opt
  *
  * Add user to a group
  */
-export const addUserToGroup = <ThrowOnError extends boolean = false>(options: Options<AddUserToGroupData, ThrowOnError>): RequestResult<AddUserToGroupResponses, AddUserToGroupErrors, ThrowOnError> => (options.client ?? client).post<AddUserToGroupResponses, AddUserToGroupErrors, ThrowOnError>({
+export const addUserToGroup = <ThrowOnError extends boolean = true>(options: Options<AddUserToGroupData, ThrowOnError>): RequestResult<AddUserToGroupResponses, AddUserToGroupErrors, ThrowOnError> => (options.client ?? client).post<AddUserToGroupResponses, AddUserToGroupErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/groups/{group_id}/users',
     ...options,
@@ -151,7 +151,7 @@ export const addUserToGroup = <ThrowOnError extends boolean = false>(options: Op
  *
  * Remove user from a group
  */
-export const removeUserFromGroup = <ThrowOnError extends boolean = false>(options: Options<RemoveUserFromGroupData, ThrowOnError>): RequestResult<RemoveUserFromGroupResponses, RemoveUserFromGroupErrors, ThrowOnError> => (options.client ?? client).delete<RemoveUserFromGroupResponses, RemoveUserFromGroupErrors, ThrowOnError>({
+export const removeUserFromGroup = <ThrowOnError extends boolean = true>(options: Options<RemoveUserFromGroupData, ThrowOnError>): RequestResult<RemoveUserFromGroupResponses, RemoveUserFromGroupErrors, ThrowOnError> => (options.client ?? client).delete<RemoveUserFromGroupResponses, RemoveUserFromGroupErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/groups/{group_id}/users/{user_id}',
     ...options
@@ -162,7 +162,7 @@ export const removeUserFromGroup = <ThrowOnError extends boolean = false>(option
  *
  * Patch a user's membership in a group (managed_by).
  */
-export const patchUserInGroup = <ThrowOnError extends boolean = false>(options: Options<PatchUserInGroupData, ThrowOnError>): RequestResult<PatchUserInGroupResponses, PatchUserInGroupErrors, ThrowOnError> => (options.client ?? client).patch<PatchUserInGroupResponses, PatchUserInGroupErrors, ThrowOnError>({
+export const patchUserInGroup = <ThrowOnError extends boolean = true>(options: Options<PatchUserInGroupData, ThrowOnError>): RequestResult<PatchUserInGroupResponses, PatchUserInGroupErrors, ThrowOnError> => (options.client ?? client).patch<PatchUserInGroupResponses, PatchUserInGroupErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/groups/{group_id}/users/{user_id}',
     ...options,
@@ -175,7 +175,7 @@ export const patchUserInGroup = <ThrowOnError extends boolean = false>(options: 
 /**
  * Manifest Sync Project Users
  */
-export const manifestSyncProjectUsers = <ThrowOnError extends boolean = false>(options: Options<ManifestSyncProjectUsersData, ThrowOnError>): RequestResult<ManifestSyncProjectUsersResponses, ManifestSyncProjectUsersErrors, ThrowOnError> => (options.client ?? client).put<ManifestSyncProjectUsersResponses, ManifestSyncProjectUsersErrors, ThrowOnError>({
+export const manifestSyncProjectUsers = <ThrowOnError extends boolean = true>(options: Options<ManifestSyncProjectUsersData, ThrowOnError>): RequestResult<ManifestSyncProjectUsersResponses, ManifestSyncProjectUsersErrors, ThrowOnError> => (options.client ?? client).put<ManifestSyncProjectUsersResponses, ManifestSyncProjectUsersErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/managed/manifest/projects/{project_id}/users',
     ...options,
@@ -188,7 +188,7 @@ export const manifestSyncProjectUsers = <ThrowOnError extends boolean = false>(o
 /**
  * Manifest Sync Group Users
  */
-export const manifestSyncGroupUsers = <ThrowOnError extends boolean = false>(options: Options<ManifestSyncGroupUsersData, ThrowOnError>): RequestResult<ManifestSyncGroupUsersResponses, ManifestSyncGroupUsersErrors, ThrowOnError> => (options.client ?? client).put<ManifestSyncGroupUsersResponses, ManifestSyncGroupUsersErrors, ThrowOnError>({
+export const manifestSyncGroupUsers = <ThrowOnError extends boolean = true>(options: Options<ManifestSyncGroupUsersData, ThrowOnError>): RequestResult<ManifestSyncGroupUsersResponses, ManifestSyncGroupUsersErrors, ThrowOnError> => (options.client ?? client).put<ManifestSyncGroupUsersResponses, ManifestSyncGroupUsersErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/managed/manifest/groups/{group_id}/users',
     ...options,
@@ -201,7 +201,7 @@ export const manifestSyncGroupUsers = <ThrowOnError extends boolean = false>(opt
 /**
  * Morgridge Active Directory Sync Project Users
  */
-export const morgridgeActiveDirectorySyncProjectUsers = <ThrowOnError extends boolean = false>(options: Options<MorgridgeActiveDirectorySyncProjectUsersData, ThrowOnError>): RequestResult<MorgridgeActiveDirectorySyncProjectUsersResponses, MorgridgeActiveDirectorySyncProjectUsersErrors, ThrowOnError> => (options.client ?? client).put<MorgridgeActiveDirectorySyncProjectUsersResponses, MorgridgeActiveDirectorySyncProjectUsersErrors, ThrowOnError>({
+export const morgridgeActiveDirectorySyncProjectUsers = <ThrowOnError extends boolean = true>(options: Options<MorgridgeActiveDirectorySyncProjectUsersData, ThrowOnError>): RequestResult<MorgridgeActiveDirectorySyncProjectUsersResponses, MorgridgeActiveDirectorySyncProjectUsersErrors, ThrowOnError> => (options.client ?? client).put<MorgridgeActiveDirectorySyncProjectUsersResponses, MorgridgeActiveDirectorySyncProjectUsersErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/managed/morgridge-ad/projects/{project_id}/users',
     ...options,
@@ -214,7 +214,7 @@ export const morgridgeActiveDirectorySyncProjectUsers = <ThrowOnError extends bo
 /**
  * Morgridge Active Directory Sync Group Users
  */
-export const morgridgeActiveDirectorySyncGroupUsers = <ThrowOnError extends boolean = false>(options: Options<MorgridgeActiveDirectorySyncGroupUsersData, ThrowOnError>): RequestResult<MorgridgeActiveDirectorySyncGroupUsersResponses, MorgridgeActiveDirectorySyncGroupUsersErrors, ThrowOnError> => (options.client ?? client).put<MorgridgeActiveDirectorySyncGroupUsersResponses, MorgridgeActiveDirectorySyncGroupUsersErrors, ThrowOnError>({
+export const morgridgeActiveDirectorySyncGroupUsers = <ThrowOnError extends boolean = true>(options: Options<MorgridgeActiveDirectorySyncGroupUsersData, ThrowOnError>): RequestResult<MorgridgeActiveDirectorySyncGroupUsersResponses, MorgridgeActiveDirectorySyncGroupUsersErrors, ThrowOnError> => (options.client ?? client).put<MorgridgeActiveDirectorySyncGroupUsersResponses, MorgridgeActiveDirectorySyncGroupUsersErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/managed/morgridge-ad/groups/{group_id}/users',
     ...options,
@@ -227,7 +227,7 @@ export const morgridgeActiveDirectorySyncGroupUsers = <ThrowOnError extends bool
 /**
  * Get Pi Projects
  */
-export const getPiProjects = <ThrowOnError extends boolean = false>(options?: Options<GetPiProjectsData, ThrowOnError>): RequestResult<GetPiProjectsResponses, GetPiProjectsErrors, ThrowOnError> => (options?.client ?? client).get<GetPiProjectsResponses, GetPiProjectsErrors, ThrowOnError>({
+export const getPiProjects = <ThrowOnError extends boolean = true>(options?: Options<GetPiProjectsData, ThrowOnError>): RequestResult<GetPiProjectsResponses, GetPiProjectsErrors, ThrowOnError> => (options?.client ?? client).get<GetPiProjectsResponses, GetPiProjectsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/pi-projects',
     ...options
@@ -236,7 +236,7 @@ export const getPiProjects = <ThrowOnError extends boolean = false>(options?: Op
 /**
  * Get Projects
  */
-export const getProjects = <ThrowOnError extends boolean = false>(options?: Options<GetProjectsData, ThrowOnError>): RequestResult<GetProjectsResponses, GetProjectsErrors, ThrowOnError> => (options?.client ?? client).get<GetProjectsResponses, GetProjectsErrors, ThrowOnError>({
+export const getProjects = <ThrowOnError extends boolean = true>(options?: Options<GetProjectsData, ThrowOnError>): RequestResult<GetProjectsResponses, GetProjectsErrors, ThrowOnError> => (options?.client ?? client).get<GetProjectsResponses, GetProjectsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects',
     ...options
@@ -245,7 +245,7 @@ export const getProjects = <ThrowOnError extends boolean = false>(options?: Opti
 /**
  * Create Project
  */
-export const createProject = <ThrowOnError extends boolean = false>(options: Options<CreateProjectData, ThrowOnError>): RequestResult<CreateProjectResponses, CreateProjectErrors, ThrowOnError> => (options.client ?? client).post<CreateProjectResponses, CreateProjectErrors, ThrowOnError>({
+export const createProject = <ThrowOnError extends boolean = true>(options: Options<CreateProjectData, ThrowOnError>): RequestResult<CreateProjectResponses, CreateProjectErrors, ThrowOnError> => (options.client ?? client).post<CreateProjectResponses, CreateProjectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects',
     ...options,
@@ -260,7 +260,7 @@ export const createProject = <ThrowOnError extends boolean = false>(options: Opt
  *
  * Delete a project by ID
  */
-export const deleteProject = <ThrowOnError extends boolean = false>(options: Options<DeleteProjectData, ThrowOnError>): RequestResult<DeleteProjectResponses, DeleteProjectErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProjectResponses, DeleteProjectErrors, ThrowOnError>({
+export const deleteProject = <ThrowOnError extends boolean = true>(options: Options<DeleteProjectData, ThrowOnError>): RequestResult<DeleteProjectResponses, DeleteProjectErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProjectResponses, DeleteProjectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/{project_id}',
     ...options
@@ -269,7 +269,7 @@ export const deleteProject = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * Get Project
  */
-export const getProject = <ThrowOnError extends boolean = false>(options: Options<GetProjectData, ThrowOnError>): RequestResult<GetProjectResponses, GetProjectErrors, ThrowOnError> => (options.client ?? client).get<GetProjectResponses, GetProjectErrors, ThrowOnError>({
+export const getProject = <ThrowOnError extends boolean = true>(options: Options<GetProjectData, ThrowOnError>): RequestResult<GetProjectResponses, GetProjectErrors, ThrowOnError> => (options.client ?? client).get<GetProjectResponses, GetProjectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/{project_id}',
     ...options
@@ -278,7 +278,7 @@ export const getProject = <ThrowOnError extends boolean = false>(options: Option
 /**
  * Update Project
  */
-export const updateProject = <ThrowOnError extends boolean = false>(options: Options<UpdateProjectData, ThrowOnError>): RequestResult<UpdateProjectResponses, UpdateProjectErrors, ThrowOnError> => (options.client ?? client).put<UpdateProjectResponses, UpdateProjectErrors, ThrowOnError>({
+export const updateProject = <ThrowOnError extends boolean = true>(options: Options<UpdateProjectData, ThrowOnError>): RequestResult<UpdateProjectResponses, UpdateProjectErrors, ThrowOnError> => (options.client ?? client).put<UpdateProjectResponses, UpdateProjectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/{project_id}',
     ...options,
@@ -293,7 +293,7 @@ export const updateProject = <ThrowOnError extends boolean = false>(options: Opt
  *
  * Get users associated with a project
  */
-export const getProjectUsers = <ThrowOnError extends boolean = false>(options: Options<GetProjectUsersData, ThrowOnError>): RequestResult<GetProjectUsersResponses, GetProjectUsersErrors, ThrowOnError> => (options.client ?? client).get<GetProjectUsersResponses, GetProjectUsersErrors, ThrowOnError>({
+export const getProjectUsers = <ThrowOnError extends boolean = true>(options: Options<GetProjectUsersData, ThrowOnError>): RequestResult<GetProjectUsersResponses, GetProjectUsersErrors, ThrowOnError> => (options.client ?? client).get<GetProjectUsersResponses, GetProjectUsersErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/{project_id}/users',
     ...options
@@ -304,7 +304,7 @@ export const getProjectUsers = <ThrowOnError extends boolean = false>(options: O
  *
  * Add user to a project
  */
-export const addUserToProject = <ThrowOnError extends boolean = false>(options: Options<AddUserToProjectData, ThrowOnError>): RequestResult<AddUserToProjectResponses, AddUserToProjectErrors, ThrowOnError> => (options.client ?? client).post<AddUserToProjectResponses, AddUserToProjectErrors, ThrowOnError>({
+export const addUserToProject = <ThrowOnError extends boolean = true>(options: Options<AddUserToProjectData, ThrowOnError>): RequestResult<AddUserToProjectResponses, AddUserToProjectErrors, ThrowOnError> => (options.client ?? client).post<AddUserToProjectResponses, AddUserToProjectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/{project_id}/users',
     ...options,
@@ -319,7 +319,7 @@ export const addUserToProject = <ThrowOnError extends boolean = false>(options: 
  *
  * Remove user from a project
  */
-export const removeUserFromProject = <ThrowOnError extends boolean = false>(options: Options<RemoveUserFromProjectData, ThrowOnError>): RequestResult<RemoveUserFromProjectResponses, RemoveUserFromProjectErrors, ThrowOnError> => (options.client ?? client).delete<RemoveUserFromProjectResponses, RemoveUserFromProjectErrors, ThrowOnError>({
+export const removeUserFromProject = <ThrowOnError extends boolean = true>(options: Options<RemoveUserFromProjectData, ThrowOnError>): RequestResult<RemoveUserFromProjectResponses, RemoveUserFromProjectErrors, ThrowOnError> => (options.client ?? client).delete<RemoveUserFromProjectResponses, RemoveUserFromProjectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/{project_id}/users/{user_id}',
     ...options
@@ -330,7 +330,7 @@ export const removeUserFromProject = <ThrowOnError extends boolean = false>(opti
  *
  * Patch a user's membership in a project (role, is_primary, managed_by).
  */
-export const patchUserInProject = <ThrowOnError extends boolean = false>(options: Options<PatchUserInProjectData, ThrowOnError>): RequestResult<PatchUserInProjectResponses, PatchUserInProjectErrors, ThrowOnError> => (options.client ?? client).patch<PatchUserInProjectResponses, PatchUserInProjectErrors, ThrowOnError>({
+export const patchUserInProject = <ThrowOnError extends boolean = true>(options: Options<PatchUserInProjectData, ThrowOnError>): RequestResult<PatchUserInProjectResponses, PatchUserInProjectErrors, ThrowOnError> => (options.client ?? client).patch<PatchUserInProjectResponses, PatchUserInProjectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/{project_id}/users/{user_id}',
     ...options,
@@ -345,7 +345,7 @@ export const patchUserInProject = <ThrowOnError extends boolean = false>(options
  *
  * Get notes associated with a project
  */
-export const getProjectNotes = <ThrowOnError extends boolean = false>(options: Options<GetProjectNotesData, ThrowOnError>): RequestResult<GetProjectNotesResponses, GetProjectNotesErrors, ThrowOnError> => (options.client ?? client).get<GetProjectNotesResponses, GetProjectNotesErrors, ThrowOnError>({
+export const getProjectNotes = <ThrowOnError extends boolean = true>(options: Options<GetProjectNotesData, ThrowOnError>): RequestResult<GetProjectNotesResponses, GetProjectNotesErrors, ThrowOnError> => (options.client ?? client).get<GetProjectNotesResponses, GetProjectNotesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/{project_id}/notes',
     ...options
@@ -356,7 +356,7 @@ export const getProjectNotes = <ThrowOnError extends boolean = false>(options: O
  *
  * Add a note to a project
  */
-export const addNoteToProject = <ThrowOnError extends boolean = false>(options: Options<AddNoteToProjectData, ThrowOnError>): RequestResult<AddNoteToProjectResponses, AddNoteToProjectErrors, ThrowOnError> => (options.client ?? client).post<AddNoteToProjectResponses, AddNoteToProjectErrors, ThrowOnError>({
+export const addNoteToProject = <ThrowOnError extends boolean = true>(options: Options<AddNoteToProjectData, ThrowOnError>): RequestResult<AddNoteToProjectResponses, AddNoteToProjectErrors, ThrowOnError> => (options.client ?? client).post<AddNoteToProjectResponses, AddNoteToProjectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/{project_id}/notes',
     ...options,
@@ -371,7 +371,7 @@ export const addNoteToProject = <ThrowOnError extends boolean = false>(options: 
  *
  * Delete a note from a project
  */
-export const deleteNoteFromProject = <ThrowOnError extends boolean = false>(options: Options<DeleteNoteFromProjectData, ThrowOnError>): RequestResult<DeleteNoteFromProjectResponses, DeleteNoteFromProjectErrors, ThrowOnError> => (options.client ?? client).delete<DeleteNoteFromProjectResponses, DeleteNoteFromProjectErrors, ThrowOnError>({
+export const deleteNoteFromProject = <ThrowOnError extends boolean = true>(options: Options<DeleteNoteFromProjectData, ThrowOnError>): RequestResult<DeleteNoteFromProjectResponses, DeleteNoteFromProjectErrors, ThrowOnError> => (options.client ?? client).delete<DeleteNoteFromProjectResponses, DeleteNoteFromProjectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/{project_id}/notes/{note_id}',
     ...options
@@ -382,7 +382,7 @@ export const deleteNoteFromProject = <ThrowOnError extends boolean = false>(opti
  *
  * Get a specific note associated with a project
  */
-export const getProjectNote = <ThrowOnError extends boolean = false>(options: Options<GetProjectNoteData, ThrowOnError>): RequestResult<GetProjectNoteResponses, GetProjectNoteErrors, ThrowOnError> => (options.client ?? client).get<GetProjectNoteResponses, GetProjectNoteErrors, ThrowOnError>({
+export const getProjectNote = <ThrowOnError extends boolean = true>(options: Options<GetProjectNoteData, ThrowOnError>): RequestResult<GetProjectNoteResponses, GetProjectNoteErrors, ThrowOnError> => (options.client ?? client).get<GetProjectNoteResponses, GetProjectNoteErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/{project_id}/notes/{note_id}',
     ...options
@@ -393,7 +393,7 @@ export const getProjectNote = <ThrowOnError extends boolean = false>(options: Op
  *
  * Update a note in a project
  */
-export const updateNoteInProject = <ThrowOnError extends boolean = false>(options: Options<UpdateNoteInProjectData, ThrowOnError>): RequestResult<UpdateNoteInProjectResponses, UpdateNoteInProjectErrors, ThrowOnError> => (options.client ?? client).put<UpdateNoteInProjectResponses, UpdateNoteInProjectErrors, ThrowOnError>({
+export const updateNoteInProject = <ThrowOnError extends boolean = true>(options: Options<UpdateNoteInProjectData, ThrowOnError>): RequestResult<UpdateNoteInProjectResponses, UpdateNoteInProjectErrors, ThrowOnError> => (options.client ?? client).put<UpdateNoteInProjectResponses, UpdateNoteInProjectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/{project_id}/notes/{note_id}',
     ...options,
@@ -411,7 +411,7 @@ export const updateNoteInProject = <ThrowOnError extends boolean = false>(option
  * Stores the original path ("next") in the state cookie so that the
  * callback can redirect back to it after successful authentication.
  */
-export const loginUser = <ThrowOnError extends boolean = false>(options?: Options<LoginUserData, ThrowOnError>): RequestResult<LoginUserResponses, LoginUserErrors, ThrowOnError> => (options?.client ?? client).get<LoginUserResponses, LoginUserErrors, ThrowOnError>({ url: '/login', ...options });
+export const loginUser = <ThrowOnError extends boolean = true>(options?: Options<LoginUserData, ThrowOnError>): RequestResult<LoginUserResponses, LoginUserErrors, ThrowOnError> => (options?.client ?? client).get<LoginUserResponses, LoginUserErrors, ThrowOnError>({ url: '/login', ...options });
 
 /**
  * Oidc Callback
@@ -421,24 +421,24 @@ export const loginUser = <ThrowOnError extends boolean = false>(options?: Option
  * After successful authentication, redirect the user back to the original
  * page they came from (if available in the state cookie).
  */
-export const oidcCallback = <ThrowOnError extends boolean = false>(options?: Options<OidcCallbackData, ThrowOnError>): RequestResult<OidcCallbackResponses, OidcCallbackErrors, ThrowOnError> => (options?.client ?? client).get<OidcCallbackResponses, OidcCallbackErrors, ThrowOnError>({ url: '/auth/oidc/callback', ...options });
+export const oidcCallback = <ThrowOnError extends boolean = true>(options?: Options<OidcCallbackData, ThrowOnError>): RequestResult<OidcCallbackResponses, OidcCallbackErrors, ThrowOnError> => (options?.client ?? client).get<OidcCallbackResponses, OidcCallbackErrors, ThrowOnError>({ url: '/auth/oidc/callback', ...options });
 
 /**
  * Logout User
  */
-export const logoutUser = <ThrowOnError extends boolean = false>(options?: Options<LogoutUserData, ThrowOnError>): RequestResult<LogoutUserResponses, LogoutUserErrors, ThrowOnError> => (options?.client ?? client).post<LogoutUserResponses, LogoutUserErrors, ThrowOnError>({ url: '/logout', ...options });
+export const logoutUser = <ThrowOnError extends boolean = true>(options?: Options<LogoutUserData, ThrowOnError>): RequestResult<LogoutUserResponses, LogoutUserErrors, ThrowOnError> => (options?.client ?? client).post<LogoutUserResponses, LogoutUserErrors, ThrowOnError>({ url: '/logout', ...options });
 
 /**
  * Get Current User
  *
  * Get the current user
  */
-export const getCurrentUser = <ThrowOnError extends boolean = false>(options?: Options<GetCurrentUserData, ThrowOnError>): RequestResult<GetCurrentUserResponses, GetCurrentUserErrors, ThrowOnError> => (options?.client ?? client).get<GetCurrentUserResponses, GetCurrentUserErrors, ThrowOnError>({ url: '/me', ...options });
+export const getCurrentUser = <ThrowOnError extends boolean = true>(options?: Options<GetCurrentUserData, ThrowOnError>): RequestResult<GetCurrentUserResponses, GetCurrentUserErrors, ThrowOnError> => (options?.client ?? client).get<GetCurrentUserResponses, GetCurrentUserErrors, ThrowOnError>({ url: '/me', ...options });
 
 /**
  * Get Submit Nodes
  */
-export const getSubmitNodes = <ThrowOnError extends boolean = false>(options?: Options<GetSubmitNodesData, ThrowOnError>): RequestResult<GetSubmitNodesResponses, GetSubmitNodesErrors, ThrowOnError> => (options?.client ?? client).get<GetSubmitNodesResponses, GetSubmitNodesErrors, ThrowOnError>({
+export const getSubmitNodes = <ThrowOnError extends boolean = true>(options?: Options<GetSubmitNodesData, ThrowOnError>): RequestResult<GetSubmitNodesResponses, GetSubmitNodesErrors, ThrowOnError> => (options?.client ?? client).get<GetSubmitNodesResponses, GetSubmitNodesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/submit_nodes',
     ...options
@@ -447,7 +447,7 @@ export const getSubmitNodes = <ThrowOnError extends boolean = false>(options?: O
 /**
  * Create Submit Node
  */
-export const createSubmitNode = <ThrowOnError extends boolean = false>(options: Options<CreateSubmitNodeData, ThrowOnError>): RequestResult<CreateSubmitNodeResponses, CreateSubmitNodeErrors, ThrowOnError> => (options.client ?? client).post<CreateSubmitNodeResponses, CreateSubmitNodeErrors, ThrowOnError>({
+export const createSubmitNode = <ThrowOnError extends boolean = true>(options: Options<CreateSubmitNodeData, ThrowOnError>): RequestResult<CreateSubmitNodeResponses, CreateSubmitNodeErrors, ThrowOnError> => (options.client ?? client).post<CreateSubmitNodeResponses, CreateSubmitNodeErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/submit_nodes',
     ...options,
@@ -460,7 +460,7 @@ export const createSubmitNode = <ThrowOnError extends boolean = false>(options: 
 /**
  * Delete Submit Node
  */
-export const deleteSubmitNode = <ThrowOnError extends boolean = false>(options: Options<DeleteSubmitNodeData, ThrowOnError>): RequestResult<DeleteSubmitNodeResponses, DeleteSubmitNodeErrors, ThrowOnError> => (options.client ?? client).delete<DeleteSubmitNodeResponses, DeleteSubmitNodeErrors, ThrowOnError>({
+export const deleteSubmitNode = <ThrowOnError extends boolean = true>(options: Options<DeleteSubmitNodeData, ThrowOnError>): RequestResult<DeleteSubmitNodeResponses, DeleteSubmitNodeErrors, ThrowOnError> => (options.client ?? client).delete<DeleteSubmitNodeResponses, DeleteSubmitNodeErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/submit_nodes/{submit_node_id}',
     ...options
@@ -469,7 +469,7 @@ export const deleteSubmitNode = <ThrowOnError extends boolean = false>(options: 
 /**
  * Update Submit Node
  */
-export const updateSubmitNode = <ThrowOnError extends boolean = false>(options: Options<UpdateSubmitNodeData, ThrowOnError>): RequestResult<UpdateSubmitNodeResponses, UpdateSubmitNodeErrors, ThrowOnError> => (options.client ?? client).put<UpdateSubmitNodeResponses, UpdateSubmitNodeErrors, ThrowOnError>({
+export const updateSubmitNode = <ThrowOnError extends boolean = true>(options: Options<UpdateSubmitNodeData, ThrowOnError>): RequestResult<UpdateSubmitNodeResponses, UpdateSubmitNodeErrors, ThrowOnError> => (options.client ?? client).put<UpdateSubmitNodeResponses, UpdateSubmitNodeErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/submit_nodes/{submit_node_id}',
     ...options,
@@ -482,7 +482,7 @@ export const updateSubmitNode = <ThrowOnError extends boolean = false>(options: 
 /**
  * Get Users
  */
-export const getUsers = <ThrowOnError extends boolean = false>(options?: Options<GetUsersData, ThrowOnError>): RequestResult<GetUsersResponses, GetUsersErrors, ThrowOnError> => (options?.client ?? client).get<GetUsersResponses, GetUsersErrors, ThrowOnError>({
+export const getUsers = <ThrowOnError extends boolean = true>(options?: Options<GetUsersData, ThrowOnError>): RequestResult<GetUsersResponses, GetUsersErrors, ThrowOnError> => (options?.client ?? client).get<GetUsersResponses, GetUsersErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/users',
     ...options
@@ -491,7 +491,7 @@ export const getUsers = <ThrowOnError extends boolean = false>(options?: Options
 /**
  * Create User
  */
-export const createUser = <ThrowOnError extends boolean = false>(options: Options<CreateUserData, ThrowOnError>): RequestResult<CreateUserResponses, CreateUserErrors, ThrowOnError> => (options.client ?? client).post<CreateUserResponses, CreateUserErrors, ThrowOnError>({
+export const createUser = <ThrowOnError extends boolean = true>(options: Options<CreateUserData, ThrowOnError>): RequestResult<CreateUserResponses, CreateUserErrors, ThrowOnError> => (options.client ?? client).post<CreateUserResponses, CreateUserErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/users',
     ...options,
@@ -504,7 +504,7 @@ export const createUser = <ThrowOnError extends boolean = false>(options: Option
 /**
  * Delete User
  */
-export const deleteUser = <ThrowOnError extends boolean = false>(options: Options<DeleteUserData, ThrowOnError>): RequestResult<DeleteUserResponses, DeleteUserErrors, ThrowOnError> => (options.client ?? client).delete<DeleteUserResponses, DeleteUserErrors, ThrowOnError>({
+export const deleteUser = <ThrowOnError extends boolean = true>(options: Options<DeleteUserData, ThrowOnError>): RequestResult<DeleteUserResponses, DeleteUserErrors, ThrowOnError> => (options.client ?? client).delete<DeleteUserResponses, DeleteUserErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/users/{user_id}',
     ...options
@@ -513,7 +513,7 @@ export const deleteUser = <ThrowOnError extends boolean = false>(options: Option
 /**
  * Get User
  */
-export const getUser = <ThrowOnError extends boolean = false>(options: Options<GetUserData, ThrowOnError>): RequestResult<GetUserResponses, GetUserErrors, ThrowOnError> => (options.client ?? client).get<GetUserResponses, GetUserErrors, ThrowOnError>({
+export const getUser = <ThrowOnError extends boolean = true>(options: Options<GetUserData, ThrowOnError>): RequestResult<GetUserResponses, GetUserErrors, ThrowOnError> => (options.client ?? client).get<GetUserResponses, GetUserErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/users/{user_id}',
     ...options
@@ -524,7 +524,7 @@ export const getUser = <ThrowOnError extends boolean = false>(options: Options<G
  *
  * Update a user
  */
-export const updateUser = <ThrowOnError extends boolean = false>(options: Options<UpdateUserData, ThrowOnError>): RequestResult<UpdateUserResponses, UpdateUserErrors, ThrowOnError> => (options.client ?? client).patch<UpdateUserResponses, UpdateUserErrors, ThrowOnError>({
+export const updateUser = <ThrowOnError extends boolean = true>(options: Options<UpdateUserData, ThrowOnError>): RequestResult<UpdateUserResponses, UpdateUserErrors, ThrowOnError> => (options.client ?? client).patch<UpdateUserResponses, UpdateUserErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/users/{user_id}',
     ...options,
@@ -539,7 +539,7 @@ export const updateUser = <ThrowOnError extends boolean = false>(options: Option
  *
  * Get projects associated with a user
  */
-export const getUserProjects = <ThrowOnError extends boolean = false>(options: Options<GetUserProjectsData, ThrowOnError>): RequestResult<GetUserProjectsResponses, GetUserProjectsErrors, ThrowOnError> => (options.client ?? client).get<GetUserProjectsResponses, GetUserProjectsErrors, ThrowOnError>({
+export const getUserProjects = <ThrowOnError extends boolean = true>(options: Options<GetUserProjectsData, ThrowOnError>): RequestResult<GetUserProjectsResponses, GetUserProjectsErrors, ThrowOnError> => (options.client ?? client).get<GetUserProjectsResponses, GetUserProjectsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/users/{user_id}/projects',
     ...options
@@ -550,7 +550,7 @@ export const getUserProjects = <ThrowOnError extends boolean = false>(options: O
  *
  * Get submit nodes associated with a user
  */
-export const getUserSubmitNodes = <ThrowOnError extends boolean = false>(options: Options<GetUserSubmitNodesData, ThrowOnError>): RequestResult<GetUserSubmitNodesResponses, GetUserSubmitNodesErrors, ThrowOnError> => (options.client ?? client).get<GetUserSubmitNodesResponses, GetUserSubmitNodesErrors, ThrowOnError>({
+export const getUserSubmitNodes = <ThrowOnError extends boolean = true>(options: Options<GetUserSubmitNodesData, ThrowOnError>): RequestResult<GetUserSubmitNodesResponses, GetUserSubmitNodesErrors, ThrowOnError> => (options.client ?? client).get<GetUserSubmitNodesResponses, GetUserSubmitNodesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/users/{user_id}/submit_nodes',
     ...options
@@ -561,7 +561,7 @@ export const getUserSubmitNodes = <ThrowOnError extends boolean = false>(options
  *
  * Get groups associated with a user
  */
-export const getUserGroups = <ThrowOnError extends boolean = false>(options: Options<GetUserGroupsData, ThrowOnError>): RequestResult<GetUserGroupsResponses, GetUserGroupsErrors, ThrowOnError> => (options.client ?? client).get<GetUserGroupsResponses, GetUserGroupsErrors, ThrowOnError>({
+export const getUserGroups = <ThrowOnError extends boolean = true>(options: Options<GetUserGroupsData, ThrowOnError>): RequestResult<GetUserGroupsResponses, GetUserGroupsErrors, ThrowOnError> => (options.client ?? client).get<GetUserGroupsResponses, GetUserGroupsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/users/{user_id}/groups',
     ...options
@@ -572,7 +572,7 @@ export const getUserGroups = <ThrowOnError extends boolean = false>(options: Opt
  *
  * Patch a user's membership in a project (role, is_primary, managed_by).
  */
-export const patchUserProject = <ThrowOnError extends boolean = false>(options: Options<PatchUserProjectData, ThrowOnError>): RequestResult<PatchUserProjectResponses, PatchUserProjectErrors, ThrowOnError> => (options.client ?? client).patch<PatchUserProjectResponses, PatchUserProjectErrors, ThrowOnError>({
+export const patchUserProject = <ThrowOnError extends boolean = true>(options: Options<PatchUserProjectData, ThrowOnError>): RequestResult<PatchUserProjectResponses, PatchUserProjectErrors, ThrowOnError> => (options.client ?? client).patch<PatchUserProjectResponses, PatchUserProjectErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/users/{user_id}/projects/{project_id}',
     ...options,
@@ -587,7 +587,7 @@ export const patchUserProject = <ThrowOnError extends boolean = false>(options: 
  *
  * Patch a user's membership in a group (managed_by).
  */
-export const patchUserGroup = <ThrowOnError extends boolean = false>(options: Options<PatchUserGroupData, ThrowOnError>): RequestResult<PatchUserGroupResponses, PatchUserGroupErrors, ThrowOnError> => (options.client ?? client).patch<PatchUserGroupResponses, PatchUserGroupErrors, ThrowOnError>({
+export const patchUserGroup = <ThrowOnError extends boolean = true>(options: Options<PatchUserGroupData, ThrowOnError>): RequestResult<PatchUserGroupResponses, PatchUserGroupErrors, ThrowOnError> => (options.client ?? client).patch<PatchUserGroupResponses, PatchUserGroupErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/users/{user_id}/groups/{group_id}',
     ...options,
@@ -600,7 +600,7 @@ export const patchUserGroup = <ThrowOnError extends boolean = false>(options: Op
 /**
  * Get Tokens
  */
-export const getTokens = <ThrowOnError extends boolean = false>(options?: Options<GetTokensData, ThrowOnError>): RequestResult<GetTokensResponses, GetTokensErrors, ThrowOnError> => (options?.client ?? client).get<GetTokensResponses, GetTokensErrors, ThrowOnError>({
+export const getTokens = <ThrowOnError extends boolean = true>(options?: Options<GetTokensData, ThrowOnError>): RequestResult<GetTokensResponses, GetTokensErrors, ThrowOnError> => (options?.client ?? client).get<GetTokensResponses, GetTokensErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/tokens',
     ...options
@@ -609,7 +609,7 @@ export const getTokens = <ThrowOnError extends boolean = false>(options?: Option
 /**
  * Create Token
  */
-export const createToken = <ThrowOnError extends boolean = false>(options: Options<CreateTokenData, ThrowOnError>): RequestResult<CreateTokenResponses, CreateTokenErrors, ThrowOnError> => (options.client ?? client).post<CreateTokenResponses, CreateTokenErrors, ThrowOnError>({
+export const createToken = <ThrowOnError extends boolean = true>(options: Options<CreateTokenData, ThrowOnError>): RequestResult<CreateTokenResponses, CreateTokenErrors, ThrowOnError> => (options.client ?? client).post<CreateTokenResponses, CreateTokenErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/tokens',
     ...options,
@@ -622,7 +622,7 @@ export const createToken = <ThrowOnError extends boolean = false>(options: Optio
 /**
  * Delete Token
  */
-export const deleteToken = <ThrowOnError extends boolean = false>(options: Options<DeleteTokenData, ThrowOnError>): RequestResult<DeleteTokenResponses, DeleteTokenErrors, ThrowOnError> => (options.client ?? client).delete<DeleteTokenResponses, DeleteTokenErrors, ThrowOnError>({
+export const deleteToken = <ThrowOnError extends boolean = true>(options: Options<DeleteTokenData, ThrowOnError>): RequestResult<DeleteTokenResponses, DeleteTokenErrors, ThrowOnError> => (options.client ?? client).delete<DeleteTokenResponses, DeleteTokenErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/tokens/{token_id}',
     ...options
@@ -631,7 +631,7 @@ export const deleteToken = <ThrowOnError extends boolean = false>(options: Optio
 /**
  * Get Token
  */
-export const getToken = <ThrowOnError extends boolean = false>(options: Options<GetTokenData, ThrowOnError>): RequestResult<GetTokenResponses, GetTokenErrors, ThrowOnError> => (options.client ?? client).get<GetTokenResponses, GetTokenErrors, ThrowOnError>({
+export const getToken = <ThrowOnError extends boolean = true>(options: Options<GetTokenData, ThrowOnError>): RequestResult<GetTokenResponses, GetTokenErrors, ThrowOnError> => (options.client ?? client).get<GetTokenResponses, GetTokenErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/tokens/{token_id}',
     ...options
@@ -640,7 +640,7 @@ export const getToken = <ThrowOnError extends boolean = false>(options: Options<
 /**
  * Get Token Permissions
  */
-export const getTokenPermissions = <ThrowOnError extends boolean = false>(options: Options<GetTokenPermissionsData, ThrowOnError>): RequestResult<GetTokenPermissionsResponses, GetTokenPermissionsErrors, ThrowOnError> => (options.client ?? client).get<GetTokenPermissionsResponses, GetTokenPermissionsErrors, ThrowOnError>({
+export const getTokenPermissions = <ThrowOnError extends boolean = true>(options: Options<GetTokenPermissionsData, ThrowOnError>): RequestResult<GetTokenPermissionsResponses, GetTokenPermissionsErrors, ThrowOnError> => (options.client ?? client).get<GetTokenPermissionsResponses, GetTokenPermissionsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/tokens/{token_id}/permissions',
     ...options
@@ -649,7 +649,7 @@ export const getTokenPermissions = <ThrowOnError extends boolean = false>(option
 /**
  * Create Token Permission
  */
-export const createTokenPermission = <ThrowOnError extends boolean = false>(options: Options<CreateTokenPermissionData, ThrowOnError>): RequestResult<CreateTokenPermissionResponses, CreateTokenPermissionErrors, ThrowOnError> => (options.client ?? client).post<CreateTokenPermissionResponses, CreateTokenPermissionErrors, ThrowOnError>({
+export const createTokenPermission = <ThrowOnError extends boolean = true>(options: Options<CreateTokenPermissionData, ThrowOnError>): RequestResult<CreateTokenPermissionResponses, CreateTokenPermissionErrors, ThrowOnError> => (options.client ?? client).post<CreateTokenPermissionResponses, CreateTokenPermissionErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/tokens/{token_id}/permissions',
     ...options,
@@ -662,7 +662,7 @@ export const createTokenPermission = <ThrowOnError extends boolean = false>(opti
 /**
  * Delete Token Permission
  */
-export const deleteTokenPermission = <ThrowOnError extends boolean = false>(options: Options<DeleteTokenPermissionData, ThrowOnError>): RequestResult<DeleteTokenPermissionResponses, DeleteTokenPermissionErrors, ThrowOnError> => (options.client ?? client).delete<DeleteTokenPermissionResponses, DeleteTokenPermissionErrors, ThrowOnError>({
+export const deleteTokenPermission = <ThrowOnError extends boolean = true>(options: Options<DeleteTokenPermissionData, ThrowOnError>): RequestResult<DeleteTokenPermissionResponses, DeleteTokenPermissionErrors, ThrowOnError> => (options.client ?? client).delete<DeleteTokenPermissionResponses, DeleteTokenPermissionErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/tokens/{token_id}/permissions/{permission_id}',
     ...options
@@ -673,7 +673,7 @@ export const deleteTokenPermission = <ThrowOnError extends boolean = false>(opti
  *
  * List the NSF fields of science reference table (read-only lookup).
  */
-export const getFieldsOfScience = <ThrowOnError extends boolean = false>(options?: Options<GetFieldsOfScienceData, ThrowOnError>): RequestResult<GetFieldsOfScienceResponses, GetFieldsOfScienceErrors, ThrowOnError> => (options?.client ?? client).get<GetFieldsOfScienceResponses, GetFieldsOfScienceErrors, ThrowOnError>({
+export const getFieldsOfScience = <ThrowOnError extends boolean = true>(options?: Options<GetFieldsOfScienceData, ThrowOnError>): RequestResult<GetFieldsOfScienceResponses, GetFieldsOfScienceErrors, ThrowOnError> => (options?.client ?? client).get<GetFieldsOfScienceResponses, GetFieldsOfScienceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/fields_of_science',
     ...options
@@ -684,7 +684,7 @@ export const getFieldsOfScience = <ThrowOnError extends boolean = false>(options
  *
  * List the college/department reference table (read-only lookup).
  */
-export const getCollegeAndDepartments = <ThrowOnError extends boolean = false>(options?: Options<GetCollegeAndDepartmentsData, ThrowOnError>): RequestResult<GetCollegeAndDepartmentsResponses, GetCollegeAndDepartmentsErrors, ThrowOnError> => (options?.client ?? client).get<GetCollegeAndDepartmentsResponses, GetCollegeAndDepartmentsErrors, ThrowOnError>({
+export const getCollegeAndDepartments = <ThrowOnError extends boolean = true>(options?: Options<GetCollegeAndDepartmentsData, ThrowOnError>): RequestResult<GetCollegeAndDepartmentsResponses, GetCollegeAndDepartmentsErrors, ThrowOnError> => (options?.client ?? client).get<GetCollegeAndDepartmentsResponses, GetCollegeAndDepartmentsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/college_and_departments',
     ...options

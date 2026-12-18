@@ -3,7 +3,7 @@
 import { AuthGuard } from "@/src/components/AuthGuard";
 import { createToken, type TokenGetFull, type TokenPost } from "@/src/api";
 import { TokenForm } from "@/src/components/Forms/TokenForm/TokenForm";
-import { ApiError, apiErrorFromBody } from "@/src/utils/formErrors";
+import { ApiError, apiError } from "@/src/utils/formErrors";
 import { Alert, AlertTitle, Box, Breadcrumbs, Link, Typography } from "@mui/material";
 import { useState } from "react";
 
@@ -16,16 +16,11 @@ function View() {
     setError(null);
     setIsSubmitting(true);
     try {
-      const { data: tokenData, error, response } = await createToken({ body: payload });
-      if (error !== undefined || tokenData === undefined) {
-        setError(apiErrorFromBody(error, response, "Failed to create token"));
-        return;
-      }
+      const { data: tokenData } = await createToken({ body: payload });
 
       setTokenValue(tokenData);
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "Failed to create token";
-      setError(message);
+      setError(apiError(e, "Failed to create token"));
     } finally {
       setIsSubmitting(false);
     }

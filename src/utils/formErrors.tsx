@@ -78,43 +78,36 @@ export async function handleApiError(response: Response, defaultMessage: string)
  * Like handleApiError, but always returns one line of text, for alerts and thrown errors.
  */
 export async function apiErrorMessage(response: Response, defaultMessage: string): Promise<string> {
-  return apiErrorText(await handleApiError(response, defaultMessage), response, defaultMessage);
+  return apiErrorText(await handleApiError(response, defaultMessage), defaultMessage, response);
 }
 
 /**
- * The error from a call to the generated client in src/api, which has already parsed the response body,
- * in the shape the forms show: the API's { detail }, or a fallback when the body has none.
- * response is undefined when the request never got one, e.g. a network failure.
+ * An error thrown by the generated client in src/api, in the shape the forms show: the API's { detail }, the
+ * message of an Error (e.g. a network failure), or defaultMessage.
  */
-export function apiErrorFromBody(
-  body: unknown,
-  response: Response | undefined,
-  defaultMessage: string,
-): ApiError | string {
-  if (body && typeof body === "object" && "detail" in body) {
-    const { detail } = body;
+export function apiError(error: unknown, defaultMessage: string): ApiError | string {
+  if (error && typeof error === "object" && "detail" in error) {
+    const { detail } = error;
     if (typeof detail === "string" || Array.isArray(detail)) return { detail };
   }
-  return response ? `${defaultMessage}: ${response.statusText}` : defaultMessage;
+  if (error instanceof Error && error.message) return error.message;
+  return defaultMessage;
 }
 
-/** What a call to the generated client in src/api resolves to (it doesn't throw by default). */
-type ApiResult<T> =
-  | { data: T; error: undefined; response?: Response }
-  | { data: undefined; error: unknown; response?: Response };
-
 /**
- * The data from a call to the generated client in src/api, or an Error with the API's message, for SWR
- * fetchers and other callers that handle failures by catching.
+ * The data from a call to the generated client in src/api, rethrowing a failure as an Error with the API's
+ * message, for SWR fetchers and error boundaries, which show error.message.
  */
-export async function apiData<T>(request: Promise<ApiResult<T>>, defaultMessage: string): Promise<NonNullable<T>> {
-  const { data, error, response } = await request;
-  if (error === undefined && data !== undefined && data !== null) return data;
-  throw new Error(apiErrorText(apiErrorFromBody(error, response, defaultMessage), response, defaultMessage));
+export async function apiData<T>(request: Promise<{ data: T }>, defaultMessage: string): Promise<T> {
+  try {
+    return (await request).data;
+  } catch (error) {
+    throw new Error(apiErrorText(apiError(error, defaultMessage), defaultMessage));
+  }
 }
 
 /** One line of text for an API error, for alerts and thrown errors. */
-export function apiErrorText(error: ApiError | string, response: Response | undefined, defaultMessage: string): string {
+export function apiErrorText(error: ApiError | string, defaultMessage: string, response?: Response): string {
   if (typeof error === "string") return error;
   // The body parsed as JSON but may be anything, e.g. null or a bare string from a proxy
   if (error && typeof error === "object") {

@@ -4,7 +4,7 @@ import LandingPage from "@/src/app/forms/user-applications/create/_components/La
 import { createUserForm, type UserFormPost } from "@/src/api";
 import { useAuthClient } from "@/src/components/AuthProvider";
 import UserApplicationCreateForm from "@/src/components/Forms/UserApplicationForm/UserApplicationCreateForm";
-import { apiErrorFromBody, apiErrorText } from "@/src/utils/formErrors";
+import { apiError, apiErrorText } from "@/src/utils/formErrors";
 import { Alert, Box, Skeleton } from "@mui/material";
 import { useState } from "react";
 
@@ -20,17 +20,11 @@ function CreateUserFormPage() {
     setIsSubmitting(true);
 
     try {
-      const { error, response } = await createUserForm({ body: payload });
-      if (error !== undefined) {
-        setSubmitError(
-          apiErrorText(apiErrorFromBody(error, response, "Failed to submit form"), response, "Failed to submit form"),
-        );
-        return;
-      }
+      await createUserForm({ body: payload });
 
       setSubmitSuccess(true);
     } catch (error: unknown) {
-      setSubmitError(error instanceof Error ? error.message : "Failed to submit form.");
+      setSubmitError(apiErrorText(apiError(error, "Failed to submit form"), "Failed to submit form"));
     } finally {
       setIsSubmitting(false);
     }

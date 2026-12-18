@@ -3,7 +3,7 @@
 import { AuthGuard } from "@/src/components/AuthGuard";
 import { getUser, updateUser, type UserPostFull, type UserPatchFull } from "@/src/api";
 import { UserForm } from "@/src/components/Forms/UserForm/UserForm";
-import { ApiError, apiData, apiErrorFromBody } from "@/src/utils/formErrors";
+import { ApiError, apiData, apiError } from "@/src/utils/formErrors";
 import { Box, Skeleton, Typography } from "@mui/material";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -29,18 +29,13 @@ function View() {
     setError(null);
     setIsSubmitting(true);
     try {
-      const { error, response } = await updateUser({ path: { user_id: id }, body: payload });
-      if (error !== undefined) {
-        setError(apiErrorFromBody(error, response, "Failed to update user"));
-        return;
-      }
+      await updateUser({ path: { user_id: id }, body: payload });
 
       update();
 
       showAlert("UPDATE_USER_SUCCESS")
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "Failed to update user";
-      setError(message);
+      setError(apiError(e, "Failed to update user"));
     } finally {
       setIsSubmitting(false);
     }

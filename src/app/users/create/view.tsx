@@ -3,7 +3,7 @@
 import { AuthGuard } from "@/src/components/AuthGuard";
 import { createUser, type UserPostFull, type UserPatchFull } from "@/src/api";
 import { UserForm } from "@/src/components/Forms/UserForm/UserForm";
-import { ApiError, apiErrorFromBody } from "@/src/utils/formErrors";
+import { ApiError, apiError } from "@/src/utils/formErrors";
 import { Box, Breadcrumbs, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -19,16 +19,11 @@ function View() {
     try {
       // The form only builds a UserCreate in create mode
       if (!("primary_project_id" in payload)) return;
-      const { data: user, error, response } = await createUser({ body: payload });
-      if (error !== undefined || user === undefined) {
-        setError(apiErrorFromBody(error, response, "Failed to create user"));
-        return;
-      }
+      const { data: user } = await createUser({ body: payload });
 
       router.push(`/users/edit?id=${user.id}`);
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "Failed to create user";
-      setError(message);
+      setError(apiError(e, "Failed to create user"));
     } finally {
       setIsSubmitting(false);
     }

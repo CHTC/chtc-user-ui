@@ -4,7 +4,7 @@ import { AuthGuard } from "@/src/components/AuthGuard";
 import { getGroup, type GroupPatch, updateGroup } from "@/src/api";
 import { GroupForm } from "@/src/components/Forms/GroupForm/GroupForm";
 import GroupUserTable from "@/src/components/GroupUserTable/GroupUserTable";
-import { ApiError, apiData, apiErrorFromBody } from "@/src/utils/formErrors";
+import { ApiError, apiData, apiError } from "@/src/utils/formErrors";
 import usePageTitle from "@/src/utils/usePageTitle";
 import { Box, Breadcrumbs, Skeleton, Typography } from "@mui/material";
 import { useSearchParams } from "next/navigation";
@@ -26,18 +26,13 @@ function View() {
     setError(null);
     setIsSubmitting(true);
     try {
-      const { error, response } = await updateGroup({ path: { group_id: id }, body: payload });
-      if (error !== undefined) {
-        setError(apiErrorFromBody(error, response, "Failed to update group"));
-        return;
-      }
+      await updateGroup({ path: { group_id: id }, body: payload });
 
       update();
 
       showAlert("UPDATE_GROUP_SUCCESS")
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "Failed to update group";
-      setError(message);
+      setError(apiError(e, "Failed to update group"));
     } finally {
       setIsSubmitting(false);
     }

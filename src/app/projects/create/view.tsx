@@ -3,7 +3,7 @@
 import { AuthGuard } from "@/src/components/AuthGuard";
 import { createProject, type ProjectPost } from "@/src/api";
 import { ProjectForm } from "@/src/components/Forms/ProjectForm/ProjectForm";
-import { ApiError, apiErrorFromBody } from "@/src/utils/formErrors";
+import { ApiError, apiError } from "@/src/utils/formErrors";
 import { Box, Breadcrumbs, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -17,16 +17,11 @@ function View() {
     setError(null);
     setIsSubmitting(true);
     try {
-      const { data: project, error, response } = await createProject({ body: payload });
-      if (error !== undefined || project === undefined) {
-        setError(apiErrorFromBody(error, response, "Failed to create project"));
-        return;
-      }
+      const { data: project } = await createProject({ body: payload });
 
       router.push(`/projects/edit?id=${project.id}`);
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "Failed to create project";
-      setError(message);
+      setError(apiError(e, "Failed to create project"));
     } finally {
       setIsSubmitting(false);
     }

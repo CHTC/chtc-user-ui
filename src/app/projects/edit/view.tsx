@@ -5,7 +5,7 @@ import { type ProjectPatch, updateProject } from "@/src/api";
 import {ProjectForm} from "@/src/components/Forms/ProjectForm/ProjectForm";
 import ProjectNoteTable from "@/src/components/ProjectNoteTable/ProjectNoteTable";
 import ProjectUserTable from "@/src/components/ProjectUserTable/ProjectUserTable";
-import { ApiError, apiErrorFromBody } from "@/src/utils/formErrors";
+import { ApiError, apiError } from "@/src/utils/formErrors";
 import usePageTitle from "@/src/utils/usePageTitle";
 import { useProject } from "@/src/utils/useProject";
 import {Add} from "@mui/icons-material";
@@ -27,18 +27,13 @@ function View() {
     setError(null);
     setIsSubmitting(true);
     try {
-      const { error, response } = await updateProject({ path: { project_id: id }, body: payload });
-      if (error !== undefined) {
-        setError(apiErrorFromBody(error, response, "Failed to update project"));
-        return;
-      }
+      await updateProject({ path: { project_id: id }, body: payload });
 
       update();
 
       showAlert("UPDATE_PROJECT_SUCCESS")
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "Failed to update project";
-      setError(message);
+      setError(apiError(e, "Failed to update project"));
     } finally {
       setIsSubmitting(false);
     }

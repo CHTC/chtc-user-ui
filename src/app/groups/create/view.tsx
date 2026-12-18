@@ -3,7 +3,7 @@
 import { AuthGuard } from "@/src/components/AuthGuard";
 import { createGroup, type GroupPost } from "@/src/api";
 import { GroupForm } from "@/src/components/Forms/GroupForm/GroupForm";
-import { ApiError, apiErrorFromBody } from "@/src/utils/formErrors";
+import { ApiError, apiError } from "@/src/utils/formErrors";
 import { Box, Breadcrumbs, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -17,16 +17,11 @@ function View() {
     setError(null);
     setIsSubmitting(true);
     try {
-      const { data: group, error, response } = await createGroup({ body: payload });
-      if (error !== undefined || group === undefined) {
-        setError(apiErrorFromBody(error, response, "Failed to create group"));
-        return;
-      }
+      const { data: group } = await createGroup({ body: payload });
 
       router.push(`/groups/edit?id=${group.id}`);
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "Failed to create group";
-      setError(message);
+      setError(apiError(e, "Failed to create group"));
     } finally {
       setIsSubmitting(false);
     }
