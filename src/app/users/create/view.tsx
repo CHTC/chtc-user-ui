@@ -1,10 +1,9 @@
 "use client";
 
 import { AuthGuard } from "@/src/components/AuthGuard";
-import { apiFetch } from "@/src/components/AuthProvider";
+import { createUser, type UserPostFull, type UserPatchFull } from "@/src/api";
 import { UserForm } from "@/src/components/Forms/UserForm/UserForm";
-import { ApiError } from "@/src/utils/formErrors";
-import type { UserCreate, UserUpdate } from "@/types";
+import { ApiError, apiError } from "@/src/utils/formErrors";
 import { Box, Breadcrumbs, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -14,32 +13,17 @@ function View() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | ApiError | null>(null);
 
-  const handleSubmit = async (payload: UserCreate | Partial<UserUpdate>) => {
+  const handleSubmit = async (payload: UserPostFull | Partial<UserPatchFull>) => {
     setError(null);
     setIsSubmitting(true);
     try {
-      const userResponse = await apiFetch("/users", {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
+      // The form only builds a UserCreate in create mode
+      if (!("primary_project_id" in payload)) return;
+      const { data: user } = await createUser({ body: payload });
 
-      if (!userResponse.ok) {
-        // Try to parse structured error response
-        try {
-          const errorData = await userResponse.json();
-          setError(errorData as ApiError);
-        } catch {
-          // Fallback to status text if JSON parsing fails
-          setError(`Failed to create user: ${userResponse.statusText}`);
-        }
-        return;
-      }
-
-      const user = await userResponse.json();
       router.push(`/users/edit?id=${user.id}`);
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "Failed to create user";
-      setError(message);
+      setError(apiError(e, "Failed to create user"));
     } finally {
       setIsSubmitting(false);
     }

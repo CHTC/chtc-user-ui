@@ -1,9 +1,10 @@
 "use client";
 
 import LandingPage from "@/src/app/forms/user-applications/create/_components/LandingPage";
-import { apiFetch, useAuthClient } from "@/src/components/AuthProvider";
+import { createUserForm, type UserFormPost } from "@/src/api";
+import { useAuthClient } from "@/src/components/AuthProvider";
 import UserApplicationCreateForm from "@/src/components/Forms/UserApplicationForm/UserApplicationCreateForm";
-import { UserFormPost } from "@/types";
+import { apiError, apiErrorText } from "@/src/utils/formErrors";
 import { Alert, Box, Skeleton } from "@mui/material";
 import { useState } from "react";
 
@@ -19,28 +20,11 @@ function CreateUserFormPage() {
     setIsSubmitting(true);
 
     try {
-      const response = await apiFetch("/forms/user-applications", {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        let message = `Failed to submit form: ${response.statusText}`;
-        try {
-          const errorData = (await response.json()) as { detail?: string };
-          if (typeof errorData.detail === "string" && errorData.detail.length > 0) {
-            message = errorData.detail;
-          }
-        } catch {
-          // Keep the fallback status text message.
-        }
-        setSubmitError(message);
-        return;
-      }
+      await createUserForm({ body: payload });
 
       setSubmitSuccess(true);
     } catch (error: unknown) {
-      setSubmitError(error instanceof Error ? error.message : "Failed to submit form.");
+      setSubmitError(apiErrorText(apiError(error, "Failed to submit form"), "Failed to submit form"));
     } finally {
       setIsSubmitting(false);
     }

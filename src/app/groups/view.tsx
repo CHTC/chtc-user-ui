@@ -4,14 +4,14 @@ import { AuthGuard } from "@/src/components/AuthGuard";
 import ServerTable, { ServerTableColumns } from "@/src/components/Table/ServerTable";
 import type { SortState } from "@chtc/web-components";
 import { makeIconLinkCell } from "@/src/components/TableCells/TableCells";
-import type { Group } from "@/types";
+import type { GroupGet } from "@/src/api";
 import { Edit } from "@mui/icons-material";
 
-const columns: ServerTableColumns<Group> = {
+const columns: ServerTableColumns<GroupGet> = {
   edit: {
     id: "edit",
     name: "",
-    CellComponent: makeIconLinkCell<Group>({ href: (group) => `/groups/edit?id=${group.id}`, icon: <Edit />, ariaLabel: "Edit group" }),
+    CellComponent: makeIconLinkCell<GroupGet>({ href: (group) => `/groups/edit?id=${group.id}`, icon: <Edit />, ariaLabel: "Edit group" }),
   },
   name: { id: "name", name: "Group Name", sortable: true },
   // The API sorts point_of_contact by user id, not name, so this column isn't sortable
@@ -30,7 +30,7 @@ const columns: ServerTableColumns<Group> = {
 };
 
 // Newest first
-const defaultSort: SortState<keyof Group & string> = { columnId: "id", direction: "desc" };
+const defaultSort: SortState<keyof GroupGet & string> = { columnId: "id", direction: "desc" };
 
 const searchFields = ["name"];
 

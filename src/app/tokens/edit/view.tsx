@@ -1,10 +1,11 @@
 "use client";
 
 import { AuthGuard } from "@/src/components/AuthGuard";
-import { apiFetch } from "@/src/components/AuthProvider";
+import { createTokenPermission, getToken, getTokenPermissions, type TokenGet, type TokenPermissionGet } from "@/src/api";
+import { apiData, apiError, apiErrorText } from "@/src/utils/formErrors";
+import { useAlert } from "@/src/components/AlertProvider";
 import ActionButton from "@/src/components/ActionButton/ActionButton";
 import { Delete } from "@mui/icons-material";
-import type { TokenGet, TokenPermissionGet } from "@/types";
 import {
   Box,
   Breadcrumbs,
@@ -44,24 +45,20 @@ function View() {
 // Fetcher function for SWR
 const tokenFetcher = async (id: number | null): Promise<TokenGet> => {
   if (!id) return Promise.reject(new Error("No token ID provided"));
-  const response = await apiFetch(`/tokens/${id}`);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch token with id ${id}: ${response.statusText}`);
-  }
-  return response.json();
+  return apiData(getToken({ path: { token_id: id } }), `Failed to fetch token with id ${id}`);
 };
 
 // Fetcher function for SWR
 const tokenPermissionsFetcher = async (id: number | null): Promise<TokenPermissionGet[]> => {
   if (!id) return [];
-  const response = await apiFetch(`/tokens/${id}/permissions`);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch permissions for token with id ${id}: ${response.statusText}`);
-  }
-  return response.json();
+  return apiData(
+    getTokenPermissions({ path: { token_id: id } }),
+    `Failed to fetch permissions for token with id ${id}`,
+  );
 };
 
 const TokenPage = () => {
+  const { showAlert } = useAlert();
 
   const searchParams = useSearchParams();
   const id = Number.parseInt(searchParams.get("id") || "") || null;
@@ -112,7 +109,9 @@ const TokenPage = () => {
             <Typography variant="subtitle1" color="text.secondary">
               Created At
             </Typography>
-            <Typography variant="body1">{new Date(tokenData.created_at).toLocaleString()}</Typography>
+            <Typography variant="body1">
+              {tokenData.created_at ? new Date(tokenData.created_at).toLocaleString() : "Unknown"}
+            </Typography>
           </Box>
           <Box>
             <Typography variant="subtitle1" color="text.secondary">
@@ -134,14 +133,14 @@ const TokenPage = () => {
         <RouteAutocomplete
           label={"Select a route to add permission"}
           onSelect={async (r) => {
-            await apiFetch(`/tokens/${id}/permissions`, {
-              method: "POST",
-              body: JSON.stringify({
-                method: r?.method,
-                route: r?.route,
-              }),
-            });
-            mutatePermissions();
+            // Clearing the selection adds nothing
+            if (!r) return;
+            try {
+              await createTokenPermission({ path: { token_id: id }, body: { method: r.method, route: r.route } });
+              mutatePermissions();
+            } catch (e: unknown) {
+              showAlert("ACTION_ERROR", apiErrorText(apiError(e, "Failed to add permission"), "Failed to add permission"));
+            }
           }}
         />
         <Table>

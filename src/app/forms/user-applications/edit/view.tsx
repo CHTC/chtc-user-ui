@@ -1,12 +1,12 @@
 "use client";
 
 import { AuthGuard } from "@/src/components/AuthGuard";
-import {apiFetch} from "@/src/components/AuthProvider";
+import { updateFormStatus, type UserApplicationViewFull, type UserFormPatch } from "@/src/api";
+import { apiFetch } from "@/src/components/AuthProvider";
 import UserApplicationEditForm from "@/src/components/Forms/UserApplicationForm/UserApplicationEditForm";
-import type { ApiError } from "@/src/components/Forms/UserForm/UserForm";
+import { ApiError, apiError } from "@/src/utils/formErrors";
 import usePageTitle from "@/src/utils/usePageTitle";
 import { useRevalidateUserAndGroups } from "@/src/utils/userCache";
-import type { UserForm, UserFormPatch } from "@/types";
 import { Box, Skeleton, Typography } from "@mui/material";
 import {useRouter, useSearchParams} from "next/navigation";
 import { Suspense, useState } from "react";
@@ -21,7 +21,7 @@ const userApplicationFetcher = async (id: number | null) => {
     throw new Error(`Failed to fetch user application with id ${id}: ${response.statusText}`);
   }
 
-  const data = (await response.json()) as UserForm[];
+  const data = (await response.json()) as UserApplicationViewFull[];
   return data[0] ?? null;
 };
 
@@ -79,20 +79,7 @@ function UserApplicationFormSuspense({ id }: { id: number }) {
     setError(null);
     setIsSubmitting(true);
     try {
-      const response = await apiFetch(`/forms/user-applications/${id}`, {
-        method: "PATCH",
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        try {
-          const errorData = await response.json();
-          setError(errorData as ApiError);
-        } catch {
-          setError(`Failed to update user application: ${response.statusText}`);
-        }
-        return;
-      }
+      await updateFormStatus({ path: { form_id: id }, body: payload });
 
       await mutate();
       if (payload.status === "APPROVED") {
@@ -104,7 +91,7 @@ function UserApplicationFormSuspense({ id }: { id: number }) {
       }
 
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to update user application");
+      setError(apiError(e, "Failed to update user application"));
     } finally {
       setIsSubmitting(false);
     }

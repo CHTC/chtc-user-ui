@@ -3,7 +3,7 @@ import ServerTable, { ServerTableColumns, useServerTableRefresh } from "@/src/co
 import type { SortState } from "@chtc/web-components";
 import { makeLinkedTextCell, makeManagedByCell } from "@/src/components/TableCells/TableCells";
 import { useRevalidateUserAndGroups, userGroupsKey } from "@/src/utils/userCache";
-import { UserGroupView } from "@/types";
+import type { UserGroupView } from "@/src/api";
 import { useMemo } from "react";
 
 interface UserGroupTableProps {

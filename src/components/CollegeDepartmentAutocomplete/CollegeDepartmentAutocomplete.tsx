@@ -1,9 +1,9 @@
 import { GenericAutocomplete } from "@/src/components/GenericAutocomplete/GenericAutocomplete";
-import type { CollegeAndDepartment } from "@/types";
+import type { CollegeAndDepartmentGet } from "@/src/api";
 
 interface CollegeDepartmentAutocompleteProps {
-  value?: Partial<CollegeAndDepartment>;
-  onSelect: (collegeAndDepartment: CollegeAndDepartment | null) => void;
+  value?: Partial<CollegeAndDepartmentGet>;
+  onSelect: (collegeAndDepartment: CollegeAndDepartmentGet | null) => void;
   defaultFilter?: Record<string, string>;
   required?: boolean;
   disabled?: boolean;
@@ -17,7 +17,7 @@ const CollegeDepartmentAutocomplete = ({
   disabled,
 }: CollegeDepartmentAutocompleteProps) => {
   return (
-    <GenericAutocomplete<CollegeAndDepartment>
+    <GenericAutocomplete<CollegeAndDepartmentGet>
       endpoint="/college_and_departments"
       label="College / Department"
       value={value}

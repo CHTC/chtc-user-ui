@@ -1,10 +1,10 @@
 import { GenericAutocomplete } from "@/src/components/GenericAutocomplete/GenericAutocomplete";
-import type { FieldsOfScience } from "@/types";
+import type { FieldsOfScienceGet } from "@/src/api";
 import { Link } from "@mui/material";
 
 interface FieldOfScienceAutocompleteProps {
-  value?: Partial<FieldsOfScience>;
-  onSelect: (fieldOfScience: FieldsOfScience | null) => void;
+  value?: Partial<FieldsOfScienceGet>;
+  onSelect: (fieldOfScience: FieldsOfScienceGet | null) => void;
   defaultFilter?: Record<string, string>;
   required?: boolean;
   disabled?: boolean;
@@ -18,7 +18,7 @@ const FieldOfScienceAutocomplete = ({
   disabled,
 }: FieldOfScienceAutocompleteProps) => {
   return (
-    <GenericAutocomplete<FieldsOfScience>
+    <GenericAutocomplete<FieldsOfScienceGet>
       endpoint="/fields_of_science"
       label="Field of Science"
       value={value}

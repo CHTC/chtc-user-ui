@@ -4,14 +4,14 @@ import { AuthGuard } from "@/src/components/AuthGuard";
 import ServerTable, { ServerTableColumns } from "@/src/components/Table/ServerTable";
 import type { SortState } from "@chtc/web-components";
 import { DateCell, EmailCell, makeIconLinkCell, TruncatedTextCell } from "@/src/components/TableCells/TableCells";
-import type { User } from "@/types";
+import type { UserGetFull } from "@/src/api";
 import { Edit } from "@mui/icons-material";
 
-const columns: ServerTableColumns<User> = {
+const columns: ServerTableColumns<UserGetFull> = {
   edit: {
     id: "edit",
     name: "",
-    CellComponent: makeIconLinkCell<User>({ href: (user) => `/users/edit?id=${user.id}`, icon: <Edit />, ariaLabel: "Edit user" }),
+    CellComponent: makeIconLinkCell<UserGetFull>({ href: (user) => `/users/edit?id=${user.id}`, icon: <Edit />, ariaLabel: "Edit user" }),
   },
   name: { id: "name", name: "Name", sortable: true },
   email1: { id: "email1", name: "Email", sortable: true, CellComponent: EmailCell },
@@ -32,7 +32,7 @@ const columns: ServerTableColumns<User> = {
 };
 
 // Newest first
-const defaultSort: SortState<keyof User & string> = { columnId: "id", direction: "desc" };
+const defaultSort: SortState<keyof UserGetFull & string> = { columnId: "id", direction: "desc" };
 
 const searchFields = ["name", "netid"];
 

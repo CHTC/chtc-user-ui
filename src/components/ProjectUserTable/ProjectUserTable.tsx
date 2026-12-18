@@ -1,4 +1,5 @@
-import { apiFetch } from "@/src/components/AuthProvider";
+import { apiError, apiErrorText } from "@/src/utils/formErrors";
+import { addUserToProject, getUserProjects, type JoinedProjectView, type RoleEnum, type UserGetFull } from "@/src/api";
 import makeDeleteCell from "@/src/components/Table/DeleteCell/makeDeleteCell";
 import ServerTable, {
   ServerTableColumns,
@@ -8,7 +9,6 @@ import ServerTable, {
 import type { SortState } from "@chtc/web-components";
 import { makeLinkedTextCell, makeManagedByCell } from "@/src/components/TableCells/TableCells";
 import UserAutocomplete from "@/src/components/UserAutocomplete/UserAutocomplete";
-import { JoinedProjectView, RoleEnum, User } from "@/types";
 import { ArrowDropDown, ArrowDropUp } from "@mui/icons-material";
 import {
   Alert,
@@ -95,7 +95,7 @@ const ProjectUserTable = ({ projectId }: ProjectUserTableProps) => {
     [projectId, refresh],
   );
 
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedUser, setSelectedUser] = useState<UserGetFull | null>(null);
   const [role, setRole] = useState<RoleEnum | "">("");
   const [isPrimary, setIsPrimary] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -108,25 +108,19 @@ const ProjectUserTable = ({ projectId }: ProjectUserTableProps) => {
     setIsSubmitting(true);
     setError(null);
     try {
-      const response = await apiFetch(`/projects/${projectId}/users`, {
-        method: "POST",
-        body: JSON.stringify({
-          user_id: userId,
-          role,
-          is_primary: isPrimary,
-        }),
+      await addUserToProject({
+        path: { project_id: projectId },
+        body: { user_id: userId, role: role || null, is_primary: isPrimary },
       });
-      if (!response.ok) {
-        setOldPrimary(null);
-        setError("Failed to add user to project");
-        return;
-      }
       setSelectedUser(null);
       setRole("");
       setIsPrimary(false);
       setOldPrimary(null);
       setShowAddForm(false);
       refresh();
+    } catch (e: unknown) {
+      setOldPrimary(null);
+      setError(apiErrorText(apiError(e, "Failed to add user to project"), "Failed to add user to project"));
     } finally {
       setIsSubmitting(false);
     }
@@ -138,17 +132,16 @@ const ProjectUserTable = ({ projectId }: ProjectUserTableProps) => {
       setIsSubmitting(true);
       setError(null);
       try {
-        const response = await apiFetch(`/users/${selectedUser.id}/projects`);
-        if (!response.ok) {
-          setError("Failed to check the user's current primary project");
-          return;
-        }
-        const projects: JoinedProjectView[] = await response.json();
+        const { data: projects } = await getUserProjects({ path: { user_id: selectedUser.id } });
         const current = projects.find((p) => p.is_primary && p.project_id !== projectId);
         if (current) {
           setOldPrimary(current);
           return;
         }
+      } catch (e: unknown) {
+        const message = "Failed to check the user's current primary project";
+        setError(apiErrorText(apiError(e, message), message));
+        return;
       } finally {
         setIsSubmitting(false);
       }

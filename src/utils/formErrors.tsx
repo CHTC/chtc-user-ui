@@ -78,7 +78,36 @@ export async function handleApiError(response: Response, defaultMessage: string)
  * Like handleApiError, but always returns one line of text, for alerts and thrown errors.
  */
 export async function apiErrorMessage(response: Response, defaultMessage: string): Promise<string> {
-  const error = await handleApiError(response, defaultMessage);
+  return apiErrorText(await handleApiError(response, defaultMessage), defaultMessage, response);
+}
+
+/**
+ * An error thrown by the generated client in src/api, in the shape the forms show: the API's { detail }, the
+ * message of an Error (e.g. a network failure), or defaultMessage.
+ */
+export function apiError(error: unknown, defaultMessage: string): ApiError | string {
+  if (error && typeof error === "object" && "detail" in error) {
+    const { detail } = error;
+    if (typeof detail === "string" || Array.isArray(detail)) return { detail };
+  }
+  if (error instanceof Error && error.message) return error.message;
+  return defaultMessage;
+}
+
+/**
+ * The data from a call to the generated client in src/api, rethrowing a failure as an Error with the API's
+ * message, for SWR fetchers and error boundaries, which show error.message.
+ */
+export async function apiData<T>(request: Promise<{ data: T }>, defaultMessage: string): Promise<T> {
+  try {
+    return (await request).data;
+  } catch (error) {
+    throw new Error(apiErrorText(apiError(error, defaultMessage), defaultMessage));
+  }
+}
+
+/** One line of text for an API error, for alerts and thrown errors. */
+export function apiErrorText(error: ApiError | string, defaultMessage: string, response?: Response): string {
   if (typeof error === "string") return error;
   // The body parsed as JSON but may be anything, e.g. null or a bare string from a proxy
   if (error && typeof error === "object") {
@@ -95,5 +124,5 @@ export async function apiErrorMessage(response: Response, defaultMessage: string
         .join("; ");
     }
   }
-  return `${defaultMessage}: ${response.statusText}`;
+  return response ? `${defaultMessage}: ${response.statusText}` : defaultMessage;
 }

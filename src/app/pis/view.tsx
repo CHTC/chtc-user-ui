@@ -5,7 +5,7 @@ import ServerTable, { ServerTableColumns } from "@/src/components/Table/ServerTa
 import type { SortState } from "@chtc/web-components";
 import { EmailCell, makeIconLinkCell } from "@/src/components/TableCells/TableCells";
 import { formatPhoneNumber } from "@/src/utils/format";
-import type { PiProjectView } from "@/types";
+import type { PiProjectView } from "@/src/api";
 import { Edit } from "@mui/icons-material";
 
 const columns: ServerTableColumns<PiProjectView> = {

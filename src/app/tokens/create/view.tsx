@@ -1,10 +1,9 @@
 "use client";
 
 import { AuthGuard } from "@/src/components/AuthGuard";
-import { apiFetch } from "@/src/components/AuthProvider";
+import { createToken, type TokenGetFull, type TokenPost } from "@/src/api";
 import { TokenForm } from "@/src/components/Forms/TokenForm/TokenForm";
-import { ApiError } from "@/src/utils/formErrors";
-import type { TokenGetFull, TokenPost } from "@/types";
+import { ApiError, apiError } from "@/src/utils/formErrors";
 import { Alert, AlertTitle, Box, Breadcrumbs, Link, Typography } from "@mui/material";
 import { useState } from "react";
 
@@ -17,28 +16,11 @@ function View() {
     setError(null);
     setIsSubmitting(true);
     try {
-      const tokenResponse = await apiFetch("/tokens", {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
+      const { data: tokenData } = await createToken({ body: payload });
 
-      if (!tokenResponse.ok) {
-        // Try to parse structured error response
-        try {
-          const errorData = await tokenResponse.json();
-          setError(errorData as ApiError);
-        } catch {
-          // Fallback to status text if JSON parsing fails
-          setError(`Failed to create token: ${tokenResponse.statusText}`);
-        }
-        return;
-      }
-
-      const tokenData = await tokenResponse.json();
       setTokenValue(tokenData);
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "Failed to create token";
-      setError(message);
+      setError(apiError(e, "Failed to create token"));
     } finally {
       setIsSubmitting(false);
     }

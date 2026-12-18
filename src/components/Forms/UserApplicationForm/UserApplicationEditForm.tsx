@@ -3,8 +3,8 @@
 import type { ApiError } from "@/src/components/Forms/UserForm/UserForm";
 import ProjectAutocomplete from "@/src/components/ProjectAutocomplete/ProjectAutocomplete";
 import SubmitNodeAutocomplete from "@/src/components/SubmitNodeAutocomplete/SubmitNodeAutocomplete";
-import { apiFetch } from "@/src/components/AuthProvider";
-import type { FormStatusEnum, PositionEnum, Project, SubmitNode, User, UserForm, UserFormPatch } from "@/types";
+import { getUser, type FormStatusEnum, type PositionEnum, type ProjectGetFull, type SubmitNodeGet, type UserApplicationViewFull, type UserFormPatch } from "@/src/api";
+import { apiData } from "@/src/utils/formErrors";
 import {
   Alert, AlertTitle,
   Box,
@@ -24,7 +24,7 @@ import { useMemo, useState } from "react";
 import useSWR from "swr";
 
 export interface UserApplicationEditFormProps {
-  initialValues?: UserForm | null;
+  initialValues?: UserApplicationViewFull | null;
   onSubmit: (payload: UserFormPatch) => Promise<void> | void;
   isSubmitting?: boolean;
   error?: string | ApiError | null;
@@ -59,11 +59,7 @@ type Step = "initial" | "existing-check" | "form";
 
 const userFetcher = async (id: number | null) => {
   if (!id) return null;
-  const response = await apiFetch(`/users/${id}`);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch user with id ${id}: ${response.statusText}`);
-  }
-  return response.json();
+  return apiData(getUser({ path: { user_id: id } }), `Failed to fetch user with id ${id}`);
 };
 
 export function UserApplicationEditForm({
@@ -75,17 +71,17 @@ export function UserApplicationEditForm({
   approvedProjectId = null,
 }: UserApplicationEditFormProps) {
   const [step, setStep] = useState<Step>("initial");
-  const [project, setProject] = useState<Project | null>(null);
+  const [project, setProject] = useState<ProjectGetFull | null>(null);
   const [userPosition, setUserPosition] = useState<PositionEnum | "">(initialValues?.position ?? "");
-  const [selectedSubmitNode, setSelectedSubmitNode] = useState<SubmitNode | null>(null);
-  const [submitNodes, setSubmitNodes] = useState<SubmitNode[]>([]);
+  const [selectedSubmitNode, setSelectedSubmitNode] = useState<SubmitNodeGet | null>(null);
+  const [submitNodes, setSubmitNodes] = useState<SubmitNodeGet[]>([]);
   const [email, setEmail] = useState<string>(initialValues?.email ?? "");
   const content = initialValues?.content;
   const piDisplay = initialValues?.pi_name ?? `User ID ${initialValues?.pi_id ?? "-"}`;
   const piEmail = initialValues?.pi_email ?? null;
 
   const applicantId = initialValues?.created_by?.id ?? null;
-  const { data: applicant } = useSWR(applicantId ? [`/users/${applicantId}`] : null, () => userFetcher(applicantId) as Promise<User>);
+  const { data: applicant } = useSWR(applicantId ? [`/users/${applicantId}`] : null, () => userFetcher(applicantId));
 
   const needsEmail = !applicant?.email1;
 
@@ -165,7 +161,10 @@ export function UserApplicationEditForm({
                 value={initialValues?.created_by?.name ?? initialValues?.created_by?.email1 ?? "-"}
               />
               <ReviewField label="NetID" value={initialValues?.created_by?.netid ?? "-"} />
-              <ReviewField label={"Department"} value={content?.department} />
+              <ReviewField
+                label={"Department"}
+                value={typeof content?.department === "string" ? content.department : null}
+              />
               <ReviewField label="PI Name" value={piDisplay} />
               <ReviewField label="PI Email" value={piEmail} />
               <ReviewField

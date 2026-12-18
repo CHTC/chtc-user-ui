@@ -1,9 +1,9 @@
 import { GenericAutocomplete } from "@/src/components/GenericAutocomplete/GenericAutocomplete";
-import type { Project } from "@/types";
+import type { ProjectGetFull } from "@/src/api";
 
 interface ProjectAutocompleteProps {
-  value?: Partial<Project>;
-  onSelect: (project: Project | null) => void;
+  value?: Partial<ProjectGetFull>;
+  onSelect: (project: ProjectGetFull | null) => void;
   defaultFilter?: Record<string, string>;
   required?: boolean;
   disabled?: boolean;
@@ -11,7 +11,7 @@ interface ProjectAutocompleteProps {
 
 const ProjectAutocomplete = ({ value, onSelect, defaultFilter, required, disabled }: ProjectAutocompleteProps) => {
   return (
-    <GenericAutocomplete<Project>
+    <GenericAutocomplete<ProjectGetFull>
       endpoint="/projects"
       label="Select Project"
       value={value}

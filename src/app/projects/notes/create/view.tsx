@@ -1,8 +1,9 @@
 "use client";
 
-import { apiFetch, useAuthClient } from "@/src/components/AuthProvider";
+import { addNoteToProject, type ProjectNotePost } from "@/src/api";
+import { useAuthClient } from "@/src/components/AuthProvider";
 import { NoteForm } from "@/src/components/Forms/NoteForm/NoteForm";
-import type { NoteCreate } from "@/types";
+import { apiError, apiErrorText } from "@/src/utils/formErrors";
 import { Box, Breadcrumbs, Skeleton, Typography } from "@mui/material";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -15,19 +16,14 @@ const CreateNoteSuspense = ({ projectId }: { projectId: number }) => {
 
   const { data: project } = useProject(projectId);
 
-  const handleSubmit = async (payload: NoteCreate) => {
+  const handleSubmit = async (payload: ProjectNotePost) => {
     setError(null);
     setIsSubmitting(true);
     try {
-      const noteResponse = await apiFetch(`/projects/${projectId}/notes`, {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
-      const note = await noteResponse.json();
+      const { data: note } = await addNoteToProject({ path: { project_id: projectId }, body: payload });
       router.push(`/projects/notes/edit?noteId=${note.id}&projectId=${projectId}`);
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "Failed to create note";
-      setError(message);
+      setError(apiErrorText(apiError(e, "Failed to create note"), "Failed to create note"));
     } finally {
       setIsSubmitting(false);
     }

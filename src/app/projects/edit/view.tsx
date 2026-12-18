@@ -1,14 +1,13 @@
 "use client";
 
 import {AuthGuard} from "@/src/components/AuthGuard";
-import {apiFetch} from "@/src/components/AuthProvider";
+import { type ProjectPatch, updateProject } from "@/src/api";
 import {ProjectForm} from "@/src/components/Forms/ProjectForm/ProjectForm";
 import ProjectNoteTable from "@/src/components/ProjectNoteTable/ProjectNoteTable";
 import ProjectUserTable from "@/src/components/ProjectUserTable/ProjectUserTable";
-import {ApiError} from "@/src/utils/formErrors";
+import { ApiError, apiError } from "@/src/utils/formErrors";
 import usePageTitle from "@/src/utils/usePageTitle";
 import { useProject } from "@/src/utils/useProject";
-import type {ProjectCreateUpdate} from "@/types";
 import {Add} from "@mui/icons-material";
 import {Box, Breadcrumbs, Button, Link, Skeleton, Stack, Typography} from "@mui/material";
 import {useSearchParams} from "next/navigation";
@@ -20,7 +19,7 @@ function View() {
 
   const handleSubmit = async (
     id: number,
-    payload: ProjectCreateUpdate,
+    payload: ProjectPatch,
     update: () => void,
     setError: (error: string | ApiError | null) => void,
     setIsSubmitting: (isSubmitting: boolean) => void,
@@ -28,29 +27,13 @@ function View() {
     setError(null);
     setIsSubmitting(true);
     try {
-      const response = await apiFetch(`/projects/${id}`, {
-        method: "PUT",
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        // Try to parse structured error response
-        try {
-          const errorData = await response.json();
-          setError(errorData as ApiError);
-        } catch {
-          // Fallback to status text if JSON parsing fails
-          setError(`Failed to update project: ${response.statusText}`);
-        }
-        return;
-      }
+      await updateProject({ path: { project_id: id }, body: payload });
 
       update();
 
       showAlert("UPDATE_PROJECT_SUCCESS")
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "Failed to update project";
-      setError(message);
+      setError(apiError(e, "Failed to update project"));
     } finally {
       setIsSubmitting(false);
     }
@@ -77,7 +60,7 @@ const ProjectFormSuspense = ({
   id: number | null;
   handleSubmit: (
     id: number,
-    payload: ProjectCreateUpdate,
+    payload: ProjectPatch,
     update: () => void,
     setError: (error: string | ApiError | null) => void,
     setIsSubmitting: (isSubmitting: boolean) => void,
@@ -97,7 +80,7 @@ const ProjectFormSuspense = ({
     <ProjectForm
       mode="edit"
       initialValues={project}
-      onSubmit={(payload: ProjectCreateUpdate) => handleSubmit(id, payload, mutate, setError, setIsSubmitting)}
+      onSubmit={(payload: ProjectPatch) => handleSubmit(id, payload, mutate, setError, setIsSubmitting)}
       error={error}
       isSubmitting={isSubmitting}
     />
@@ -109,7 +92,7 @@ const ProjectPage = ({
 }: {
   handleSubmit: (
     id: number,
-    payload: ProjectCreateUpdate,
+    payload: ProjectPatch,
     update: () => void,
     setError: (error: string | ApiError | null) => void,
     setIsSubmitting: (isSubmitting: boolean) => void,

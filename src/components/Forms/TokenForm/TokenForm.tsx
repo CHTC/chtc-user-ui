@@ -3,7 +3,7 @@
 import FormErrorAlert from "@/src/components/FormErrorAlert/FormErrorAlert";
 import { ApiError } from "@/src/utils/formErrors";
 import { useFormState } from "@/src/utils/useFormState";
-import type { TokenPost } from "@/types";
+import type { TokenPost } from "@/src/api";
 import { Box, Button, Stack, TextField } from "@mui/material";
 import React from "react";
 

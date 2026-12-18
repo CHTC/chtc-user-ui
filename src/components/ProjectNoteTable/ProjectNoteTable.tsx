@@ -2,7 +2,7 @@ import makeDeleteCell from "@/src/components/Table/DeleteCell/makeDeleteCell";
 import ServerTable, { ServerTableColumns, useServerTableRefresh } from "@/src/components/Table/ServerTable";
 import type { SortState } from "@chtc/web-components";
 import { DateCell, makeIconLinkCell, TruncatedTextCell } from "@/src/components/TableCells/TableCells";
-import { Note } from "@/types";
+import type { NoteGetFull } from "@/src/api";
 import { Edit } from "@mui/icons-material";
 import { useMemo } from "react";
 
@@ -10,7 +10,7 @@ interface ProjectNoteTableProps {
   projectId: number;
 }
 
-const defaultSort: SortState<keyof Note & string> = { columnId: "date", direction: "desc" };
+const defaultSort: SortState<keyof NoteGetFull & string> = { columnId: "date", direction: "desc" };
 
 const searchFields = ["note", "ticket"];
 
@@ -21,7 +21,7 @@ const ProjectNoteTable = ({ projectId }: ProjectNoteTableProps) => {
   const refresh = useServerTableRefresh(endpoint);
 
   const columns = useMemo(
-    (): ServerTableColumns<Note> => ({
+    (): ServerTableColumns<NoteGetFull> => ({
       // The API sorts author by user id, not name, so this column isn't sortable
       author: { id: "author", name: "Author", value: (note) => note.author?.name ?? "" },
       ticket: { id: "ticket", name: "Ticket", sortable: true },
@@ -32,7 +32,7 @@ const ProjectNoteTable = ({ projectId }: ProjectNoteTableProps) => {
       edit: {
         id: "edit",
         name: "Edit",
-        CellComponent: makeIconLinkCell<Note>({
+        CellComponent: makeIconLinkCell<NoteGetFull>({
           href: (note) => `/projects/notes/edit/?projectId=${projectId}&noteId=${note.id}`,
           icon: <Edit />,
           ariaLabel: "Edit Note",
@@ -41,7 +41,7 @@ const ProjectNoteTable = ({ projectId }: ProjectNoteTableProps) => {
       delete: {
         id: "delete",
         name: "Delete",
-        CellComponent: makeDeleteCell<Note>({
+        CellComponent: makeDeleteCell<NoteGetFull>({
           mutate: refresh,
           deleteUrl: (note) => `/projects/${projectId}/notes/${note.id}`,
           ariaLabel: "Delete Note",

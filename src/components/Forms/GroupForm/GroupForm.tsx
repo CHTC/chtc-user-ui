@@ -4,7 +4,7 @@ import FormErrorAlert from "@/src/components/FormErrorAlert/FormErrorAlert";
 import UserAutocomplete from "@/src/components/UserAutocomplete/UserAutocomplete";
 import { ApiError } from "@/src/utils/formErrors";
 import { useFormState } from "@/src/utils/useFormState";
-import type { Group, GroupCreateUpdate, User } from "@/types";
+import type { GroupPost, UserGet, GroupGet } from "@/src/api";
 import { Box, Button, Checkbox, FormControlLabel, Stack, TextField } from "@mui/material";
 import React from "react";
 
@@ -12,7 +12,7 @@ export type GroupFormMode = "create" | "edit";
 
 export interface GroupFormValues {
   name: string;
-  point_of_contact: User | null;
+  point_of_contact: UserGet | null;
   unix_gid: string;
   has_groupdir: boolean;
 }
@@ -23,17 +23,17 @@ export interface GroupFormProps {
    * Initial values for the form. Can come from either a GroupCreate payload
    * (e.g. when editing unsaved data) or a GroupUpdate/group API response.
    */
-  initialValues?: Partial<Group>;
+  initialValues?: Partial<GroupGet>;
   /**
    * Called with cleaned form values converted to API payload shape.
    * For create, treat it as GroupCreate; for edit, as GroupUpdate.
    */
-  onSubmit: (payload: GroupCreateUpdate) => Promise<void> | void;
+  onSubmit: (payload: GroupPost) => Promise<void> | void;
   isSubmitting?: boolean;
   error?: string | ApiError | null;
 }
 
-function normalizeInitialValues(initial?: Partial<Group>): GroupFormValues {
+function normalizeInitialValues(initial?: Partial<GroupGet>): GroupFormValues {
   return {
     name: initial?.name ?? "",
     point_of_contact: initial?.point_of_contact ?? null,
@@ -56,7 +56,7 @@ export const GroupForm: React.FC<GroupFormProps> = ({ mode, initialValues, onSub
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const payload: GroupCreateUpdate = {
+    const payload: GroupPost = {
       name: values.name.trim(),
       point_of_contact: values.point_of_contact?.id || null,
       unix_gid: values.unix_gid ? Number(values.unix_gid) : null,

@@ -1,5 +1,5 @@
 import { apiFetch } from "@/src/components/AuthProvider";
-import { EntityManagerEnum } from "@/types";
+import type { EntityManagerEnum } from "@/src/api";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ErrorIcon from "@mui/icons-material/Error";
 import { CircularProgress, FormControl, FormHelperText, InputAdornment, MenuItem, Select, SelectChangeEvent } from "@mui/material";

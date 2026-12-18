@@ -1,12 +1,11 @@
 "use client";
 
 import { AuthGuard } from "@/src/components/AuthGuard";
-import { apiFetch } from "@/src/components/AuthProvider";
+import { getGroup, type GroupPatch, updateGroup } from "@/src/api";
 import { GroupForm } from "@/src/components/Forms/GroupForm/GroupForm";
 import GroupUserTable from "@/src/components/GroupUserTable/GroupUserTable";
-import { ApiError } from "@/src/utils/formErrors";
+import { ApiError, apiData, apiError } from "@/src/utils/formErrors";
 import usePageTitle from "@/src/utils/usePageTitle";
-import type { GroupCreateUpdate } from "@/types";
 import { Box, Breadcrumbs, Skeleton, Typography } from "@mui/material";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -19,7 +18,7 @@ function View() {
 
   const handleSubmit = async (
     id: number,
-    payload: GroupCreateUpdate,
+    payload: GroupPatch,
     update: () => void,
     setError: (error: string | ApiError | null) => void,
     setIsSubmitting: (isSubmitting: boolean) => void,
@@ -27,29 +26,13 @@ function View() {
     setError(null);
     setIsSubmitting(true);
     try {
-      const response = await apiFetch(`/groups/${id}`, {
-        method: "PUT",
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        // Try to parse structured error response
-        try {
-          const errorData = await response.json();
-          setError(errorData as ApiError);
-        } catch {
-          // Fallback to status text if JSON parsing fails
-          setError(`Failed to update group: ${response.statusText}`);
-        }
-        return;
-      }
+      await updateGroup({ path: { group_id: id }, body: payload });
 
       update();
 
       showAlert("UPDATE_GROUP_SUCCESS")
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "Failed to update group";
-      setError(message);
+      setError(apiError(e, "Failed to update group"));
     } finally {
       setIsSubmitting(false);
     }
@@ -72,11 +55,7 @@ function View() {
 // Fetcher function for SWR
 const groupFetcher = async (id: number | null) => {
   if (!id) return null;
-  const response = await apiFetch(`/groups/${id}`);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch group with id ${id}: ${response.statusText}`);
-  }
-  return response.json();
+  return apiData(getGroup({ path: { group_id: id } }), `Failed to fetch group with id ${id}`);
 };
 
 const GroupFormSuspense = ({
@@ -86,7 +65,7 @@ const GroupFormSuspense = ({
   id: number | null;
   handleSubmit: (
     id: number,
-    payload: GroupCreateUpdate,
+    payload: GroupPatch,
     update: () => void,
     setError: (error: string | ApiError | null) => void,
     setIsSubmitting: (isSubmitting: boolean) => void,
@@ -105,8 +84,8 @@ const GroupFormSuspense = ({
   return (
     <GroupForm
       mode="edit"
-      initialValues={group}
-      onSubmit={(payload: GroupCreateUpdate) => handleSubmit(id, payload, mutate, setError, setIsSubmitting)}
+      initialValues={group ?? undefined}
+      onSubmit={(payload: GroupPatch) => handleSubmit(id, payload, mutate, setError, setIsSubmitting)}
       error={error}
       isSubmitting={isSubmitting}
     />
@@ -118,7 +97,7 @@ const GroupPage = ({
 }: {
   handleSubmit: (
     id: number,
-    payload: GroupCreateUpdate,
+    payload: GroupPatch,
     update: () => void,
     setError: (error: string | ApiError | null) => void,
     setIsSubmitting: (isSubmitting: boolean) => void,
