@@ -2,7 +2,8 @@
 
 import { AuthGuard } from "@/src/components/AuthGuard";
 import { createTokenPermission, getToken, getTokenPermissions, type TokenGet, type TokenPermissionGet } from "@/src/api";
-import { apiData } from "@/src/utils/formErrors";
+import { apiData, apiError, apiErrorText } from "@/src/utils/formErrors";
+import { useAlert } from "@/src/components/AlertProvider";
 import ActionButton from "@/src/components/ActionButton/ActionButton";
 import { Delete } from "@mui/icons-material";
 import {
@@ -57,6 +58,7 @@ const tokenPermissionsFetcher = async (id: number | null): Promise<TokenPermissi
 };
 
 const TokenPage = () => {
+  const { showAlert } = useAlert();
 
   const searchParams = useSearchParams();
   const id = Number.parseInt(searchParams.get("id") || "") || null;
@@ -133,8 +135,12 @@ const TokenPage = () => {
           onSelect={async (r) => {
             // Clearing the selection adds nothing
             if (!r) return;
-            await createTokenPermission({ path: { token_id: id }, body: { method: r.method, route: r.route } });
-            mutatePermissions();
+            try {
+              await createTokenPermission({ path: { token_id: id }, body: { method: r.method, route: r.route } });
+              mutatePermissions();
+            } catch (e: unknown) {
+              showAlert("ACTION_ERROR", apiErrorText(apiError(e, "Failed to add permission"), "Failed to add permission"));
+            }
           }}
         />
         <Table>

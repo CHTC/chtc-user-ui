@@ -4,6 +4,8 @@ import ServerTable, { ServerTableColumns, useServerTableRefresh } from "@/src/co
 import type { SortState } from "@chtc/web-components";
 import { makeLinkedTextCell, makeManagedByCell } from "@/src/components/TableCells/TableCells";
 import UserAutocomplete from "@/src/components/UserAutocomplete/UserAutocomplete";
+import { useAlert } from "@/src/components/AlertProvider";
+import { apiError, apiErrorText } from "@/src/utils/formErrors";
 import { Grid, Stack, Typography } from "@mui/material";
 import { useMemo } from "react";
 
@@ -20,6 +22,7 @@ const tiebreakers: SortState[] = [{ columnId: "user_id", direction: "asc" }];
 const GroupUserTable = ({ groupId }: GroupUserTableProps) => {
   const endpoint = `/groups/${groupId}/users`;
   const refresh = useServerTableRefresh(endpoint);
+  const { showAlert } = useAlert();
 
   const columns = useMemo(
     (): ServerTableColumns<GroupUserView> => ({
@@ -76,8 +79,15 @@ const GroupUserTable = ({ groupId }: GroupUserTableProps) => {
           <UserAutocomplete
             onSelect={async (user: UserGetFull | null) => {
               if (!user) return;
-              await addUserToGroup({ path: { group_id: groupId }, body: { user_id: user.id } });
-              refresh();
+              try {
+                await addUserToGroup({ path: { group_id: groupId }, body: { user_id: user.id } });
+                refresh();
+              } catch (e: unknown) {
+                showAlert(
+                  "ACTION_ERROR",
+                  apiErrorText(apiError(e, "Failed to add user to group"), "Failed to add user to group"),
+                );
+              }
             }}
           />
         </Stack>
