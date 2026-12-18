@@ -1,6 +1,6 @@
 import { defineConfig } from "@hey-api/openapi-ts";
 
-// Generates the typed API client in src/api from the running API's OpenAPI spec: `pnpm gen:api`.
+// Generates the typed API client in src/api from the running API's OpenAPI spec: `pnpm generate`.
 // src/api is emptied and rewritten on every run, so nothing hand-written belongs there.
 export default defineConfig({
   input: process.env.OPENAPI_URL ?? "http://localhost:1111/openapi.json",

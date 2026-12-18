@@ -10,7 +10,7 @@
     "lint": "eslint src",
     "format": "prettier --write src",
     "analyze": "next analyze",
-    "gen:api": "openapi-ts"
+    "generate": "openapi-ts"
   },
   "dependencies": {
     "@chtc/web-components": "^2.0.14",
