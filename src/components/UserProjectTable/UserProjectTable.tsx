@@ -4,7 +4,7 @@ import makeDeleteCell from "@/src/components/Table/DeleteCell/makeDeleteCell";
 import ServerTable, { ServerTableColumns, useServerTableRefresh } from "@/src/components/Table/ServerTable";
 import type { CellComponentProps, SortState } from "@chtc/web-components";
 import { DateCell, makeLinkedTextCell, makeManagedByCell } from "@/src/components/TableCells/TableCells";
-import { JoinedProjectView } from "@/types";
+import type { JoinedProjectView } from "@/src/api";
 import { Star, StarBorder } from "@mui/icons-material";
 import { Box, IconButton, TableCell } from "@mui/material";
 import { useMemo } from "react";

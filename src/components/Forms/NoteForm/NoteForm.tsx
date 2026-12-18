@@ -5,8 +5,7 @@ import UserAutocompleteMultiple from "@/src/components/UserAutocompleteMultiple/
 import { ApiError } from "@/src/utils/formErrors";
 import { useFormState } from "@/src/utils/useFormState";
 import { useProject } from "@/src/utils/useProject";
-import type { ProjectNotePost, UserGet } from "@/src/api";
-import type { Note } from "@/types";
+import type { ProjectNotePost, UserGet, NoteGetFull } from "@/src/api";
 import { Box, Button, Stack, TextField } from "@mui/material";
 import React from "react";
 
@@ -24,7 +23,7 @@ export interface NoteFormProps {
   mode: NoteFormMode;
   projectId?: number;
   /** Initial values for the form, from the note being edited. */
-  initialValues?: Partial<Note>;
+  initialValues?: Partial<NoteGetFull>;
   /**
    * Called with cleaned form values converted to API payload shape.
    */
@@ -33,7 +32,7 @@ export interface NoteFormProps {
   error?: string | ApiError | null;
 }
 
-function normalizeInitialValues(initial?: Partial<Note>): NoteFormValues {
+function normalizeInitialValues(initial?: Partial<NoteGetFull>): NoteFormValues {
   return {
     author: initial?.author ?? null,
     date: initial?.date ?? "",

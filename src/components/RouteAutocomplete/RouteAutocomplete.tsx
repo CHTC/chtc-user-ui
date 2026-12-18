@@ -1,6 +1,6 @@
 import { apiFetch } from "@/src/components/AuthProvider";
 import useDebounce from "@/src/utils/useDebounce";
-import type { RouteGet } from "@/types";
+import type { RouteGet } from "@/src/api";
 import { Autocomplete, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
 import useSWR from "swr";

@@ -1,10 +1,9 @@
 "use client";
 
 import { AuthGuard } from "@/src/components/AuthGuard";
-import { createToken } from "@/src/api";
+import { createToken, type TokenGetFull, type TokenPost } from "@/src/api";
 import { TokenForm } from "@/src/components/Forms/TokenForm/TokenForm";
 import { ApiError, apiErrorFromBody } from "@/src/utils/formErrors";
-import type { TokenGetFull, TokenPost } from "@/types";
 import { Alert, AlertTitle, Box, Breadcrumbs, Link, Typography } from "@mui/material";
 import { useState } from "react";
 

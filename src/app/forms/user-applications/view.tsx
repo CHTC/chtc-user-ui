@@ -4,7 +4,7 @@ import { AuthGuard } from "@/src/components/AuthGuard";
 import ServerTable, { ServerTableColumns, ServerTableFilter } from "@/src/components/Table/ServerTable";
 import type { SortState } from "@chtc/web-components";
 import { DateCell, makeIconLinkCell } from "@/src/components/TableCells/TableCells";
-import type { UserForm } from "@/types";
+import type { UserApplicationViewFull } from "@/src/api";
 import { Edit } from "@mui/icons-material";
 import { Box, Link, Typography } from "@mui/material";
 
@@ -16,11 +16,11 @@ function formatPosition(position: string) {
     .join(" ");
 }
 
-const columns: ServerTableColumns<UserForm> = {
+const columns: ServerTableColumns<UserApplicationViewFull> = {
   edit: {
     id: "edit",
     name: "",
-    CellComponent: makeIconLinkCell<UserForm>({
+    CellComponent: makeIconLinkCell<UserApplicationViewFull>({
       href: (application) => `/forms/user-applications/edit?id=${application.id}`,
       icon: <Edit />,
       ariaLabel: "Edit application",
@@ -67,7 +67,7 @@ const filters: ServerTableFilter[] = [
 ];
 
 // Newest first
-const defaultSort: SortState<keyof UserForm & string> = { columnId: "id", direction: "desc" };
+const defaultSort: SortState<keyof UserApplicationViewFull & string> = { columnId: "id", direction: "desc" };
 
 const searchFields = ["created_by_name", "created_by_netid", "created_by_email1", "email"];
 

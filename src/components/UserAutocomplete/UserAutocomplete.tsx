@@ -1,17 +1,17 @@
 import { GenericAutocomplete } from "@/src/components/GenericAutocomplete/GenericAutocomplete";
-import { User } from "@/types";
+import type { UserGetFull } from "@/src/api";
 
 interface UserAutoCompleteProps {
   label?: string;
-  value?: Partial<User>;
-  onSelect: (user: User | null) => void;
+  value?: Partial<UserGetFull>;
+  onSelect: (user: UserGetFull | null) => void;
   defaultFilter?: Record<string, string>;
   disabled?: boolean;
 }
 
 const UserAutocomplete = ({ label, value, onSelect, defaultFilter, disabled = false }: UserAutoCompleteProps) => {
   return (
-    <GenericAutocomplete<User>
+    <GenericAutocomplete<UserGetFull>
       endpoint="/users"
       label={label ?? "Select User"}
       value={value}

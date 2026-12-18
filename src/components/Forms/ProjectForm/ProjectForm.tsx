@@ -6,8 +6,8 @@ import CollegeDepartmentAutocomplete from "@/src/components/CollegeDepartmentAut
 import FieldOfScienceAutocomplete from "@/src/components/FieldOfScienceAutocomplete/FieldOfScienceAutocomplete";
 import { ApiError } from "@/src/utils/formErrors";
 import { useFormState } from "@/src/utils/useFormState";
-import type { ProjectPost, UserGet } from "@/src/api";
-import { CollegeAndDepartment, FieldsOfScience, FormMode, Project } from "@/types";
+import type { ProjectPost, UserGet, CollegeAndDepartmentGet, FieldsOfScienceGet, ProjectGetFull } from "@/src/api";
+import { FormMode } from "@/types";
 import { Box, Button, FormControl, InputLabel, MenuItem, Select, Stack, TextField } from "@mui/material";
 import React from "react";
 
@@ -19,8 +19,8 @@ export interface ProjectFormValues {
   pi: string; // stringified user ID
   staff1: UserGet | null;
   staff2: UserGet | null;
-  college_and_department: CollegeAndDepartment | null;
-  field_of_science: FieldsOfScience | null;
+  college_and_department: CollegeAndDepartmentGet | null;
+  field_of_science: FieldsOfScienceGet | null;
   status: string;
   url: string;
   date: string;
@@ -34,7 +34,7 @@ export interface ProjectFormProps {
    * Initial values for the form. Can come from either a GroupCreate payload
    * (e.g. when editing unsaved data) or a GroupUpdate/group API response.
    */
-  initialValues?: Partial<Project>;
+  initialValues?: Partial<ProjectGetFull>;
   /**
    * Called with cleaned form values converted to API payload shape.
    * For create, treat it as GroupCreate; for edit, as GroupUpdate.
@@ -44,7 +44,7 @@ export interface ProjectFormProps {
   error?: string | ApiError | null;
 }
 
-function normalizeInitialValues(initial?: Partial<Project>): ProjectFormValues {
+function normalizeInitialValues(initial?: Partial<ProjectGetFull>): ProjectFormValues {
   return {
     name: initial?.name ?? "",
     display_name: initial?.display_name ?? "",

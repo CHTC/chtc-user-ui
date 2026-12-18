@@ -3,9 +3,8 @@
 import type { ApiError } from "@/src/components/Forms/UserForm/UserForm";
 import ProjectAutocomplete from "@/src/components/ProjectAutocomplete/ProjectAutocomplete";
 import SubmitNodeAutocomplete from "@/src/components/SubmitNodeAutocomplete/SubmitNodeAutocomplete";
-import { getUser } from "@/src/api";
+import { getUser, type FormStatusEnum, type PositionEnum, type ProjectGetFull, type SubmitNodeGet, type UserApplicationViewFull, type UserFormPatch } from "@/src/api";
 import { apiData } from "@/src/utils/formErrors";
-import type { FormStatusEnum, PositionEnum, Project, SubmitNode, UserForm, UserFormPatch } from "@/types";
 import {
   Alert, AlertTitle,
   Box,
@@ -25,7 +24,7 @@ import { useMemo, useState } from "react";
 import useSWR from "swr";
 
 export interface UserApplicationEditFormProps {
-  initialValues?: UserForm | null;
+  initialValues?: UserApplicationViewFull | null;
   onSubmit: (payload: UserFormPatch) => Promise<void> | void;
   isSubmitting?: boolean;
   error?: string | ApiError | null;
@@ -72,10 +71,10 @@ export function UserApplicationEditForm({
   approvedProjectId = null,
 }: UserApplicationEditFormProps) {
   const [step, setStep] = useState<Step>("initial");
-  const [project, setProject] = useState<Project | null>(null);
+  const [project, setProject] = useState<ProjectGetFull | null>(null);
   const [userPosition, setUserPosition] = useState<PositionEnum | "">(initialValues?.position ?? "");
-  const [selectedSubmitNode, setSelectedSubmitNode] = useState<SubmitNode | null>(null);
-  const [submitNodes, setSubmitNodes] = useState<SubmitNode[]>([]);
+  const [selectedSubmitNode, setSelectedSubmitNode] = useState<SubmitNodeGet | null>(null);
+  const [submitNodes, setSubmitNodes] = useState<SubmitNodeGet[]>([]);
   const [email, setEmail] = useState<string>(initialValues?.email ?? "");
   const content = initialValues?.content;
   const piDisplay = initialValues?.pi_name ?? `User ID ${initialValues?.pi_id ?? "-"}`;

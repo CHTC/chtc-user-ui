@@ -1,7 +1,7 @@
 "use client";
 
 import { AuthGuard } from "@/src/components/AuthGuard";
-import { getUser, updateUser } from "@/src/api";
+import { getUser, updateUser, type UserPostFull, type UserPatchFull } from "@/src/api";
 import { useAuthClient } from "@/src/components/AuthProvider";
 import { UserForm } from "@/src/components/Forms/UserForm/UserForm";
 import { ApiError, apiData, apiErrorFromBody } from "@/src/utils/formErrors";
@@ -14,12 +14,11 @@ import useSWR from "swr";
 import UserGroupTable from "@/src/components/UserGroupTable/UserGroupTable";
 import UserProjectTable from "@/src/components/UserProjectTable/UserProjectTable";
 import { useRevalidateUserAndGroups, userKey } from "@/src/utils/userCache";
-import type { UserCreate, UserUpdate } from "@/types";
 
 function View() {
   const handleSubmit = async (
     id: number,
-    payload: UserCreate | Partial<UserUpdate>,
+    payload: UserPostFull | Partial<UserPatchFull>,
     update: () => void,
     setError: (error: string | ApiError | null) => void,
     setIsSubmitting: (isSubmitting: boolean) => void,
@@ -65,7 +64,7 @@ const UserFormSuspense = ({
   id: number | null;
   handleSubmit: (
     id: number,
-    payload: UserCreate | Partial<UserUpdate>,
+    payload: UserPostFull | Partial<UserPatchFull>,
     update: () => void,
     setError: (error: string | ApiError | null) => void,
     setIsSubmitting: (isSubmitting: boolean) => void,
@@ -88,8 +87,8 @@ const UserFormSuspense = ({
     <Box>
       <UserForm
         mode="edit"
-        initialValues={user as Partial<UserCreate & UserUpdate>}
-        onSubmit={(payload: UserCreate | Partial<UserUpdate>) =>
+        initialValues={user as Partial<UserPostFull & UserPatchFull>}
+        onSubmit={(payload: UserPostFull | Partial<UserPatchFull>) =>
           handleSubmit(id, payload, revalidate, setError, setIsSubmitting)
         }
         error={error}
@@ -105,7 +104,7 @@ const UserPage = ({
 }: {
   handleSubmit: (
     id: number,
-    payload: UserCreate | Partial<UserUpdate>,
+    payload: UserPostFull | Partial<UserPatchFull>,
     update: () => void,
     setError: (error: string | ApiError | null) => void,
     setIsSubmitting: (isSubmitting: boolean) => void,

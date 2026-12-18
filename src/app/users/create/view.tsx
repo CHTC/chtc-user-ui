@@ -1,10 +1,9 @@
 "use client";
 
 import { AuthGuard } from "@/src/components/AuthGuard";
-import { createUser } from "@/src/api";
+import { createUser, type UserPostFull, type UserPatchFull } from "@/src/api";
 import { UserForm } from "@/src/components/Forms/UserForm/UserForm";
 import { ApiError, apiErrorFromBody } from "@/src/utils/formErrors";
-import type { UserCreate, UserUpdate } from "@/types";
 import { Box, Breadcrumbs, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -14,7 +13,7 @@ function View() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | ApiError | null>(null);
 
-  const handleSubmit = async (payload: UserCreate | Partial<UserUpdate>) => {
+  const handleSubmit = async (payload: UserPostFull | Partial<UserPatchFull>) => {
     setError(null);
     setIsSubmitting(true);
     try {

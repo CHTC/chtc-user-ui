@@ -4,7 +4,7 @@ import { AuthGuard } from "@/src/components/AuthGuard";
 import { apiFetch } from "@/src/components/AuthProvider";
 import GroupAutocomplete from "@/src/components/GroupAutocomplete/GroupAutocomplete";
 import ProjectAutocomplete from "@/src/components/ProjectAutocomplete/ProjectAutocomplete";
-import type { Group, JoinedProjectView, Project, User } from "@/types";
+import type { GroupGet, JoinedProjectView, ProjectGetFull, UserGetFull } from "@/src/api";
 import CheckIcon from "@mui/icons-material/Check";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
@@ -82,7 +82,7 @@ async function fetchEmails(filters: CommittedFilters): Promise<string[]> {
     const res = await apiFetch(`/users${qs(params)}`);
     if (!res.ok) throw new Error(await res.text());
 
-    const data: User[] = await res.json();
+    const data: UserGetFull[] = await res.json();
     const users = data.filter((u) => u.groups?.some((g) => g.group_id === groupId));
     return toEmails(users);
   }
@@ -92,7 +92,7 @@ async function fetchEmails(filters: CommittedFilters): Promise<string[]> {
   const res = await apiFetch(`/users${qs(params)}`);
 
   if (!res.ok) throw new Error(await res.text());
-  const data: User[] = await res.json();
+  const data: UserGetFull[] = await res.json();
 
   return toEmails(data);
 }
@@ -100,8 +100,8 @@ async function fetchEmails(filters: CommittedFilters): Promise<string[]> {
 function View() {
   const [status, setStatus] = useState<StatusFilter>("all");
   const [role, setRole] = useState<RoleFilter>("any");
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [selectedGroup, setSelectedGroup] = useState<Group | null>(null);
+  const [selectedProject, setSelectedProject] = useState<ProjectGetFull | null>(null);
+  const [selectedGroup, setSelectedGroup] = useState<GroupGet | null>(null);
   const [committedFilters, setCommittedFilters] = useState<CommittedFilters | null>(null);
   const [copied, setCopied] = useState(false);
 

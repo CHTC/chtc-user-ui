@@ -1,11 +1,9 @@
 "use client";
 
-import { getSubmitNodes } from "@/src/api";
+import { getSubmitNodes, type PositionEnum, type RoleEnum, type UserPostFull, type UserPatchFull, type ProjectGetFull, type UserSubmitGet } from "@/src/api";
 import FormErrorAlert from "@/src/components/FormErrorAlert/FormErrorAlert";
 import ProjectAutocomplete from "@/src/components/ProjectAutocomplete/ProjectAutocomplete";
 import { ApiError, apiData } from "@/src/utils/formErrors";
-import type { PositionEnum, RoleEnum, UserCreate, UserUpdate } from "@/types";
-import { Project, UserSubmitGet } from "@/types";
 import {
   Box,
   Button,
@@ -54,17 +52,17 @@ export interface UserFormProps {
   /**
    * Initial values for the form. Typically from a User or UserCreate-like payload.
    */
-  initialValues?: Partial<UserCreate & UserUpdate>;
+  initialValues?: Partial<UserPostFull & UserPatchFull>;
   /**
    * Called with cleaned form values converted to API payload shape.
    */
-  onSubmit: (payload: UserCreate | Partial<UserUpdate>) => Promise<void> | void;
+  onSubmit: (payload: UserPostFull | Partial<UserPatchFull>) => Promise<void> | void;
   isSubmitting?: boolean;
   error?: string | ApiError | null;
   adminView?: boolean; // whether to show admin-only fields in submit node table
 }
 
-function normalizeInitialValues(initial?: Partial<UserCreate & UserUpdate>): UserFormValues {
+function normalizeInitialValues(initial?: Partial<UserPostFull & UserPatchFull>): UserFormValues {
   return {
     name: initial?.name ?? "",
     email1: initial?.email1 ?? "",
@@ -166,7 +164,7 @@ export const UserForm: React.FC<UserFormProps> = ({ mode, initialValues, onSubmi
     e.preventDefault();
 
     if (mode === "create") {
-      const payload: UserCreate = {
+      const payload: UserPostFull = {
         name: values.name,
         email1: values.email1,
         email2: values.email2 || null,
@@ -189,32 +187,32 @@ export const UserForm: React.FC<UserFormProps> = ({ mode, initialValues, onSubmi
     }
 
     // EDIT MODE: build a partial UserUpdate containing only changed fields
-    const updatePayload: Partial<UserUpdate> = {};
+    const updatePayload: Partial<UserPatchFull> = {};
 
     const initial = initialValues ?? {};
 
-    const maybeSet = <K extends keyof UserUpdate>(key: K, newVal: UserUpdate[K], initialRaw: unknown) => {
+    const maybeSet = <K extends keyof UserPatchFull>(key: K, newVal: UserPatchFull[K], initialRaw: unknown) => {
       const normalizedNew = normalizeComparable(newVal);
-      const normalizedOld = normalizeComparable(initialRaw as unknown as UserUpdate[K]);
+      const normalizedOld = normalizeComparable(initialRaw as unknown as UserPatchFull[K]);
       if (normalizedNew !== normalizedOld) {
         updatePayload[key] = newVal;
       }
     };
 
-    maybeSet("name", (values.name || null) as UserUpdate["name"], initial.name);
-    maybeSet("email1", values.email1 as UserUpdate["email1"], initial.email1);
-    maybeSet("email2", (values.email2 || null) as UserUpdate["email2"], initial.email2);
-    maybeSet("netid", (values.netid || null) as UserUpdate["netid"], initial.netid);
-    maybeSet("phone1", (values.phone1 || null) as UserUpdate["phone1"], initial.phone1);
-    maybeSet("phone2", (values.phone2 || null) as UserUpdate["phone2"], initial.phone2);
-    maybeSet("is_admin", values.is_admin as UserUpdate["is_admin"], initial.is_admin);
-    maybeSet("active", values.active as UserUpdate["active"], initial.active);
+    maybeSet("name", (values.name || null) as UserPatchFull["name"], initial.name);
+    maybeSet("email1", values.email1 as UserPatchFull["email1"], initial.email1);
+    maybeSet("email2", (values.email2 || null) as UserPatchFull["email2"], initial.email2);
+    maybeSet("netid", (values.netid || null) as UserPatchFull["netid"], initial.netid);
+    maybeSet("phone1", (values.phone1 || null) as UserPatchFull["phone1"], initial.phone1);
+    maybeSet("phone2", (values.phone2 || null) as UserPatchFull["phone2"], initial.phone2);
+    maybeSet("is_admin", values.is_admin as UserPatchFull["is_admin"], initial.is_admin);
+    maybeSet("active", values.active as UserPatchFull["active"], initial.active);
     maybeSet(
       "unix_uid",
-      (values.unix_uid ? Number(values.unix_uid) : null) as UserUpdate["unix_uid"],
+      (values.unix_uid ? Number(values.unix_uid) : null) as UserPatchFull["unix_uid"],
       initial.unix_uid,
     );
-    maybeSet("position", (values.position || null) as UserUpdate["position"], initial.position);
+    maybeSet("position", (values.position || null) as UserPatchFull["position"], initial.position);
 
     // Handle submit_nodes diff for edit: compare ID arrays, and only set if changed
     if (!arraysEqual(values.submit_nodes, savedSubmitNodeIds)) {
@@ -317,7 +315,7 @@ export const UserForm: React.FC<UserFormProps> = ({ mode, initialValues, onSubmi
 
             {mode === "create" && adminView && (
               <ProjectAutocomplete
-                onSelect={(project: Project | null) => {
+                onSelect={(project: ProjectGetFull | null) => {
                   handleChange("primary_project_id", String(project?.id ?? ""));
                 }}
                 value={values.primary_project_id ? { id: parseInt(values.primary_project_id, 10) } : undefined}

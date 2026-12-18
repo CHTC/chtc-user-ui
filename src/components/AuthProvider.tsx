@@ -1,7 +1,6 @@
 "use client";
 
-import { getCurrentUser, logoutUser } from "@/src/api";
-import type { User } from "@/types";
+import { getCurrentUser, logoutUser, type UserGetFull } from "@/src/api";
 import { API_BASE_URL, csrfFetch } from "@/src/utils/apiClient";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
@@ -22,7 +21,7 @@ export type ApiClient = {
 type AuthContextValue = {
   loading: boolean;
   client: ApiClient;
-  currentUser: User | null;
+  currentUser: UserGetFull | null;
   update: () => void; // Function to trigger a refresh of the current user data
   isAuthenticated: boolean;
 };
@@ -48,7 +47,7 @@ export function AuthClientProvider({ children }: { children: React.ReactNode }) 
 
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [currentUser, setCurrentUser] = useState<UserGetFull | null>(null);
 
   const checkAuth = async () => {
     setLoading(true);

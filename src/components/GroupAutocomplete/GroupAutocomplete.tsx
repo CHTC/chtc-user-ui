@@ -1,9 +1,9 @@
 import { GenericAutocomplete } from "@/src/components/GenericAutocomplete/GenericAutocomplete";
-import type { Group } from "@/types";
+import type { GroupGet } from "@/src/api";
 
 interface GroupAutocompleteProps {
-  value?: Partial<Group>;
-  onSelect: (group: Group | null) => void;
+  value?: Partial<GroupGet>;
+  onSelect: (group: GroupGet | null) => void;
   defaultFilter?: Record<string, string>;
   required?: boolean;
   disabled?: boolean;
@@ -11,7 +11,7 @@ interface GroupAutocompleteProps {
 
 const GroupAutocomplete = ({ value, onSelect, defaultFilter, required, disabled }: GroupAutocompleteProps) => {
   return (
-    <GenericAutocomplete<Group>
+    <GenericAutocomplete<GroupGet>
       endpoint="/groups"
       label="Select Group"
       value={value}

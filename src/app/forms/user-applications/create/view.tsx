@@ -1,11 +1,10 @@
 "use client";
 
 import LandingPage from "@/src/app/forms/user-applications/create/_components/LandingPage";
-import { createUserForm } from "@/src/api";
+import { createUserForm, type UserFormPost } from "@/src/api";
 import { useAuthClient } from "@/src/components/AuthProvider";
 import UserApplicationCreateForm from "@/src/components/Forms/UserApplicationForm/UserApplicationCreateForm";
 import { apiErrorFromBody, apiErrorText } from "@/src/utils/formErrors";
-import { UserFormPost } from "@/types";
 import { Alert, Box, Skeleton } from "@mui/material";
 import { useState } from "react";
 

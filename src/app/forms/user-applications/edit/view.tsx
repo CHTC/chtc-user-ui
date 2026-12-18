@@ -1,13 +1,12 @@
 "use client";
 
 import { AuthGuard } from "@/src/components/AuthGuard";
-import { updateFormStatus } from "@/src/api";
+import { updateFormStatus, type UserApplicationViewFull, type UserFormPatch } from "@/src/api";
 import { apiFetch } from "@/src/components/AuthProvider";
 import UserApplicationEditForm from "@/src/components/Forms/UserApplicationForm/UserApplicationEditForm";
 import { ApiError, apiErrorFromBody } from "@/src/utils/formErrors";
 import usePageTitle from "@/src/utils/usePageTitle";
 import { useRevalidateUserAndGroups } from "@/src/utils/userCache";
-import type { UserForm, UserFormPatch } from "@/types";
 import { Box, Skeleton, Typography } from "@mui/material";
 import {useRouter, useSearchParams} from "next/navigation";
 import { Suspense, useState } from "react";
@@ -22,7 +21,7 @@ const userApplicationFetcher = async (id: number | null) => {
     throw new Error(`Failed to fetch user application with id ${id}: ${response.statusText}`);
   }
 
-  const data = (await response.json()) as UserForm[];
+  const data = (await response.json()) as UserApplicationViewFull[];
   return data[0] ?? null;
 };
 

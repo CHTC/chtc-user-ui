@@ -4,14 +4,14 @@ import { AuthGuard } from "@/src/components/AuthGuard";
 import ServerTable, { ServerTableColumns } from "@/src/components/Table/ServerTable";
 import type { SortState } from "@chtc/web-components";
 import { DateCell, makeIconLinkCell, UrlCell } from "@/src/components/TableCells/TableCells";
-import type { Project } from "@/types";
+import type { ProjectGetFull } from "@/src/api";
 import { Edit } from "@mui/icons-material";
 
-const columns: ServerTableColumns<Project> = {
+const columns: ServerTableColumns<ProjectGetFull> = {
   edit: {
     id: "edit",
     name: "",
-    CellComponent: makeIconLinkCell<Project>({
+    CellComponent: makeIconLinkCell<ProjectGetFull>({
       href: (project) => `/projects/edit?id=${project.id}`,
       icon: <Edit />,
       ariaLabel: "Edit project",
@@ -32,7 +32,7 @@ const columns: ServerTableColumns<Project> = {
 };
 
 // Newest first
-const defaultSort: SortState<keyof Project & string> = { columnId: "id", direction: "desc" };
+const defaultSort: SortState<keyof ProjectGetFull & string> = { columnId: "id", direction: "desc" };
 
 const searchFields = ["name"];
 

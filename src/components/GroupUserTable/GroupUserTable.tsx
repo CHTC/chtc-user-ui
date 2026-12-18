@@ -1,10 +1,9 @@
-import { addUserToGroup } from "@/src/api";
+import { addUserToGroup, type GroupUserView, type UserGetFull } from "@/src/api";
 import makeDeleteCell from "@/src/components/Table/DeleteCell/makeDeleteCell";
 import ServerTable, { ServerTableColumns, useServerTableRefresh } from "@/src/components/Table/ServerTable";
 import type { SortState } from "@chtc/web-components";
 import { makeLinkedTextCell, makeManagedByCell } from "@/src/components/TableCells/TableCells";
 import UserAutocomplete from "@/src/components/UserAutocomplete/UserAutocomplete";
-import { GroupUserView, User } from "@/types";
 import { Grid, Stack, Typography } from "@mui/material";
 import { useMemo } from "react";
 
@@ -75,7 +74,7 @@ const GroupUserTable = ({ groupId }: GroupUserTableProps) => {
         <Stack spacing={2}>
           <Typography variant="h6">Add User to Group</Typography>
           <UserAutocomplete
-            onSelect={async (user: User | null) => {
+            onSelect={async (user: UserGetFull | null) => {
               if (!user) return;
               await addUserToGroup({ path: { group_id: groupId }, body: { user_id: user.id } });
               refresh();

@@ -1,4 +1,4 @@
-import { addUserToProject, getUserProjects } from "@/src/api";
+import { addUserToProject, getUserProjects, type JoinedProjectView, type RoleEnum, type UserGetFull } from "@/src/api";
 import makeDeleteCell from "@/src/components/Table/DeleteCell/makeDeleteCell";
 import ServerTable, {
   ServerTableColumns,
@@ -8,7 +8,6 @@ import ServerTable, {
 import type { SortState } from "@chtc/web-components";
 import { makeLinkedTextCell, makeManagedByCell } from "@/src/components/TableCells/TableCells";
 import UserAutocomplete from "@/src/components/UserAutocomplete/UserAutocomplete";
-import { JoinedProjectView, RoleEnum, User } from "@/types";
 import { ArrowDropDown, ArrowDropUp } from "@mui/icons-material";
 import {
   Alert,
@@ -95,7 +94,7 @@ const ProjectUserTable = ({ projectId }: ProjectUserTableProps) => {
     [projectId, refresh],
   );
 
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedUser, setSelectedUser] = useState<UserGetFull | null>(null);
   const [role, setRole] = useState<RoleEnum | "">("");
   const [isPrimary, setIsPrimary] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState(false);

@@ -4,8 +4,7 @@ import FormErrorAlert from "@/src/components/FormErrorAlert/FormErrorAlert";
 import UserAutocomplete from "@/src/components/UserAutocomplete/UserAutocomplete";
 import { ApiError } from "@/src/utils/formErrors";
 import { useFormState } from "@/src/utils/useFormState";
-import type { GroupPost, UserGet } from "@/src/api";
-import type { Group } from "@/types";
+import type { GroupPost, UserGet, GroupGet } from "@/src/api";
 import { Box, Button, Checkbox, FormControlLabel, Stack, TextField } from "@mui/material";
 import React from "react";
 
@@ -24,7 +23,7 @@ export interface GroupFormProps {
    * Initial values for the form. Can come from either a GroupCreate payload
    * (e.g. when editing unsaved data) or a GroupUpdate/group API response.
    */
-  initialValues?: Partial<Group>;
+  initialValues?: Partial<GroupGet>;
   /**
    * Called with cleaned form values converted to API payload shape.
    * For create, treat it as GroupCreate; for edit, as GroupUpdate.
@@ -34,7 +33,7 @@ export interface GroupFormProps {
   error?: string | ApiError | null;
 }
 
-function normalizeInitialValues(initial?: Partial<Group>): GroupFormValues {
+function normalizeInitialValues(initial?: Partial<GroupGet>): GroupFormValues {
   return {
     name: initial?.name ?? "",
     point_of_contact: initial?.point_of_contact ?? null,

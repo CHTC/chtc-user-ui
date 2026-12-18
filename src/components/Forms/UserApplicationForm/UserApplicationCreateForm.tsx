@@ -3,7 +3,7 @@
 import SuccessfulSubmitView from "@/src/components/Forms/UserApplicationForm/SuccessfulSubmitView";
 import type { ApiError } from "@/src/components/Forms/UserForm/UserForm";
 import { useAuthClient } from "@/src/components/AuthProvider";
-import type { PositionEnum, UserForm, UserFormPost } from "@/types";
+import type { PositionEnum, UserApplicationViewFull, UserFormPost } from "@/src/api";
 import {
   Alert,
   Autocomplete,
@@ -76,7 +76,7 @@ type DiskSpaceOption = "Not sure" | "< 10" | "10 - 100" | "100 - 500" | "> 500" 
 type RuntimeOption = "Not sure" | "< 8" | "8 - 24" | "24 - 72" | "> 72" | null;
 
 interface UserApplicationCreateFormProps {
-  initialValues?: UserForm | null;
+  initialValues?: UserApplicationViewFull | null;
   onSubmit: (payload: UserFormPost) => Promise<void> | void;
   onChange?: () => void;
   isSubmitting?: boolean;

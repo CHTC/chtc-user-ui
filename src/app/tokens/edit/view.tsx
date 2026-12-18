@@ -1,11 +1,10 @@
 "use client";
 
 import { AuthGuard } from "@/src/components/AuthGuard";
-import { createTokenPermission, getToken, getTokenPermissions } from "@/src/api";
+import { createTokenPermission, getToken, getTokenPermissions, type TokenGet, type TokenPermissionGet } from "@/src/api";
 import { apiData } from "@/src/utils/formErrors";
 import ActionButton from "@/src/components/ActionButton/ActionButton";
 import { Delete } from "@mui/icons-material";
-import type { TokenGet, TokenPermissionGet } from "@/types";
 import {
   Box,
   Breadcrumbs,
